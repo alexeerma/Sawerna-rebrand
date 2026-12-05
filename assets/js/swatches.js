@@ -234,6 +234,9 @@
 				item.media.classList.add( 'has-size-glyph' );
 			} );
 		} );
+
+		// Let single-product.js copy the glyph into the selected-value preview.
+		document.dispatchEvent( new CustomEvent( 'sawerna:size-glyphs-ready' ) );
 	}
 
 	// -----------------------------------------------------------------------

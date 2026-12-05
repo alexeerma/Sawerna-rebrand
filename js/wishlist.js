@@ -12,9 +12,20 @@
   const data = window.sawernaWishlist;
   const buttonSelector = '.sawerna-wishlist-button';
 
+  const fallbackTexts = {
+    add: 'Lisa lemmikutesse',
+    remove: 'Eemalda lemmikutest',
+    adding: 'Lisan...',
+    removing: 'Eemaldan...',
+    empty: 'Sinu lemmikute nimekiri on tühi.',
+    error: 'Midagi läks valesti. Palun proovi uuesti.',
+    countSingular: '%d toode',
+    countPlural: '%d toodet'
+  };
+
   const getText = function(key) {
     if (!data.texts || !data.texts[key]) {
-      return '';
+      return fallbackTexts[key] || '';
     }
     return data.texts[key];
   };
@@ -62,7 +73,7 @@
 
   const updateWishlistCount = function(count) {
     document.querySelectorAll('.sawerna-wishlist__result').forEach(function(el) {
-      el.textContent = String(count) + ' toodet';
+      el.textContent = getText(count === 1 ? 'countSingular' : 'countPlural').replace('%d', String(count));
     });
   };
 
@@ -86,7 +97,7 @@
       }
       const emptyMessage = document.createElement('p');
       emptyMessage.className = 'sawerna-wishlist-empty';
-      emptyMessage.textContent = getText('empty') || 'Your wishlist is empty.';
+      emptyMessage.textContent = getText('empty');
       wishlist.appendChild(emptyMessage);
     }
   };

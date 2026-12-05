@@ -7,7 +7,7 @@
   const config = window.sawernaNewsletter || {};
   const messages = config.messages || {};
   const ajaxUrl = config.ajaxUrl || form.getAttribute('action');
-  const fallbackError = messages.error || 'Something went wrong. Please try again.';
+  const fallbackError = messages.error || 'Midagi läks valesti. Palun proovi uuesti.';
   const email = form.querySelector('input[type="email"]');
   const button = form.querySelector('button[type="submit"]');
   const status = form.querySelector('[role="status"]');

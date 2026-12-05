@@ -77,7 +77,7 @@
 				sprintf(
 					wp_kses(
 						/* translators: %s: post title. */
-						__( 'Continue reading<span class="screen-reader-text"> "%s"</span>', 'sawerna' ),
+						__( 'Loe edasi<span class="screen-reader-text"> "%s"</span>', 'sawerna' ),
 						array(
 							'span' => array(
 								'class' => array(),
@@ -90,7 +90,7 @@
 
 			wp_link_pages(
 				array(
-					'before' => '<div class="page-links">' . esc_html__( 'Pages:', 'sawerna' ),
+					'before' => '<div class="page-links">' . esc_html__( 'Lehed:', 'sawerna' ),
 					'after'  => '</div>',
 				)
 			);

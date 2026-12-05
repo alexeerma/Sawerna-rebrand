@@ -51,7 +51,7 @@ $share_links = array(
 ?>
 <article id="post-<?php the_ID(); ?>" <?php post_class( 'sawerna-blog-post' ); ?>>
 	<div class="sawerna-blog-post__container">
-		<nav class="sawerna-blog-post__breadcrumbs" aria-label="<?php esc_attr_e( 'Breadcrumb', 'sawerna' ); ?>">
+		<nav class="sawerna-blog-post__breadcrumbs" aria-label="<?php esc_attr_e( 'Navigatsioonirada', 'sawerna' ); ?>">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Esileht', 'sawerna' ); ?></a>
 			<span class="sawerna-blog-post__breadcrumb-separator" aria-hidden="true">/</span>
 			<a href="<?php echo esc_url( $blog_archive_url ); ?>"><?php echo esc_html( $blog_archive_label ); ?></a>
@@ -105,14 +105,14 @@ $share_links = array(
 
 			wp_link_pages(
 				array(
-					'before' => '<div class="page-links">' . esc_html__( 'Pages:', 'sawerna' ),
+					'before' => '<div class="page-links">' . esc_html__( 'Lehed:', 'sawerna' ),
 					'after'  => '</div>',
 				)
 			);
 			?>
 		</div>
 
-		<section class="sawerna-blog-post__share" aria-label="<?php esc_attr_e( 'Share article', 'sawerna' ); ?>">
+		<section class="sawerna-blog-post__share" aria-label="<?php esc_attr_e( 'Jaga artiklit', 'sawerna' ); ?>">
 			<p class="sawerna-blog-post__share-title"><?php esc_html_e( 'Jaga seda artiklit', 'sawerna' ); ?></p>
 			<div class="sawerna-blog-post__share-links">
 				<?php foreach ( $share_links as $share_link ) : ?>
@@ -130,7 +130,7 @@ $share_links = array(
 		</section>
 
 		<?php if ( $previous_post || $next_post ) : ?>
-			<nav class="sawerna-blog-post__article-nav" aria-label="<?php esc_attr_e( 'Post navigation', 'sawerna' ); ?>">
+			<nav class="sawerna-blog-post__article-nav" aria-label="<?php esc_attr_e( 'Postituste navigatsioon', 'sawerna' ); ?>">
 				<?php if ( $previous_post ) : ?>
 					<a class="sawerna-blog-post__article-nav-link" href="<?php echo esc_url( get_permalink( $previous_post ) ); ?>">
 						<span class="sawerna-blog-post__article-nav-label"><?php esc_html_e( 'Eelmine artikkel', 'sawerna' ); ?></span>

@@ -142,8 +142,8 @@ add_action( 'wp_enqueue_scripts', 'sawerna_about_enqueue_assets' );
 function sawerna_about_register_admin_menu() {
 	add_submenu_page(
 		'sawerna-page-options',
-		__( 'About Us', 'sawerna' ),
-		__( 'About Us', 'sawerna' ),
+		__( 'Meist', 'sawerna' ),
+		__( 'Meist', 'sawerna' ),
 		'manage_options',
 		'sawerna-about-options',
 		'sawerna_about_render_admin_page'
@@ -164,6 +164,16 @@ function sawerna_about_options_admin_assets( $hook_suffix ) {
 	if ( file_exists( $js_path ) ) {
 		$js_version = defined( 'WP_DEBUG' ) && WP_DEBUG ? filemtime( $js_path ) : $theme_version;
 		wp_enqueue_script( 'sawerna-admin-homepage', get_template_directory_uri() . '/js/admin-homepage.js', array( 'jquery' ), $js_version, true );
+		wp_localize_script(
+			'sawerna-admin-homepage',
+			'sawernaAdminHomepage',
+			array(
+				'i18n' => array(
+					'selectImage' => __( 'Vali pilt', 'sawerna' ),
+					'useImage'    => __( 'Kasuta pilti', 'sawerna' ),
+				),
+			)
+		);
 	}
 }
 add_action( 'admin_enqueue_scripts', 'sawerna_about_options_admin_assets' );
@@ -235,10 +245,10 @@ function sawerna_about_render_admin_page() {
 	$options = sawerna_get_about_options();
 	?>
 	<div class="wrap">
-		<h1><?php esc_html_e( 'About Us page options', 'sawerna' ); ?></h1>
+		<h1><?php esc_html_e( 'Meist-lehe valikud', 'sawerna' ); ?></h1>
 
 		<?php if ( isset( $_GET['updated'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only flag for the post-save admin notice. ?>
-			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'About Us page options saved.', 'sawerna' ); ?></p></div>
+			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Meist-lehe valikud salvestatud.', 'sawerna' ); ?></p></div>
 		<?php endif; ?>
 
 		<style>
@@ -260,33 +270,33 @@ function sawerna_about_render_admin_page() {
 
 			<div class="sawerna-home-options__grid">
 				<section class="sawerna-home-options__card">
-					<h2><?php esc_html_e( 'About hero', 'sawerna' ); ?></h2>
-					<p class="sawerna-home-options__hint"><?php esc_html_e( 'The hero text and decorative image are shown on top of the hero background.', 'sawerna' ); ?></p>
-					<?php sawerna_homepage_render_image_field( 'hero_image_id', (int) $options['hero_image_id'], __( 'Hero background image', 'sawerna' ) ); ?>
-					<?php sawerna_homepage_render_image_field( 'hero_accent_image_id', (int) $options['hero_accent_image_id'], __( 'Small image below hero text', 'sawerna' ) ); ?>
-					<?php sawerna_about_render_text_field( 'hero_eyebrow', __( 'Small label', 'sawerna' ), $options['hero_eyebrow'] ); ?>
-					<?php sawerna_about_render_text_field( 'hero_title', __( 'Hero title', 'sawerna' ), $options['hero_title'] ); ?>
-					<?php sawerna_about_render_textarea_field( 'hero_text', __( 'Hero subtext', 'sawerna' ), $options['hero_text'], 4 ); ?>
+					<h2><?php esc_html_e( 'Meist-lehe päis', 'sawerna' ); ?></h2>
+					<p class="sawerna-home-options__hint"><?php esc_html_e( 'Päise tekst ja dekoratiivne pilt kuvatakse päise tausta peal.', 'sawerna' ); ?></p>
+					<?php sawerna_homepage_render_image_field( 'hero_image_id', (int) $options['hero_image_id'], __( 'Päise taustapilt', 'sawerna' ) ); ?>
+					<?php sawerna_homepage_render_image_field( 'hero_accent_image_id', (int) $options['hero_accent_image_id'], __( 'Väike pilt päise teksti all', 'sawerna' ) ); ?>
+					<?php sawerna_about_render_text_field( 'hero_eyebrow', __( 'Väike silt', 'sawerna' ), $options['hero_eyebrow'] ); ?>
+					<?php sawerna_about_render_text_field( 'hero_title', __( 'Päise pealkiri', 'sawerna' ), $options['hero_title'] ); ?>
+					<?php sawerna_about_render_textarea_field( 'hero_text', __( 'Päise alltekst', 'sawerna' ), $options['hero_text'], 4 ); ?>
 				</section>
 
 				<section class="sawerna-home-options__card">
-					<h2><?php esc_html_e( 'Story quote', 'sawerna' ); ?></h2>
-					<p class="sawerna-home-options__hint"><?php esc_html_e( 'This quote is displayed with the regular page content.', 'sawerna' ); ?></p>
-					<?php sawerna_about_render_textarea_field( 'content_quote_text', __( 'Quote text', 'sawerna' ), $options['content_quote_text'], 4 ); ?>
-					<?php sawerna_about_render_text_field( 'content_quote_author', __( 'Quote author', 'sawerna' ), $options['content_quote_author'] ); ?>
+					<h2><?php esc_html_e( 'Loo tsitaat', 'sawerna' ); ?></h2>
+					<p class="sawerna-home-options__hint"><?php esc_html_e( 'Tsitaati kuvatakse koos lehe tavalise sisuga.', 'sawerna' ); ?></p>
+					<?php sawerna_about_render_textarea_field( 'content_quote_text', __( 'Tsitaadi tekst', 'sawerna' ), $options['content_quote_text'], 4 ); ?>
+					<?php sawerna_about_render_text_field( 'content_quote_author', __( 'Tsitaadi autor', 'sawerna' ), $options['content_quote_author'] ); ?>
 				</section>
 
 				<section class="sawerna-home-options__card">
-					<h2><?php esc_html_e( 'Owner testimonial card', 'sawerna' ); ?></h2>
-					<p class="sawerna-home-options__hint"><?php esc_html_e( 'This card sits in the right column and overlaps the hero area on desktop.', 'sawerna' ); ?></p>
-					<?php sawerna_homepage_render_image_field( 'owner_image_id', (int) $options['owner_image_id'], __( 'Owner image', 'sawerna' ) ); ?>
-					<?php sawerna_about_render_textarea_field( 'owner_card_text', __( 'Card text', 'sawerna' ), $options['owner_card_text'], 4 ); ?>
-					<?php sawerna_about_render_text_field( 'owner_name', __( 'Owner name', 'sawerna' ), $options['owner_name'] ); ?>
-					<?php sawerna_about_render_text_field( 'owner_title', __( 'Owner title', 'sawerna' ), $options['owner_title'] ); ?>
+					<h2><?php esc_html_e( 'Omaniku tsitaadi kaart', 'sawerna' ); ?></h2>
+					<p class="sawerna-home-options__hint"><?php esc_html_e( 'Kaart asub paremas veerus ja katab lauaarvutis osaliselt päiseala.', 'sawerna' ); ?></p>
+					<?php sawerna_homepage_render_image_field( 'owner_image_id', (int) $options['owner_image_id'], __( 'Omaniku pilt', 'sawerna' ) ); ?>
+					<?php sawerna_about_render_textarea_field( 'owner_card_text', __( 'Kaardi tekst', 'sawerna' ), $options['owner_card_text'], 4 ); ?>
+					<?php sawerna_about_render_text_field( 'owner_name', __( 'Omaniku nimi', 'sawerna' ), $options['owner_name'] ); ?>
+					<?php sawerna_about_render_text_field( 'owner_title', __( 'Omaniku ametinimetus', 'sawerna' ), $options['owner_title'] ); ?>
 				</section>
 			</div>
 
-			<?php submit_button( __( 'Save About Us Options', 'sawerna' ) ); ?>
+			<?php submit_button( __( 'Salvesta Meist-lehe valikud', 'sawerna' ) ); ?>
 		</form>
 	</div>
 	<?php

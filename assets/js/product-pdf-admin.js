@@ -6,10 +6,10 @@
 
 	function openPicker($field) {
 		var frame = wp.media({
-			title: (window.sawernaPdfAdmin && sawernaPdfAdmin.uploadTitle) || 'Select PDF',
+			title: (window.sawernaPdfAdmin && sawernaPdfAdmin.uploadTitle) || 'Vali tootejoonis',
 			library: { type: 'application/pdf' },
 			multiple: false,
-			button: { text: (window.sawernaPdfAdmin && sawernaPdfAdmin.uploadButton) || 'Use this PDF' },
+			button: { text: (window.sawernaPdfAdmin && sawernaPdfAdmin.uploadButton) || 'Kasuta seda faili' },
 		});
 
 		frame.on('select', function () {

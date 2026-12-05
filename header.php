@@ -43,7 +43,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 
 		<!-- Top Bar Menu -->
-		<nav class="sawerna-header__top-menu" aria-label="<?php esc_attr_e( 'Top bar navigation', 'sawerna' ); ?>">
+		<nav class="sawerna-header__top-menu" aria-label="<?php esc_attr_e( 'Ülariba navigatsioon', 'sawerna' ); ?>">
 			<?php
 			wp_nav_menu(
 				array(
@@ -169,7 +169,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php endif; ?>
 
 			<!-- My Account Icon -->
-			<a href="<?php echo esc_url( sawerna_get_account_url() ); ?>" class="sawerna-header__icon-btn sawerna-header__icon-btn--account" aria-label="<?php esc_attr_e( 'My account', 'sawerna' ); ?>" title="<?php esc_attr_e( 'My account', 'sawerna' ); ?>">
+			<a href="<?php echo esc_url( sawerna_get_account_url() ); ?>" class="sawerna-header__icon-btn sawerna-header__icon-btn--account" aria-label="<?php esc_attr_e( 'Minu konto', 'sawerna' ); ?>" title="<?php esc_attr_e( 'Minu konto', 'sawerna' ); ?>">
 				<?php echo sawerna_header_icon_account(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted theme SVG, sanitized in sawerna_get_svg_inline(). ?>
 			</a>
 
@@ -179,7 +179,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				$wishlist_count      = function_exists( 'sawerna_get_wishlist_count' ) && function_exists( 'sawerna_is_theme_wishlist_enabled' ) && sawerna_is_theme_wishlist_enabled() ? sawerna_get_wishlist_count() : 0;
 				$wishlist_count_text = $wishlist_count > 0 ? (string) $wishlist_count : '';
 				?>
-				<a href="<?php echo esc_url( function_exists( 'sawerna_get_wishlist_url' ) ? sawerna_get_wishlist_url() : home_url( '/wishlist/' ) ); ?>" class="sawerna-header__icon-btn sawerna-header__icon-btn--wishlist" aria-label="<?php esc_attr_e( 'Wishlist', 'sawerna' ); ?>" title="<?php esc_attr_e( 'Wishlist', 'sawerna' ); ?>">
+				<a href="<?php echo esc_url( function_exists( 'sawerna_get_wishlist_url' ) ? sawerna_get_wishlist_url() : home_url( '/wishlist/' ) ); ?>" class="sawerna-header__icon-btn sawerna-header__icon-btn--wishlist" aria-label="<?php esc_attr_e( 'Soovinimekiri', 'sawerna' ); ?>" title="<?php esc_attr_e( 'Soovinimekiri', 'sawerna' ); ?>">
 				<?php echo sawerna_header_icon_wishlist(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted theme SVG, sanitized in sawerna_get_svg_inline(). ?>
 				<?php if ( function_exists( 'sawerna_is_theme_wishlist_enabled' ) && sawerna_is_theme_wishlist_enabled() ) : ?>
 					<span class="sawerna-header__wishlist-count" aria-hidden="true"><?php echo esc_html( $wishlist_count_text ); ?></span>
@@ -200,7 +200,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<!-- Row 3: Mega Menu (Black Background) -->
 	<div class="sawerna-header__row-3">
 	<div class="sawerna-header__container">
-		<nav class="sawerna-header__mega-menu-nav" aria-label="<?php esc_attr_e( 'Main navigation', 'sawerna' ); ?>">
+		<nav class="sawerna-header__mega-menu-nav" aria-label="<?php esc_attr_e( 'Peamenüü', 'sawerna' ); ?>">
 		<?php
 		wp_nav_menu(
 			array(
@@ -221,7 +221,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div class="sawerna-header__mobile">
 	<div class="sawerna-header__container">
 		<div class="sawerna-header__mobile-top">
-		<button class="sawerna-header__mobile-toggle" type="button" aria-label="<?php esc_attr_e( 'Open menu', 'sawerna' ); ?>" aria-expanded="false">
+		<button class="sawerna-header__mobile-toggle" type="button" aria-label="<?php esc_attr_e( 'Ava menüü', 'sawerna' ); ?>" aria-expanded="false">
 			<span class="sawerna-header__mobile-toggle-icon" aria-hidden="true">
 			<?php echo sawerna_get_svg_inline( 'Asset 3.svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted theme SVG, sanitized in sawerna_get_svg_inline(). ?>
 			</span>
@@ -278,7 +278,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 
 		<div class="sawerna-header__mobile-actions">
-			<a href="<?php echo esc_url( sawerna_get_account_url() ); ?>" class="sawerna-header__icon-btn sawerna-header__icon-btn--account" aria-label="<?php esc_attr_e( 'My account', 'sawerna' ); ?>">
+			<a href="<?php echo esc_url( sawerna_get_account_url() ); ?>" class="sawerna-header__icon-btn sawerna-header__icon-btn--account" aria-label="<?php esc_attr_e( 'Minu konto', 'sawerna' ); ?>">
 			<?php echo sawerna_header_icon_account(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted theme SVG, sanitized in sawerna_get_svg_inline(). ?>
 			</a>
 
@@ -287,7 +287,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				$wishlist_count_mobile      = function_exists( 'sawerna_get_wishlist_count' ) && function_exists( 'sawerna_is_theme_wishlist_enabled' ) && sawerna_is_theme_wishlist_enabled() ? sawerna_get_wishlist_count() : 0;
 				$wishlist_count_text_mobile = $wishlist_count_mobile > 0 ? (string) $wishlist_count_mobile : '';
 				?>
-			<a href="<?php echo esc_url( function_exists( 'sawerna_get_wishlist_url' ) ? sawerna_get_wishlist_url() : home_url( '/wishlist/' ) ); ?>" class="sawerna-header__icon-btn sawerna-header__icon-btn--wishlist" aria-label="<?php esc_attr_e( 'Wishlist', 'sawerna' ); ?>">
+			<a href="<?php echo esc_url( function_exists( 'sawerna_get_wishlist_url' ) ? sawerna_get_wishlist_url() : home_url( '/wishlist/' ) ); ?>" class="sawerna-header__icon-btn sawerna-header__icon-btn--wishlist" aria-label="<?php esc_attr_e( 'Soovinimekiri', 'sawerna' ); ?>">
 				<?php echo sawerna_header_icon_wishlist(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted theme SVG, sanitized in sawerna_get_svg_inline(). ?>
 				<?php if ( function_exists( 'sawerna_is_theme_wishlist_enabled' ) && sawerna_is_theme_wishlist_enabled() ) : ?>
 				<span class="sawerna-header__wishlist-count" aria-hidden="true"><?php echo esc_html( $wishlist_count_text_mobile ); ?></span>
@@ -368,7 +368,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div class="sawerna-header__mobile-overlay" hidden>
 	<div class="sawerna-header__mobile-overlay-inner">
 		<div class="sawerna-header__mobile-overlay-header">
-		<nav class="sawerna-header__mobile-language-nav" aria-label="<?php esc_attr_e( 'Overlay language menu', 'sawerna' ); ?>">
+		<nav class="sawerna-header__mobile-language-nav" aria-label="<?php esc_attr_e( 'Keelemenüü', 'sawerna' ); ?>">
 			<?php
 			wp_nav_menu(
 				array(
@@ -381,7 +381,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			);
 			?>
 		</nav>
-		<button class="sawerna-header__mobile-close" type="button" aria-label="<?php esc_attr_e( 'Close menu', 'sawerna' ); ?>">
+		<button class="sawerna-header__mobile-close" type="button" aria-label="<?php esc_attr_e( 'Sulge menüü', 'sawerna' ); ?>">
 			<span class="sawerna-header__mobile-close-icon" aria-hidden="true">
 			<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
 				<line x1="3" y1="3" x2="13" y2="13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
@@ -391,7 +391,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</button>
 		</div>
 
-		<nav class="sawerna-header__mobile-main-nav" aria-label="<?php esc_attr_e( 'Main navigation', 'sawerna' ); ?>">
+		<nav class="sawerna-header__mobile-main-nav" aria-label="<?php esc_attr_e( 'Peamenüü', 'sawerna' ); ?>">
 		<?php
 		wp_nav_menu(
 			array(
@@ -452,7 +452,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php endif; ?>
 		</div>
 
-		<nav class="sawerna-header__mobile-topbar-nav" aria-label="<?php esc_attr_e( 'Mobile overlay bottom navigation', 'sawerna' ); ?>">
+		<nav class="sawerna-header__mobile-topbar-nav" aria-label="<?php esc_attr_e( 'Mobiilimenüü lisalingid', 'sawerna' ); ?>">
 		<?php
 		wp_nav_menu(
 			array(
@@ -471,7 +471,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<!-- Search Overlay -->
 	<div class="sawerna-header__search-overlay" hidden>
 	<div class="sawerna-header__search-overlay-inner">
-		<button class="sawerna-header__search-close" type="button" aria-label="<?php esc_attr_e( 'Close search', 'sawerna' ); ?>">
+		<button class="sawerna-header__search-close" type="button" aria-label="<?php esc_attr_e( 'Sulge otsing', 'sawerna' ); ?>">
 		<span></span>
 		<span></span>
 		</button>

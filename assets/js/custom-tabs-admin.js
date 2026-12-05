@@ -9,8 +9,8 @@
 
 		var MAX_TABS = 3;
 		var strings = window.sawernaCustomTabsAdmin || {};
-		var titleLabel = strings.titleLabel || 'Tab title';
-		var removeLabel = strings.removeLabel || 'Remove tab';
+		var titleLabel = strings.titleLabel || 'Saki pealkiri';
+		var removeLabel = strings.removeLabel || 'Eemalda sakk';
 
 		function getEditorSettings() {
 			var defaults = (window.wp && wp.editor && typeof wp.editor.getDefaultSettings === 'function')

@@ -73,3 +73,35 @@ function sawerna_elementor_cpt_support( $value ) {
 }
 add_filter( 'option_elementor_cpt_support', 'sawerna_elementor_cpt_support' );
 add_filter( 'default_option_elementor_cpt_support', 'sawerna_elementor_cpt_support' );
+
+/**
+ * Do not load Elementor's front-end CSS (frontend.min.css + the kit CSS) on pages that are not
+ * built with Elementor. Elementor enqueues them site-wide; on the shop, homepage and products they
+ * are unused render-blocking requests. Pages built with Elementor and the editor preview keep them.
+ */
+function sawerna_elementor_dequeue_unused_styles() {
+	if ( is_admin() || ! did_action( 'elementor/loaded' ) ) {
+		return;
+	}
+
+	if ( is_singular() && sawerna_is_elementor_page() ) {
+		$elementor = \Elementor\Plugin::$instance;
+		$post_id   = (int) get_queried_object_id();
+		$document  = isset( $elementor->documents ) ? $elementor->documents->get( $post_id ) : null;
+		$is_editor = isset( $elementor->preview ) && method_exists( $elementor->preview, 'is_preview_mode' ) && $elementor->preview->is_preview_mode( $post_id );
+
+		// Keep the CSS when the page really has Elementor content (an empty Elementor document,
+		// e.g. the homepage template, renders nothing from Elementor).
+		if ( $is_editor || ! $document || ! method_exists( $document, 'get_elements_data' ) || ! empty( $document->get_elements_data() ) ) {
+			return;
+		}
+	}
+
+	$styles = wp_styles();
+	foreach ( (array) $styles->queue as $handle ) {
+		if ( 0 === strpos( $handle, 'elementor-' ) ) {
+			wp_dequeue_style( $handle );
+		}
+	}
+}
+add_action( 'wp_print_styles', 'sawerna_elementor_dequeue_unused_styles', 1 );

@@ -64,7 +64,7 @@ $owner_image    = ! empty( $about_options['owner_image_id'] )
 		</div>
 	</section>
 
-	<section class="sawerna-about-story" aria-label="<?php esc_attr_e( 'About Sawerna', 'sawerna' ); ?>">
+	<section class="sawerna-about-story" aria-label="<?php esc_attr_e( 'Sawernast', 'sawerna' ); ?>">
 		<div class="sawerna-about__container">
 			<div class="sawerna-about-story__grid">
 				<div class="sawerna-about-story__main">
@@ -88,14 +88,14 @@ $owner_image    = ! empty( $about_options['owner_image_id'] )
 					<?php
 					wp_link_pages(
 						array(
-							'before' => '<div class="page-links">' . esc_html__( 'Pages:', 'sawerna' ),
+							'before' => '<div class="page-links">' . esc_html__( 'Lehed:', 'sawerna' ),
 							'after'  => '</div>',
 						)
 					);
 					?>
 				</div>
 
-				<aside class="sawerna-about-owner" aria-label="<?php esc_attr_e( 'Owner testimonial', 'sawerna' ); ?>">
+				<aside class="sawerna-about-owner" aria-label="<?php esc_attr_e( 'Omaniku tsitaat', 'sawerna' ); ?>">
 					<div class="sawerna-about-owner__card">
 						<span class="sawerna-about-owner__mark" aria-hidden="true">&rdquo;</span>
 

@@ -150,18 +150,18 @@ if ( 'checkbox' === $newsletter['consent_mode'] && '' === $newsletter['consent_t
 				<div class="rm-footer__sliderArrows rm-footer__sliderArrows--mobile">
 					<button class="rm-footer__sliderArrow rm-footer__sliderArrow--prev" type="button"
 						aria-label="<?php echo esc_attr__( 'Eelmine', 'sawerna' ); ?>">
-						<img src="<?php echo esc_url( $theme_uri . '/assets/SVG/Asset 27.svg' ); ?>" alt="">
+						<img loading="lazy" decoding="async" src="<?php echo esc_url( $theme_uri . '/assets/SVG/Asset 27.svg' ); ?>" alt="">
 					</button>
 					<button class="rm-footer__sliderArrow rm-footer__sliderArrow--next" type="button"
 						aria-label="<?php echo esc_attr__( 'Järgmine', 'sawerna' ); ?>">
-						<img src="<?php echo esc_url( $theme_uri . '/assets/SVG/Asset 26.svg' ); ?>" alt="">
+						<img loading="lazy" decoding="async" src="<?php echo esc_url( $theme_uri . '/assets/SVG/Asset 26.svg' ); ?>" alt="">
 					</button>
 				</div>
 			</div>
 			<div class="rm-footer__logoSlider" aria-label="<?php echo esc_attr__( 'Partnerlogod', 'sawerna' ); ?>">
 				<button class="rm-footer__sliderArrow rm-footer__sliderArrow--prev rm-footer__sliderArrow--desktop" type="button"
 					aria-label="<?php echo esc_attr__( 'Eelmine', 'sawerna' ); ?>">
-					<img src="<?php echo esc_url( $theme_uri . '/assets/SVG/Asset 27.svg' ); ?>" alt="">
+					<img loading="lazy" decoding="async" src="<?php echo esc_url( $theme_uri . '/assets/SVG/Asset 27.svg' ); ?>" alt="">
 				</button>
 				<div class="rm-footer__logoViewport">
 				<div class="rm-footer__logoTrack">
@@ -181,7 +181,7 @@ if ( 'checkbox' === $newsletter['consent_mode'] && '' === $newsletter['consent_t
 								<span class="rm-footer__logoItem">
 							<?php endif; ?>
 								<?php if ( ! empty( $image ) ) : ?>
-									<img class="rm-footer__logoImage" src="<?php echo esc_url( $image ); ?>"
+									<img loading="lazy" decoding="async" class="rm-footer__logoImage" src="<?php echo esc_url( $image ); ?>"
 										alt="<?php echo esc_attr( '' !== $label ? $label : __( 'Logo', 'sawerna' ) ); ?>">
 								<?php else : ?>
 									<?php echo esc_html( $label ); ?>
@@ -209,7 +209,7 @@ if ( 'checkbox' === $newsletter['consent_mode'] && '' === $newsletter['consent_t
 								<span class="rm-footer__logoItem">
 							<?php endif; ?>
 								<?php if ( ! empty( $image ) ) : ?>
-									<img class="rm-footer__logoImage" src="<?php echo esc_url( $image ); ?>"
+									<img loading="lazy" decoding="async" class="rm-footer__logoImage" src="<?php echo esc_url( $image ); ?>"
 										alt="<?php echo esc_attr( '' !== $label ? $label : __( 'Logo', 'sawerna' ) ); ?>">
 								<?php else : ?>
 									<?php echo esc_html( $label ); ?>
@@ -225,7 +225,7 @@ if ( 'checkbox' === $newsletter['consent_mode'] && '' === $newsletter['consent_t
 				</div>
 				<button class="rm-footer__sliderArrow rm-footer__sliderArrow--next rm-footer__sliderArrow--desktop" type="button"
 					aria-label="<?php echo esc_attr__( 'Järgmine', 'sawerna' ); ?>">
-					<img src="<?php echo esc_url( $theme_uri . '/assets/SVG/Asset 26.svg' ); ?>" alt="">
+					<img loading="lazy" decoding="async" src="<?php echo esc_url( $theme_uri . '/assets/SVG/Asset 26.svg' ); ?>" alt="">
 				</button>
 			</div>
 		</div>
@@ -296,7 +296,7 @@ if ( 'checkbox' === $newsletter['consent_mode'] && '' === $newsletter['consent_t
 									<?php if ( ! empty( $social['url'] ) ) : ?>
 										<a class="rm-footer__socialLink" href="<?php echo esc_url( $social['url'] ); ?>" target="_blank"
 											rel="noopener noreferrer" aria-label="<?php echo esc_attr( $social['label'] ); ?>">
-											<img src="<?php echo esc_url( $social['icon'] ); ?>" alt="">
+											<img loading="lazy" decoding="async" src="<?php echo esc_url( $social['icon'] ); ?>" alt="">
 										</a>
 									<?php endif; ?>
 								<?php endforeach; ?>
@@ -361,11 +361,17 @@ if ( 'checkbox' === $newsletter['consent_mode'] && '' === $newsletter['consent_t
 					</h3>
 					<div class="rm-footer__accordionPanel" id="rm-footer-company">
 						<p class="rm-footer__companyHeading"><?php echo esc_html__( 'Sawerna OÜ', 'sawerna' ); ?></p>
-						<p class="rm-footer__companyLine">Registrikood: 14953904</p>
-						<p class="rm-footer__companyLine">KMKR: EE102305235</p>
-						<p class="rm-footer__companyLine">Hannula, Savarna küla, Kanepi vald,</p>
-						<p class="rm-footer__companyLine">63418 Põlvamaa, Eesti</p>
-						<img class="rm-footer__badge rm-footer__desktopOnly"
+						<p class="rm-footer__companyLine"><?php
+							/* translators: %s: company registry code. */
+							printf( esc_html__( 'Registrikood: %s', 'sawerna' ), '14953904' );
+						?></p>
+						<p class="rm-footer__companyLine"><?php
+							/* translators: %s: VAT number. */
+							printf( esc_html__( 'KMKR: %s', 'sawerna' ), 'EE102305235' );
+						?></p>
+						<p class="rm-footer__companyLine"><?php esc_html_e( 'Hannula, Savarna küla, Kanepi vald,', 'sawerna' ); ?></p>
+						<p class="rm-footer__companyLine"><?php esc_html_e( '63418 Põlvamaa, Eesti', 'sawerna' ); ?></p>
+						<img loading="lazy" decoding="async" class="rm-footer__badge rm-footer__desktopOnly"
 							src="<?php echo esc_url( $theme_uri . '/assets/SVG/Asset 25.svg' ); ?>"
 							alt="<?php echo esc_attr__( 'Usalduspartner', 'sawerna' ); ?>">
 					</div>
@@ -383,13 +389,13 @@ if ( 'checkbox' === $newsletter['consent_mode'] && '' === $newsletter['consent_t
 							<?php if ( ! empty( $social['url'] ) ) : ?>
 								<a class="rm-footer__socialLink" href="<?php echo esc_url( $social['url'] ); ?>" target="_blank"
 									rel="noopener noreferrer" aria-label="<?php echo esc_attr( $social['label'] ); ?>">
-									<img src="<?php echo esc_url( $social['icon'] ); ?>" alt="">
+									<img loading="lazy" decoding="async" src="<?php echo esc_url( $social['icon'] ); ?>" alt="">
 								</a>
 							<?php endif; ?>
 						<?php endforeach; ?>
 					</div>
 				</div>
-				<img class="rm-footer__badge" src="<?php echo esc_url( $theme_uri . '/assets/SVG/Asset 25.svg' ); ?>"
+				<img loading="lazy" decoding="async" class="rm-footer__badge" src="<?php echo esc_url( $theme_uri . '/assets/SVG/Asset 25.svg' ); ?>"
 					alt="<?php echo esc_attr__( 'Usalduspartner', 'sawerna' ); ?>">
 			</div>
 		</div>

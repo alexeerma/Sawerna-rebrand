@@ -117,7 +117,68 @@
     };
   }
 
-  function requestUpdate(pushHistory) {
+  // Fixed/sticky header bars currently covering the top of the viewport (desktop mega row, mobile header, admin bar).
+  function getStickyHeaderOffset() {
+    var offset = 0;
+    var candidates = document.querySelectorAll('#wpadminbar, .site-header, .sawerna-header, .sawerna-header__row-1, .sawerna-header__row-2, .sawerna-header__row-3');
+    candidates.forEach(function (el) {
+      var position = window.getComputedStyle(el).position;
+      if ((position !== 'fixed' && position !== 'sticky') || !el.offsetHeight) {
+        return;
+      }
+      var rect = el.getBoundingClientRect();
+      if (rect.top <= 1 && rect.bottom > offset && rect.bottom < window.innerHeight / 2) {
+        offset = rect.bottom;
+      }
+    });
+    return offset;
+  }
+
+  function getResultsElement() {
+    return app.querySelector('[data-shop-app="1"]') || app.querySelector('[data-shop-toolbar="1"]') || app;
+  }
+
+  // mode: 'top' = always bring results top into view + focus (pagination, back/forward);
+  // 'ifHidden' = scroll only when the whole results area is above the viewport (filters/sort/per-page), no focus move.
+  function revealResults(mode) {
+    if (!mode || app.classList.contains('is-mobile-filters-open')) {
+      return;
+    }
+
+    var results = getResultsElement();
+    var offset = getStickyHeaderOffset();
+    var rect = results.getBoundingClientRect();
+    var shouldScroll = mode === 'top'
+      ? Math.abs(rect.top - offset - 16) > 4
+      : rect.bottom < offset;
+
+    if (shouldScroll) {
+      var top = Math.max(0, rect.top + window.pageYOffset - offset - 16);
+      if (!Number.isFinite(top)) {
+        top = 0;
+      }
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      try {
+        window.scrollTo({ top: top, behavior: reduceMotion ? 'auto' : 'smooth' });
+      } catch (e) {
+        window.scrollTo(0, top);
+      }
+    }
+
+    if (mode === 'top') {
+      if (!results.hasAttribute('tabindex')) {
+        results.setAttribute('tabindex', '-1');
+        results.style.outline = 'none';
+      }
+      try {
+        results.focus({ preventScroll: true });
+      } catch (e) {
+        results.focus();
+      }
+    }
+  }
+
+  function requestUpdate(pushHistory, scrollMode) {
     if (request) {
       request.abort();
     }
@@ -165,6 +226,8 @@
         if (pushHistory && response.data.url) {
           window.history.pushState({ state: state }, '', response.data.url);
         }
+
+        revealResults(scrollMode === undefined ? 'ifHidden' : scrollMode);
       })
       .catch(function (error) {
         if (error && error.name === 'AbortError') {
@@ -527,7 +590,7 @@
       if (pagination) {
         event.preventDefault();
         state.page = toInt(pagination.getAttribute('data-page'), 1);
-        requestUpdate(true);
+        requestUpdate(true, 'top');
         return;
       }
 
@@ -645,8 +708,9 @@
 
     window.addEventListener('popstate', function () {
       var params = new URLSearchParams(window.location.search);
+      var previousPage = state.page;
       state = readStateFromParams(params);
-      requestUpdate(false);
+      requestUpdate(false, state.page !== previousPage ? 'top' : 'ifHidden');
     });
 
     document.addEventListener('keydown', function (event) {
@@ -731,15 +795,34 @@
     updateCategoryNavState();
   }
 
+  // URL parameter names are localized (e.g. "leht" instead of "paged"); old English names still work.
+  function getParam(params, key) {
+    var names = (config && config.urlParams) || {};
+    var value = names[key] ? params.get(names[key]) : null;
+    return value !== null ? value : params.get(key);
+  }
+
+  function readOrderby(params) {
+    var value = getParam(params, 'orderby');
+    var values = (config && config.urlOrderby) || {};
+    if (!value) {
+      return 'menu_order';
+    }
+    var match = Object.keys(values).filter(function (canonical) {
+      return values[canonical] === value;
+    })[0];
+    return match || value;
+  }
+
   function readStateFromParams(params) {
     var next = {
-      per_page: toInt(params.get('per_page'), 24),
-      columns: toInt(params.get('columns'), 3),
-      orderby: params.get('orderby') || 'menu_order',
-      page: Math.max(1, toInt(params.get('paged'), 1)),
-      min_price: Number(params.get('min_price') || 0),
-      max_price: Number(params.get('max_price') || 0),
-      interior_images: isTruthy(params.get('interior_images')),
+      per_page: toInt(getParam(params, 'per_page'), 24),
+      columns: toInt(getParam(params, 'columns'), 3),
+      orderby: readOrderby(params),
+      page: Math.max(1, toInt(getParam(params, 'paged'), 1)),
+      min_price: Number(getParam(params, 'min_price') || 0),
+      max_price: Number(getParam(params, 'max_price') || 0),
+      interior_images: isTruthy(getParam(params, 'interior_images')),
       terms: {}
     };
 

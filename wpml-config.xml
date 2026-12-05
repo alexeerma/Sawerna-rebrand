@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<wpml-config>
+  <admin-texts>
+    <!-- Customizer text theme mods (Appearance > Customize), translatable via WPML String Translation. -->
+    <key name="theme_mods_sawerna">
+      <key name="sawerna_header_promo_text"/>
+      <key name="rm_footer_bottom_text"/>
+      <key name="rm_footer_copyright"/>
+      <key name="rm_footer_developer_text"/>
+      <key name="sawerna_login_banner_text"/>
+    </key>
+    <!-- Footer contact blocks (Menüü valikud > Footer contacts). Phone and e-mail are left out on purpose. -->
+    <key name="sawerna_footer_contacts">
+      <key name="ecommerce_support">
+        <key name="title"/>
+        <key name="line_1"/>
+        <key name="line_2"/>
+      </key>
+      <key name="tallinn_salon">
+        <key name="title"/>
+        <key name="line_1"/>
+        <key name="line_2"/>
+      </key>
+      <key name="tartu_showroom">
+        <key name="title"/>
+        <key name="line_1"/>
+        <key name="line_2"/>
+      </key>
+      <key name="outlet_sawerna">
+        <key name="title"/>
+        <key name="line_1"/>
+        <key name="line_2"/>
+      </key>
+      <key name="warehouse_sawerna">
+        <key name="title"/>
+        <key name="line_1"/>
+        <key name="line_2"/>
+      </key>
+    </key>
+  </admin-texts>
+</wpml-config>

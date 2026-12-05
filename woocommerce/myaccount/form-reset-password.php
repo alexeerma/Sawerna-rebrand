@@ -14,7 +14,7 @@ do_action( 'woocommerce_before_reset_password_form' );
 
 <div class="sawerna-login">
 
-	<h2 class="sawerna-login__heading"><?php esc_html_e( 'Set new password', 'woocommerce' ); ?></h2>
+	<h2 class="sawerna-login__heading"><?php esc_html_e( 'Määra uus parool', 'sawerna' ); ?></h2>
 
 	<form method="post" class="sawerna-login__form woocommerce-ResetPassword lost_reset_password">
 

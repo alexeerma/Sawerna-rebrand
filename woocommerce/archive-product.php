@@ -69,7 +69,7 @@ $top_categories = get_terms(
 
 			<?php if ( is_array( $top_categories ) && ! empty( $top_categories ) ) : ?>
 				<div class="sawerna-shop-hero__categories-wrap">
-					<div class="sawerna-shop-hero__categories" data-shop-categories-track="1" aria-label="<?php esc_attr_e( 'Top product categories', 'sawerna' ); ?>">
+					<div class="sawerna-shop-hero__categories" data-shop-categories-track="1" aria-label="<?php esc_attr_e( 'Populaarsed tootekategooriad', 'sawerna' ); ?>">
 					<?php foreach ( $top_categories as $top_term ) : ?>
 						<?php
 						$is_active = is_tax( 'product_cat', $top_term->term_id );

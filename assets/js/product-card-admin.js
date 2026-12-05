@@ -17,9 +17,9 @@
 			var $remove = $wrap.find( '[data-product-admin-image-remove="1"]' );
 
 			var frame = wp.media( {
-				title: ( sawernaProductCardAdmin && sawernaProductCardAdmin.uploadTitle ) ? sawernaProductCardAdmin.uploadTitle : 'Select archive interior image',
+				title: ( sawernaProductCardAdmin && sawernaProductCardAdmin.uploadTitle ) ? sawernaProductCardAdmin.uploadTitle : 'Vali tootekataloogi interjööripilt',
 				button: {
-					text: ( sawernaProductCardAdmin && sawernaProductCardAdmin.uploadButton ) ? sawernaProductCardAdmin.uploadButton : 'Use this image'
+					text: ( sawernaProductCardAdmin && sawernaProductCardAdmin.uploadButton ) ? sawernaProductCardAdmin.uploadButton : 'Kasuta seda pilti'
 				},
 				multiple: false
 			} );

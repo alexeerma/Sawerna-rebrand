@@ -35,7 +35,7 @@ $sawerna_is_elementor = function_exists( 'sawerna_is_elementor_page' ) && sawern
 
 					wp_link_pages(
 						array(
-							'before' => '<div class="page-links">' . esc_html__( 'Pages:', 'sawerna' ),
+							'before' => '<div class="page-links">' . esc_html__( 'Lehed:', 'sawerna' ),
 							'after'  => '</div>',
 						)
 					);

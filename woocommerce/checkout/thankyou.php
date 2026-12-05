@@ -10,21 +10,27 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$get_delivery_text = static function ( WC_Order $order ) {
+$get_shipping_method_text = static function ( WC_Order $order ) {
 	$shipping_method = trim( (string) $order->get_shipping_method() );
 
-	if ( '' !== $shipping_method ) {
-		return esc_html( $shipping_method );
+	return '' !== $shipping_method ? esc_html( $shipping_method ) : '';
+};
+
+$get_delivery_address = static function ( WC_Order $order ) {
+	$address = (string) $order->get_formatted_shipping_address();
+
+	if ( '' === trim( wp_strip_all_tags( $address ) ) ) {
+		$address = (string) $order->get_formatted_billing_address();
 	}
 
-	$shipping_address = $order->get_formatted_shipping_address();
-
-	if ( '' !== trim( wp_strip_all_tags( (string) $shipping_address ) ) ) {
-		return wp_kses_post( $shipping_address );
+	if ( '' !== trim( wp_strip_all_tags( $address ) ) ) {
+		return wp_kses_post( $address );
 	}
 
 	return esc_html__( 'Tulen ise järgi', 'sawerna' );
 };
+
+$hero_image_id = function_exists( 'sawerna_woocommerce_get_thankyou_hero_image_id' ) ? sawerna_woocommerce_get_thankyou_hero_image_id() : 0;
 
 $get_billing_details = static function ( WC_Order $order ) {
 	$details = array();
@@ -82,7 +88,7 @@ $get_billing_details = static function ( WC_Order $order ) {
 };
 ?>
 
-<div class="woocommerce-order sawerna-thankyou">
+<div class="woocommerce-order sawerna-thankyou<?php echo $hero_image_id ? ' sawerna-thankyou--has-hero-image' : ''; ?>">
 	<?php if ( $order ) : ?>
 		<?php do_action( 'woocommerce_before_thankyou', $order->get_id() ); ?>
 
@@ -124,7 +130,24 @@ $get_billing_details = static function ( WC_Order $order ) {
 				</div>
 			</section>
 		<?php else : ?>
-			<section class="sawerna-thankyou__hero">
+			<section class="sawerna-thankyou__hero<?php echo $hero_image_id ? ' sawerna-thankyou__hero--image' : ''; ?>">
+				<?php
+				if ( $hero_image_id ) {
+					echo wp_get_attachment_image(
+						$hero_image_id,
+						'2048x2048', // Largest core size; srcset + sizes=100vw let browsers pick smaller files.
+						false,
+						array(
+							'class'         => 'sawerna-thankyou__hero-image',
+							'alt'           => '',
+							'sizes'         => '100vw',
+							'loading'       => 'eager',
+							'decoding'      => 'async',
+							'fetchpriority' => 'high',
+						)
+					);
+				}
+				?>
 				<div class="sawerna-thankyou__container">
 					<h1 class="sawerna-thankyou__title"><?php esc_html_e( 'Sinu tellimus on edukalt saadetud!', 'sawerna' ); ?></h1>
 					<p class="sawerna-thankyou__lead">
@@ -248,9 +271,17 @@ $get_billing_details = static function ( WC_Order $order ) {
 									</div>
 								<?php endforeach; ?>
 
-								<div class="sawerna-thankyou__total-row">
+								<?php $shipping_method_text = $get_shipping_method_text( $order ); ?>
+								<?php if ( '' !== $shipping_method_text ) : ?>
+									<div class="sawerna-thankyou__total-row">
+										<div><?php esc_html_e( 'Tarneviis:', 'sawerna' ); ?></div>
+										<div><?php echo $shipping_method_text; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+									</div>
+								<?php endif; ?>
+
+								<div class="sawerna-thankyou__total-row sawerna-thankyou__total-row--address">
 									<div><?php esc_html_e( 'Tarneaadress:', 'sawerna' ); ?></div>
-									<div><?php echo $get_delivery_text( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+									<address class="sawerna-thankyou__address"><?php echo $get_delivery_address( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></address>
 								</div>
 
 								<div class="sawerna-thankyou__total-row sawerna-thankyou__total-row--grand">

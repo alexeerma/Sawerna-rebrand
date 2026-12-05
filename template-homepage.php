@@ -24,7 +24,7 @@ $factory_archive_url   = ! empty( $homepage_options['factory_archive_url'] ) ? (
 $sale_archive_url      = ! empty( $homepage_options['sale_archive_url'] ) ? (string) $homepage_options['sale_archive_url'] : $archive_url;
 $best_sellers_url      = ! empty( $homepage_options['best_sellers_archive_url'] ) ? (string) $homepage_options['best_sellers_archive_url'] : $archive_url;
 $blog_archive_url      = ! empty( $homepage_options['blog_archive_url'] ) ? (string) $homepage_options['blog_archive_url'] : home_url( '/blog/' );
-$category_heading      = ! empty( $homepage_options['category_heading'] ) ? (string) $homepage_options['category_heading'] : __( 'Alusta shoppamist oiges kategoorias', 'sawerna' );
+$category_heading      = ! empty( $homepage_options['category_heading'] ) ? (string) $homepage_options['category_heading'] : __( 'Alusta shoppamist õiges kategoorias', 'sawerna' );
 $category_more_label   = ! empty( $homepage_options['category_more_label'] ) ? (string) $homepage_options['category_more_label'] : __( 'Kuva rohkem kategooriaid', 'sawerna' );
 $category_less_label   = ! empty( $homepage_options['category_less_label'] ) ? (string) $homepage_options['category_less_label'] : __( 'Peida kategooriad', 'sawerna' );
 $visible_category_rows = 2;
@@ -74,15 +74,15 @@ $home_blog_title       = (string) $homepage_options['blog_title'];
 
 								<?php if ( count( $wide_slides ) > 1 ) : ?>
 									<div class="sawerna-home-hero__nav">
-										<button type="button" class="sawerna-home-hero__arrow" data-home-slider-prev="1" aria-label="<?php esc_attr_e( 'Previous wide slide', 'sawerna' ); ?>">
+										<button type="button" class="sawerna-home-hero__arrow" data-home-slider-prev="1" aria-label="<?php esc_attr_e( 'Eelmine lai slaid', 'sawerna' ); ?>">
 											<span aria-hidden="true">&larr;</span>
 										</button>
-										<div class="sawerna-home-hero__dots" role="tablist" aria-label="<?php esc_attr_e( 'Homepage wide slides', 'sawerna' ); ?>">
+										<div class="sawerna-home-hero__dots" role="tablist" aria-label="<?php esc_attr_e( 'Avalehe laiad slaidid', 'sawerna' ); ?>">
 											<?php foreach ( $wide_slides as $index => $slide ) : ?>
-												<button type="button" class="sawerna-home-hero__dot<?php echo 0 === $index ? ' is-active' : ''; ?>" data-home-slider-dot="<?php echo esc_attr( (string) $index ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: slide number. */ __( 'Go to wide slide %d', 'sawerna' ), $index + 1 ) ); ?>" aria-pressed="<?php echo 0 === $index ? 'true' : 'false'; ?>"></button>
+												<button type="button" class="sawerna-home-hero__dot<?php echo 0 === $index ? ' is-active' : ''; ?>" data-home-slider-dot="<?php echo esc_attr( (string) $index ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: slide number. */ __( 'Mine laiale slaidile %d', 'sawerna' ), $index + 1 ) ); ?>" aria-pressed="<?php echo 0 === $index ? 'true' : 'false'; ?>"></button>
 											<?php endforeach; ?>
 										</div>
-										<button type="button" class="sawerna-home-hero__arrow" data-home-slider-next="1" aria-label="<?php esc_attr_e( 'Next wide slide', 'sawerna' ); ?>">
+										<button type="button" class="sawerna-home-hero__arrow" data-home-slider-next="1" aria-label="<?php esc_attr_e( 'Järgmine lai slaid', 'sawerna' ); ?>">
 											<span aria-hidden="true">&rarr;</span>
 										</button>
 									</div>
@@ -130,15 +130,15 @@ $home_blog_title       = (string) $homepage_options['blog_title'];
 
 								<?php if ( count( $narrow_slides ) > 1 ) : ?>
 									<div class="sawerna-home-hero__nav">
-										<button type="button" class="sawerna-home-hero__arrow" data-home-slider-prev="1" aria-label="<?php esc_attr_e( 'Previous narrow slide', 'sawerna' ); ?>">
+										<button type="button" class="sawerna-home-hero__arrow" data-home-slider-prev="1" aria-label="<?php esc_attr_e( 'Eelmine kitsas slaid', 'sawerna' ); ?>">
 											<span aria-hidden="true">&larr;</span>
 										</button>
-										<div class="sawerna-home-hero__dots" role="tablist" aria-label="<?php esc_attr_e( 'Homepage narrow slides', 'sawerna' ); ?>">
+										<div class="sawerna-home-hero__dots" role="tablist" aria-label="<?php esc_attr_e( 'Avalehe kitsad slaidid', 'sawerna' ); ?>">
 											<?php foreach ( $narrow_slides as $index => $slide ) : ?>
-												<button type="button" class="sawerna-home-hero__dot<?php echo 0 === $index ? ' is-active' : ''; ?>" data-home-slider-dot="<?php echo esc_attr( (string) $index ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: slide number. */ __( 'Go to narrow slide %d', 'sawerna' ), $index + 1 ) ); ?>" aria-pressed="<?php echo 0 === $index ? 'true' : 'false'; ?>"></button>
+												<button type="button" class="sawerna-home-hero__dot<?php echo 0 === $index ? ' is-active' : ''; ?>" data-home-slider-dot="<?php echo esc_attr( (string) $index ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: slide number. */ __( 'Mine kitsale slaidile %d', 'sawerna' ), $index + 1 ) ); ?>" aria-pressed="<?php echo 0 === $index ? 'true' : 'false'; ?>"></button>
 											<?php endforeach; ?>
 										</div>
-										<button type="button" class="sawerna-home-hero__arrow" data-home-slider-next="1" aria-label="<?php esc_attr_e( 'Next narrow slide', 'sawerna' ); ?>">
+										<button type="button" class="sawerna-home-hero__arrow" data-home-slider-next="1" aria-label="<?php esc_attr_e( 'Järgmine kitsas slaid', 'sawerna' ); ?>">
 											<span aria-hidden="true">&rarr;</span>
 										</button>
 									</div>
@@ -225,7 +225,7 @@ $home_blog_title       = (string) $homepage_options['blog_title'];
 				</div>
 
 				<div class="sawerna-home-recommendations" data-home-recommendations="1">
-					<div class="sawerna-home-recommendations__tabs" role="tablist" aria-label="<?php esc_attr_e( 'Recommended categories', 'sawerna' ); ?>">
+					<div class="sawerna-home-recommendations__tabs" role="tablist" aria-label="<?php esc_attr_e( 'Soovitatud kategooriad', 'sawerna' ); ?>">
 						<?php foreach ( $recommendation_tabs as $index => $rec_tab ) : ?>
 							<button
 								type="button"
@@ -321,15 +321,15 @@ $home_blog_title       = (string) $homepage_options['blog_title'];
 						<div class="sawerna-home-testimonials" data-home-testimonials="1">
 							<?php if ( count( $testimonial_groups ) > 1 ) : ?>
 								<div class="sawerna-home-testimonials__controls">
-									<button type="button" class="sawerna-home-testimonials__arrow" data-home-testimonials-prev="1" aria-label="<?php esc_attr_e( 'Previous testimonials', 'sawerna' ); ?>">
+									<button type="button" class="sawerna-home-testimonials__arrow" data-home-testimonials-prev="1" aria-label="<?php esc_attr_e( 'Eelmine tagasiside', 'sawerna' ); ?>">
 										<?php echo sawerna_get_svg_inline( 'Asset 9.svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 									</button>
 									<div class="sawerna-home-testimonials__dots">
 										<?php foreach ( $testimonial_groups as $group_index => $group ) : ?>
-											<button type="button" class="sawerna-home-testimonials__dot<?php echo 0 === $group_index ? ' is-active' : ''; ?>" data-home-testimonials-dot="<?php echo esc_attr( (string) $group_index ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: slide number. */ __( 'Go to testimonial slide %d', 'sawerna' ), $group_index + 1 ) ); ?>"></button>
+											<button type="button" class="sawerna-home-testimonials__dot<?php echo 0 === $group_index ? ' is-active' : ''; ?>" data-home-testimonials-dot="<?php echo esc_attr( (string) $group_index ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: slide number. */ __( 'Mine tagasiside slaidile %d', 'sawerna' ), $group_index + 1 ) ); ?>"></button>
 										<?php endforeach; ?>
 									</div>
-									<button type="button" class="sawerna-home-testimonials__arrow is-next" data-home-testimonials-next="1" aria-label="<?php esc_attr_e( 'Next testimonials', 'sawerna' ); ?>">
+									<button type="button" class="sawerna-home-testimonials__arrow is-next" data-home-testimonials-next="1" aria-label="<?php esc_attr_e( 'Järgmine tagasiside', 'sawerna' ); ?>">
 										<?php echo sawerna_get_svg_inline( 'Asset 9.svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 									</button>
 								</div>

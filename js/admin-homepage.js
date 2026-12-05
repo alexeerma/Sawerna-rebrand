@@ -5,8 +5,8 @@
 
       control.find('[data-home-image-upload="1"]').off('click').on('click', function () {
         const frame = wp.media({
-          title: 'Select image',
-          button: { text: 'Use image' },
+          title: (window.sawernaAdminHomepage && window.sawernaAdminHomepage.i18n && window.sawernaAdminHomepage.i18n.selectImage) || 'Vali pilt',
+          button: { text: (window.sawernaAdminHomepage && window.sawernaAdminHomepage.i18n && window.sawernaAdminHomepage.i18n.useImage) || 'Kasuta pilti' },
           multiple: false
         });
 

@@ -26,7 +26,7 @@ $search_query = get_search_query();
 					<p class="sawerna-error-page__lead"><?php esc_html_e( 'Otsitud lehte ei ole enam siin, aga aitame sul kiiresti tagasi õigete toodete ja kategooriateni.', 'sawerna' ); ?></p>
 
 					<form role="search" method="get" class="sawerna-error-page__search" action="<?php echo esc_url( home_url( '/' ) ); ?>">
-						<label class="screen-reader-text" for="sawerna-error-search"><?php esc_html_e( 'Search', 'sawerna' ); ?></label>
+						<label class="screen-reader-text" for="sawerna-error-search"><?php esc_html_e( 'Otsi', 'sawerna' ); ?></label>
 						<input id="sawerna-error-search" type="search" name="s" value="<?php echo esc_attr( $search_query ); ?>" placeholder="<?php esc_attr_e( 'Otsi toodet või kategooriat...', 'sawerna' ); ?>">
 						<button type="submit"><?php esc_html_e( 'Otsi', 'sawerna' ); ?></button>
 					</form>

@@ -66,7 +66,7 @@ $people          = ! empty( $contact_options['people'] ) && is_array( $contact_o
 
 						wp_link_pages(
 							array(
-								'before' => '<div class="page-links">' . esc_html__( 'Pages:', 'sawerna' ),
+								'before' => '<div class="page-links">' . esc_html__( 'Lehed:', 'sawerna' ),
 								'after'  => '</div>',
 							)
 						);
@@ -78,7 +78,7 @@ $people          = ! empty( $contact_options['people'] ) && is_array( $contact_o
 	<?php endif; ?>
 
 	<?php if ( ! empty( $locations ) ) : ?>
-		<section class="sawerna-contact__locations" aria-label="<?php esc_attr_e( 'Store locations', 'sawerna' ); ?>">
+		<section class="sawerna-contact__locations" aria-label="<?php esc_attr_e( 'Kauplused', 'sawerna' ); ?>">
 			<div class="sawerna-contact__locations-inner">
 				<?php foreach ( $locations as $location ) : ?>
 					<?php
@@ -191,7 +191,7 @@ $people          = ! empty( $contact_options['people'] ) && is_array( $contact_o
 	<?php endif; ?>
 
 	<?php if ( ! empty( $people ) ) : ?>
-		<section class="sawerna-contact__people" aria-label="<?php esc_attr_e( 'Contact people', 'sawerna' ); ?>">
+		<section class="sawerna-contact__people" aria-label="<?php esc_attr_e( 'Kontaktisikud', 'sawerna' ); ?>">
 			<div class="sawerna-contact__people-inner">
 				<?php if ( '' !== trim( (string) $contact_options['people_title'] ) ) : ?>
 					<h2 class="sawerna-contact-people__title"><?php echo esc_html( (string) $contact_options['people_title'] ); ?></h2>

@@ -633,7 +633,7 @@ add_action( 'wp_enqueue_scripts', 'sawerna_enqueue_homepage_assets' );
 function sawerna_homepage_register_metabox() {
 	add_meta_box(
 		'sawerna-homepage-settings',
-		__( 'Homepage Layout', 'sawerna' ),
+		__( 'Avalehe paigutus', 'sawerna' ),
 		'sawerna_homepage_render_metabox',
 		'page',
 		'normal',
@@ -662,8 +662,8 @@ function sawerna_homepage_render_image_field( $field_name, $image_id, $label ) {
 				<?php endif; ?>
 			</div>
 			<div class="sawerna-home-admin__image-actions">
-				<button type="button" class="button" data-home-image-upload="1"><?php esc_html_e( 'Choose image', 'sawerna' ); ?></button>
-				<button type="button" class="button" data-home-image-remove="1"<?php echo $image_url ? '' : ' hidden'; ?>><?php esc_html_e( 'Remove image', 'sawerna' ); ?></button>
+				<button type="button" class="button" data-home-image-upload="1"><?php esc_html_e( 'Vali pilt', 'sawerna' ); ?></button>
+				<button type="button" class="button" data-home-image-remove="1"<?php echo $image_url ? '' : ' hidden'; ?>><?php esc_html_e( 'Eemalda pilt', 'sawerna' ); ?></button>
 			</div>
 		</div>
 	</div>
@@ -682,53 +682,53 @@ function sawerna_homepage_render_slide_fields( array $slide, $index ) {
 	?>
 	<div class="sawerna-home-admin__slide" data-home-slide-item="1">
 		<div class="sawerna-home-admin__slide-head">
-			<h4><?php esc_html_e( 'Slide', 'sawerna' ); ?></h4>
-			<button type="button" class="button-link-delete" data-home-slide-remove="1"><?php esc_html_e( 'Remove slide', 'sawerna' ); ?></button>
+			<h4><?php esc_html_e( 'Slaid', 'sawerna' ); ?></h4>
+			<button type="button" class="button-link-delete" data-home-slide-remove="1"><?php esc_html_e( 'Eemalda slaid', 'sawerna' ); ?></button>
 		</div>
 
 		<div class="sawerna-home-admin__columns">
 			<div class="sawerna-home-admin__card">
-				<h5><?php esc_html_e( 'Left card (2/3 width)', 'sawerna' ); ?></h5>
-				<?php sawerna_homepage_render_image_field( "sawerna_homepage_slides[{$index}][left_image_id]", (int) $slide['left_image_id'], __( 'Background image', 'sawerna' ) ); ?>
+				<h5><?php esc_html_e( 'Vasak kaart (2/3 laius)', 'sawerna' ); ?></h5>
+				<?php sawerna_homepage_render_image_field( "sawerna_homepage_slides[{$index}][left_image_id]", (int) $slide['left_image_id'], __( 'Taustapilt', 'sawerna' ) ); ?>
 				<p class="sawerna-home-admin__field">
-					<label for="sawerna-home-left-title-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Title', 'sawerna' ); ?></label>
+					<label for="sawerna-home-left-title-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Pealkiri', 'sawerna' ); ?></label>
 					<input id="sawerna-home-left-title-<?php echo esc_attr( (string) $index ); ?>" type="text" class="widefat" name="sawerna_homepage_slides[<?php echo esc_attr( (string) $index ); ?>][left_title]" value="<?php echo esc_attr( (string) $slide['left_title'] ); ?>">
 				</p>
 				<p class="sawerna-home-admin__field">
-					<label for="sawerna-home-left-text-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Text', 'sawerna' ); ?></label>
+					<label for="sawerna-home-left-text-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Tekst', 'sawerna' ); ?></label>
 					<textarea id="sawerna-home-left-text-<?php echo esc_attr( (string) $index ); ?>" class="widefat" rows="4" name="sawerna_homepage_slides[<?php echo esc_attr( (string) $index ); ?>][left_text]"><?php echo esc_textarea( (string) $slide['left_text'] ); ?></textarea>
 				</p>
 				<p class="sawerna-home-admin__field">
-					<label for="sawerna-home-left-button-text-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Button text', 'sawerna' ); ?></label>
+					<label for="sawerna-home-left-button-text-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Nupu tekst', 'sawerna' ); ?></label>
 					<input id="sawerna-home-left-button-text-<?php echo esc_attr( (string) $index ); ?>" type="text" class="widefat" name="sawerna_homepage_slides[<?php echo esc_attr( (string) $index ); ?>][left_button_text]" value="<?php echo esc_attr( (string) $slide['left_button_text'] ); ?>">
 				</p>
 				<p class="sawerna-home-admin__field">
-					<label for="sawerna-home-left-button-url-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Button URL', 'sawerna' ); ?></label>
+					<label for="sawerna-home-left-button-url-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Nupu URL', 'sawerna' ); ?></label>
 					<input id="sawerna-home-left-button-url-<?php echo esc_attr( (string) $index ); ?>" type="url" class="widefat" name="sawerna_homepage_slides[<?php echo esc_attr( (string) $index ); ?>][left_button_url]" value="<?php echo esc_attr( (string) $slide['left_button_url'] ); ?>">
 				</p>
 			</div>
 
 			<div class="sawerna-home-admin__card">
-				<h5><?php esc_html_e( 'Right card (1/3 width)', 'sawerna' ); ?></h5>
-				<?php sawerna_homepage_render_image_field( "sawerna_homepage_slides[{$index}][right_image_id]", (int) $slide['right_image_id'], __( 'Background image', 'sawerna' ) ); ?>
+				<h5><?php esc_html_e( 'Parem kaart (1/3 laius)', 'sawerna' ); ?></h5>
+				<?php sawerna_homepage_render_image_field( "sawerna_homepage_slides[{$index}][right_image_id]", (int) $slide['right_image_id'], __( 'Taustapilt', 'sawerna' ) ); ?>
 				<p class="sawerna-home-admin__field">
-					<label for="sawerna-home-right-title-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Title', 'sawerna' ); ?></label>
+					<label for="sawerna-home-right-title-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Pealkiri', 'sawerna' ); ?></label>
 					<input id="sawerna-home-right-title-<?php echo esc_attr( (string) $index ); ?>" type="text" class="widefat" name="sawerna_homepage_slides[<?php echo esc_attr( (string) $index ); ?>][right_title]" value="<?php echo esc_attr( (string) $slide['right_title'] ); ?>">
 				</p>
 				<p class="sawerna-home-admin__field">
-					<label for="sawerna-home-right-text-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Text', 'sawerna' ); ?></label>
+					<label for="sawerna-home-right-text-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Tekst', 'sawerna' ); ?></label>
 					<textarea id="sawerna-home-right-text-<?php echo esc_attr( (string) $index ); ?>" class="widefat" rows="3" name="sawerna_homepage_slides[<?php echo esc_attr( (string) $index ); ?>][right_text]"><?php echo esc_textarea( (string) $slide['right_text'] ); ?></textarea>
 				</p>
 				<p class="sawerna-home-admin__field">
-					<label for="sawerna-home-right-list-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'List items', 'sawerna' ); ?></label>
-					<textarea id="sawerna-home-right-list-<?php echo esc_attr( (string) $index ); ?>" class="widefat" rows="4" name="sawerna_homepage_slides[<?php echo esc_attr( (string) $index ); ?>][right_list]" placeholder="<?php esc_attr_e( "One line per item\nAnother item", 'sawerna' ); ?>"><?php echo esc_textarea( (string) $slide['right_list'] ); ?></textarea>
+					<label for="sawerna-home-right-list-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Loendi read', 'sawerna' ); ?></label>
+					<textarea id="sawerna-home-right-list-<?php echo esc_attr( (string) $index ); ?>" class="widefat" rows="4" name="sawerna_homepage_slides[<?php echo esc_attr( (string) $index ); ?>][right_list]" placeholder="<?php esc_attr_e( "Üks rida ühe punkti kohta\nJärgmine punkt", 'sawerna' ); ?>"><?php echo esc_textarea( (string) $slide['right_list'] ); ?></textarea>
 				</p>
 				<p class="sawerna-home-admin__field">
-					<label for="sawerna-home-right-button-text-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Button text', 'sawerna' ); ?></label>
+					<label for="sawerna-home-right-button-text-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Nupu tekst', 'sawerna' ); ?></label>
 					<input id="sawerna-home-right-button-text-<?php echo esc_attr( (string) $index ); ?>" type="text" class="widefat" name="sawerna_homepage_slides[<?php echo esc_attr( (string) $index ); ?>][right_button_text]" value="<?php echo esc_attr( (string) $slide['right_button_text'] ); ?>">
 				</p>
 				<p class="sawerna-home-admin__field">
-					<label for="sawerna-home-right-button-url-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Button URL', 'sawerna' ); ?></label>
+					<label for="sawerna-home-right-button-url-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Nupu URL', 'sawerna' ); ?></label>
 					<input id="sawerna-home-right-button-url-<?php echo esc_attr( (string) $index ); ?>" type="url" class="widefat" name="sawerna_homepage_slides[<?php echo esc_attr( (string) $index ); ?>][right_button_url]" value="<?php echo esc_attr( (string) $slide['right_button_url'] ); ?>">
 				</p>
 			</div>
@@ -746,7 +746,7 @@ function sawerna_homepage_render_slide_fields( array $slide, $index ) {
 function sawerna_homepage_render_metabox( $post ) {
 	$template_slug        = get_page_template_slug( $post );
 	$slides               = sawerna_get_homepage_slides( $post->ID );
-	$category_heading     = sawerna_get_homepage_setting( $post->ID, '_sawerna_homepage_category_heading', __( 'Alusta shoppamist oiges kategoorias', 'sawerna' ) );
+	$category_heading     = sawerna_get_homepage_setting( $post->ID, '_sawerna_homepage_category_heading', __( 'Alusta shoppamist õiges kategoorias', 'sawerna' ) );
 	$category_button_more = sawerna_get_homepage_setting( $post->ID, '_sawerna_homepage_category_more_label', __( 'Kuva rohkem kategooriaid', 'sawerna' ) );
 	$category_button_less = sawerna_get_homepage_setting( $post->ID, '_sawerna_homepage_category_less_label', __( 'Peida kategooriad', 'sawerna' ) );
 
@@ -776,24 +776,24 @@ function sawerna_homepage_render_metabox( $post ) {
 		<?php
 		echo esc_html(
 			sawerna_homepage_template_slug() === $template_slug
-				? __( 'These settings are used by the Home Page template.', 'sawerna' )
-				: __( 'Assign the “Home Page” template to this page to use these settings on the frontend.', 'sawerna' )
+				? __( 'Neid seadeid kasutab avalehe mall.', 'sawerna' )
+				: __( 'Nende seadete kasutamiseks avalehel määra sellele lehele mall „Home Page“.', 'sawerna' )
 		);
 		?>
 	</p>
 
 	<p class="sawerna-home-admin__field">
-		<label for="sawerna-homepage-category-heading"><?php esc_html_e( 'Category section title', 'sawerna' ); ?></label>
+		<label for="sawerna-homepage-category-heading"><?php esc_html_e( 'Kategooriate sektsiooni pealkiri', 'sawerna' ); ?></label>
 		<input id="sawerna-homepage-category-heading" type="text" class="widefat" name="sawerna_homepage_category_heading" value="<?php echo esc_attr( $category_heading ); ?>">
 	</p>
 
 	<div class="sawerna-home-admin__columns">
 		<p class="sawerna-home-admin__field">
-			<label for="sawerna-homepage-category-more"><?php esc_html_e( 'Show more label', 'sawerna' ); ?></label>
+			<label for="sawerna-homepage-category-more"><?php esc_html_e( '„Näita rohkem“ silt', 'sawerna' ); ?></label>
 			<input id="sawerna-homepage-category-more" type="text" class="widefat" name="sawerna_homepage_category_more_label" value="<?php echo esc_attr( $category_button_more ); ?>">
 		</p>
 		<p class="sawerna-home-admin__field">
-			<label for="sawerna-homepage-category-less"><?php esc_html_e( 'Show less label', 'sawerna' ); ?></label>
+			<label for="sawerna-homepage-category-less"><?php esc_html_e( '„Näita vähem“ silt', 'sawerna' ); ?></label>
 			<input id="sawerna-homepage-category-less" type="text" class="widefat" name="sawerna_homepage_category_less_label" value="<?php echo esc_attr( $category_button_less ); ?>">
 		</p>
 	</div>
@@ -811,7 +811,7 @@ function sawerna_homepage_render_metabox( $post ) {
 	</div>
 
 	<p class="sawerna-home-admin__footer">
-		<button type="button" class="button button-primary" data-home-slide-add="1"><?php esc_html_e( 'Add slide', 'sawerna' ); ?></button>
+		<button type="button" class="button button-primary" data-home-slide-add="1"><?php esc_html_e( 'Lisa slaid', 'sawerna' ); ?></button>
 	</p>
 
 	<template id="sawerna-home-slide-template">
@@ -875,6 +875,16 @@ function sawerna_homepage_admin_assets( $hook_suffix ) {
 	if ( file_exists( $js_path ) ) {
 		$js_version = defined( 'WP_DEBUG' ) && WP_DEBUG ? filemtime( $js_path ) : $theme_version;
 		wp_enqueue_script( 'sawerna-admin-homepage', get_template_directory_uri() . '/js/admin-homepage.js', array( 'jquery' ), $js_version, true );
+		wp_localize_script(
+			'sawerna-admin-homepage',
+			'sawernaAdminHomepage',
+			array(
+				'i18n' => array(
+					'selectImage' => __( 'Vali pilt', 'sawerna' ),
+					'useImage'    => __( 'Kasuta pilti', 'sawerna' ),
+				),
+			)
+		);
 	}
 }
 
@@ -1024,19 +1034,19 @@ function sawerna_homepage_render_category_picker( array $terms, array $selected_
 	?>
 	<div class="sawerna-home-catpicker" data-home-catpicker="1">
 		<div class="sawerna-home-catpicker__col">
-			<label for="sawerna-home-catpicker-search"><?php esc_html_e( 'Find categories', 'sawerna' ); ?></label>
-			<input id="sawerna-home-catpicker-search" type="search" class="widefat" placeholder="<?php esc_attr_e( 'Type to filter…', 'sawerna' ); ?>" data-home-catpicker-search="1" autocomplete="off">
+			<label for="sawerna-home-catpicker-search"><?php esc_html_e( 'Otsi kategooriaid', 'sawerna' ); ?></label>
+			<input id="sawerna-home-catpicker-search" type="search" class="widefat" placeholder="<?php esc_attr_e( 'Kirjuta filtreerimiseks…', 'sawerna' ); ?>" data-home-catpicker-search="1" autocomplete="off">
 			<ul class="sawerna-home-catpicker__list" data-home-catpicker-available="1">
 				<?php foreach ( $choices as $choice ) : ?>
 					<li class="sawerna-home-catpicker__option" data-term-id="<?php echo esc_attr( (string) $choice['id'] ); ?>" data-label="<?php echo esc_attr( $choice['label'] ); ?>" style="padding-left: <?php echo esc_attr( (string) ( 8 + 18 * (int) $choice['depth'] ) ); ?>px;">
 						<span class="sawerna-home-catpicker__option-label" title="<?php echo esc_attr( $choice['label'] ); ?>"><?php echo esc_html( $choice['label'] ); ?></span>
-						<button type="button" class="button button-small" data-home-catpicker-add="1"<?php disabled( in_array( (int) $choice['id'], $selected_ids, true ) ); ?>><?php esc_html_e( 'Add', 'sawerna' ); ?></button>
+						<button type="button" class="button button-small" data-home-catpicker-add="1"<?php disabled( in_array( (int) $choice['id'], $selected_ids, true ) ); ?>><?php esc_html_e( 'Lisa', 'sawerna' ); ?></button>
 					</li>
 				<?php endforeach; ?>
 			</ul>
 		</div>
 		<div class="sawerna-home-catpicker__col">
-			<span class="sawerna-home-catpicker__heading"><?php esc_html_e( 'Shown on the homepage (drag or use arrows to reorder)', 'sawerna' ); ?></span>
+			<span class="sawerna-home-catpicker__heading"><?php esc_html_e( 'Kuvatakse avalehel (järjestuse muutmiseks lohista või kasuta nooli)', 'sawerna' ); ?></span>
 			<?php // Empty marker so clearing every category still submits the field. ?>
 			<input type="hidden" name="category_ids[]" value="0">
 			<ol class="sawerna-home-catpicker__selected" data-home-catpicker-selected="1">
@@ -1056,13 +1066,13 @@ function sawerna_homepage_render_category_picker( array $terms, array $selected_
 						<span class="sawerna-home-catpicker__handle dashicons dashicons-move" aria-hidden="true"></span>
 						<span class="sawerna-home-catpicker__item-label"><?php echo esc_html( $labels[ $selected_id ] ); ?></span>
 						<input type="hidden" name="category_ids[]" value="<?php echo esc_attr( (string) $selected_id ); ?>">
-						<button type="button" class="button-link" data-home-catpicker-up="1" aria-label="<?php esc_attr_e( 'Move up', 'sawerna' ); ?>">&uarr;</button>
-						<button type="button" class="button-link" data-home-catpicker-down="1" aria-label="<?php esc_attr_e( 'Move down', 'sawerna' ); ?>">&darr;</button>
-						<button type="button" class="button-link-delete" data-home-catpicker-remove="1"><?php esc_html_e( 'Remove', 'sawerna' ); ?></button>
+						<button type="button" class="button-link" data-home-catpicker-up="1" aria-label="<?php esc_attr_e( 'Liiguta üles', 'sawerna' ); ?>">&uarr;</button>
+						<button type="button" class="button-link" data-home-catpicker-down="1" aria-label="<?php esc_attr_e( 'Liiguta alla', 'sawerna' ); ?>">&darr;</button>
+						<button type="button" class="button-link-delete" data-home-catpicker-remove="1"><?php esc_html_e( 'Eemalda', 'sawerna' ); ?></button>
 					</li>
 				<?php endforeach; ?>
 			</ol>
-			<p class="sawerna-home-catpicker__empty" data-home-catpicker-empty="1"<?php echo empty( $selected_ids ) ? '' : ' hidden'; ?>><?php esc_html_e( 'Nothing selected: the homepage shows all top-level categories automatically.', 'sawerna' ); ?></p>
+			<p class="sawerna-home-catpicker__empty" data-home-catpicker-empty="1"<?php echo empty( $selected_ids ) ? '' : ' hidden'; ?>><?php esc_html_e( 'Midagi pole valitud: avaleht kuvab automaatselt kõik ülemise taseme kategooriad.', 'sawerna' ); ?></p>
 		</div>
 	</div>
 	<template id="sawerna-home-catpicker-item-template">
@@ -1070,9 +1080,9 @@ function sawerna_homepage_render_category_picker( array $terms, array $selected_
 			<span class="sawerna-home-catpicker__handle dashicons dashicons-move" aria-hidden="true"></span>
 			<span class="sawerna-home-catpicker__item-label"></span>
 			<input type="hidden" name="category_ids[]" value="">
-			<button type="button" class="button-link" data-home-catpicker-up="1" aria-label="<?php esc_attr_e( 'Move up', 'sawerna' ); ?>">&uarr;</button>
-			<button type="button" class="button-link" data-home-catpicker-down="1" aria-label="<?php esc_attr_e( 'Move down', 'sawerna' ); ?>">&darr;</button>
-			<button type="button" class="button-link-delete" data-home-catpicker-remove="1"><?php esc_html_e( 'Remove', 'sawerna' ); ?></button>
+			<button type="button" class="button-link" data-home-catpicker-up="1" aria-label="<?php esc_attr_e( 'Liiguta üles', 'sawerna' ); ?>">&uarr;</button>
+			<button type="button" class="button-link" data-home-catpicker-down="1" aria-label="<?php esc_attr_e( 'Liiguta alla', 'sawerna' ); ?>">&darr;</button>
+			<button type="button" class="button-link-delete" data-home-catpicker-remove="1"><?php esc_html_e( 'Eemalda', 'sawerna' ); ?></button>
 		</li>
 	</template>
 	<?php
@@ -1085,7 +1095,7 @@ function sawerna_homepage_render_category_picker( array $terms, array $selected_
  */
 function sawerna_homepage_options_defaults() {
 	return array(
-		'category_heading'            => __( 'Alusta shoppamist oiges kategoorias', 'sawerna' ),
+		'category_heading'            => __( 'Alusta shoppamist õiges kategoorias', 'sawerna' ),
 		'category_more_label'         => __( 'Kuva rohkem kategooriaid', 'sawerna' ),
 		'category_less_label'         => __( 'Peida kategooriad', 'sawerna' ),
 		'category_ids'                => array(),
@@ -1195,8 +1205,8 @@ function sawerna_get_homepage_options() {
  */
 function sawerna_homepage_register_admin_menu() {
 	add_menu_page(
-		__( 'Page options', 'sawerna' ),
-		__( 'Page options', 'sawerna' ),
+		__( 'Lehe valikud', 'sawerna' ),
+		__( 'Lehe valikud', 'sawerna' ),
 		'manage_options',
 		'sawerna-page-options',
 		'sawerna_homepage_render_admin_page',
@@ -1205,8 +1215,8 @@ function sawerna_homepage_register_admin_menu() {
 	);
 	add_submenu_page(
 		'sawerna-page-options',
-		__( 'Home page', 'sawerna' ),
-		__( 'Home page', 'sawerna' ),
+		__( 'Avaleht', 'sawerna' ),
+		__( 'Avaleht', 'sawerna' ),
 		'manage_options',
 		'sawerna-page-options',
 		'sawerna_homepage_render_admin_page'
@@ -1224,17 +1234,17 @@ function sawerna_homepage_register_testimonials_post_type() {
 		'sawerna_testimonial',
 		array(
 			'labels'        => array(
-				'name'               => __( 'Testimonials', 'sawerna' ),
-				'singular_name'      => __( 'Testimonial', 'sawerna' ),
-				'add_new'            => __( 'Add New', 'sawerna' ),
-				'add_new_item'       => __( 'Add New Testimonial', 'sawerna' ),
-				'edit_item'          => __( 'Edit Testimonial', 'sawerna' ),
-				'new_item'           => __( 'New Testimonial', 'sawerna' ),
-				'view_item'          => __( 'View Testimonial', 'sawerna' ),
-				'search_items'       => __( 'Search Testimonials', 'sawerna' ),
-				'not_found'          => __( 'No testimonials found.', 'sawerna' ),
-				'not_found_in_trash' => __( 'No testimonials found in Trash.', 'sawerna' ),
-				'menu_name'          => __( 'Testimonials', 'sawerna' ),
+				'name'               => __( 'Kliendiarvustused', 'sawerna' ),
+				'singular_name'      => __( 'Kliendiarvustus', 'sawerna' ),
+				'add_new'            => __( 'Lisa uus', 'sawerna' ),
+				'add_new_item'       => __( 'Lisa uus kliendiarvustus', 'sawerna' ),
+				'edit_item'          => __( 'Muuda kliendiarvustust', 'sawerna' ),
+				'new_item'           => __( 'Uus kliendiarvustus', 'sawerna' ),
+				'view_item'          => __( 'Vaata kliendiarvustust', 'sawerna' ),
+				'search_items'       => __( 'Otsi kliendiarvustusi', 'sawerna' ),
+				'not_found'          => __( 'Kliendiarvustusi ei leitud.', 'sawerna' ),
+				'not_found_in_trash' => __( 'Prügikastist kliendiarvustusi ei leitud.', 'sawerna' ),
+				'menu_name'          => __( 'Kliendiarvustused', 'sawerna' ),
 			),
 			'public'        => false,
 			'show_ui'       => true,
@@ -1258,7 +1268,7 @@ add_action( 'init', 'sawerna_homepage_register_testimonials_post_type' );
 function sawerna_homepage_register_testimonial_metabox() {
 	add_meta_box(
 		'sawerna-testimonial-details',
-		__( 'Testimonial Details', 'sawerna' ),
+		__( 'Arvustuse andmed', 'sawerna' ),
 		'sawerna_homepage_render_testimonial_metabox',
 		'sawerna_testimonial',
 		'normal',
@@ -1279,10 +1289,10 @@ function sawerna_homepage_render_testimonial_metabox( $post ) {
 	wp_nonce_field( 'sawerna_testimonial_save', 'sawerna_testimonial_nonce' );
 	?>
 	<p>
-		<label for="sawerna-testimonial-date"><strong><?php esc_html_e( 'Feedback date', 'sawerna' ); ?></strong></label>
+		<label for="sawerna-testimonial-date"><strong><?php esc_html_e( 'Tagasiside kuupäev', 'sawerna' ); ?></strong></label>
 		<input id="sawerna-testimonial-date" type="date" name="sawerna_testimonial_date" value="<?php echo esc_attr( (string) $feedback_date ); ?>">
 	</p>
-	<p><?php esc_html_e( 'Use the testimonial title as the customer name, and the content editor for the testimonial text.', 'sawerna' ); ?></p>
+	<p><?php esc_html_e( 'Kasuta arvustuse pealkirja kliendi nimena ja sisuredaktorit arvustuse teksti jaoks.', 'sawerna' ); ?></p>
 	<?php
 }
 
@@ -1340,6 +1350,16 @@ function sawerna_homepage_options_admin_assets( $hook_suffix ) {
 	if ( file_exists( $slider_js_path ) ) {
 		$js_version = defined( 'WP_DEBUG' ) && WP_DEBUG ? filemtime( $slider_js_path ) : $theme_version;
 		wp_enqueue_script( 'sawerna-admin-homepage', get_template_directory_uri() . '/js/admin-homepage.js', array( 'jquery' ), $js_version, true );
+		wp_localize_script(
+			'sawerna-admin-homepage',
+			'sawernaAdminHomepage',
+			array(
+				'i18n' => array(
+					'selectImage' => __( 'Vali pilt', 'sawerna' ),
+					'useImage'    => __( 'Kasuta pilti', 'sawerna' ),
+				),
+			)
+		);
 	}
 
 	$catpicker_js_path = get_template_directory() . '/assets/js/homepage-admin-categories.js';
@@ -1361,11 +1381,11 @@ function sawerna_homepage_handle_admin_save() {
 	}
 
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'You are not allowed to change these options.', 'sawerna' ), 403 );
+		wp_die( esc_html__( 'Sul pole õigust neid valikuid muuta.', 'sawerna' ), 403 );
 	}
 
 	if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['sawerna_homepage_options_nonce'] ) ), 'sawerna_homepage_options_save' ) ) {
-		wp_die( esc_html__( 'The link has expired. Go back, reload the page and try again.', 'sawerna' ), 403 );
+		wp_die( esc_html__( 'Link on aegunud. Mine tagasi, laadi leht uuesti ja proovi uuesti.', 'sawerna' ), 403 );
 	}
 
 	// Hero slides live in their own per-language option, which is what
@@ -1435,7 +1455,7 @@ function sawerna_homepage_render_product_search_field( $field_id, $field_name, a
 		style="width: 100%;"
 		id="<?php echo esc_attr( $field_id ); ?>"
 		name="<?php echo esc_attr( $field_name ); ?>[]"
-		data-placeholder="<?php esc_attr_e( 'Search for products…', 'sawerna' ); ?>"
+		data-placeholder="<?php esc_attr_e( 'Otsi tooteid…', 'sawerna' ); ?>"
 		data-action="woocommerce_json_search_products_and_variations"
 	>
 		<?php foreach ( $product_ids as $product_id ) : ?>
@@ -1460,26 +1480,26 @@ function sawerna_homepage_render_wide_hero_slide_fields( array $slide, $index ) 
 	?>
 	<div class="sawerna-home-admin__slide" data-home-slide-item="1">
 		<div class="sawerna-home-admin__slide-head">
-			<h4><?php esc_html_e( 'Wide slide', 'sawerna' ); ?></h4>
-			<button type="button" class="button-link-delete" data-home-slide-remove="1"><?php esc_html_e( 'Remove slide', 'sawerna' ); ?></button>
+			<h4><?php esc_html_e( 'Lai slaid', 'sawerna' ); ?></h4>
+			<button type="button" class="button-link-delete" data-home-slide-remove="1"><?php esc_html_e( 'Eemalda slaid', 'sawerna' ); ?></button>
 		</div>
 
 		<div class="sawerna-home-admin__card">
-			<?php sawerna_homepage_render_image_field( "hero_wide_slides[{$index}][image_id]", (int) $slide['image_id'], __( 'Background image', 'sawerna' ) ); ?>
+			<?php sawerna_homepage_render_image_field( "hero_wide_slides[{$index}][image_id]", (int) $slide['image_id'], __( 'Taustapilt', 'sawerna' ) ); ?>
 			<p class="sawerna-home-admin__field">
-				<label for="sawerna-home-wide-title-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Title', 'sawerna' ); ?></label>
+				<label for="sawerna-home-wide-title-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Pealkiri', 'sawerna' ); ?></label>
 				<input id="sawerna-home-wide-title-<?php echo esc_attr( (string) $index ); ?>" type="text" class="widefat" name="hero_wide_slides[<?php echo esc_attr( (string) $index ); ?>][title]" value="<?php echo esc_attr( (string) $slide['title'] ); ?>">
 			</p>
 			<p class="sawerna-home-admin__field">
-				<label for="sawerna-home-wide-text-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Text', 'sawerna' ); ?></label>
+				<label for="sawerna-home-wide-text-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Tekst', 'sawerna' ); ?></label>
 				<textarea id="sawerna-home-wide-text-<?php echo esc_attr( (string) $index ); ?>" class="widefat" rows="4" name="hero_wide_slides[<?php echo esc_attr( (string) $index ); ?>][text]"><?php echo esc_textarea( (string) $slide['text'] ); ?></textarea>
 			</p>
 			<p class="sawerna-home-admin__field">
-				<label for="sawerna-home-wide-button-text-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Button text', 'sawerna' ); ?></label>
+				<label for="sawerna-home-wide-button-text-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Nupu tekst', 'sawerna' ); ?></label>
 				<input id="sawerna-home-wide-button-text-<?php echo esc_attr( (string) $index ); ?>" type="text" class="widefat" name="hero_wide_slides[<?php echo esc_attr( (string) $index ); ?>][button_text]" value="<?php echo esc_attr( (string) $slide['button_text'] ); ?>">
 			</p>
 			<p class="sawerna-home-admin__field">
-				<label for="sawerna-home-wide-button-url-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Button URL', 'sawerna' ); ?></label>
+				<label for="sawerna-home-wide-button-url-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Nupu URL', 'sawerna' ); ?></label>
 				<input id="sawerna-home-wide-button-url-<?php echo esc_attr( (string) $index ); ?>" type="url" class="widefat" name="hero_wide_slides[<?php echo esc_attr( (string) $index ); ?>][button_url]" value="<?php echo esc_attr( (string) $slide['button_url'] ); ?>">
 			</p>
 		</div>
@@ -1499,30 +1519,30 @@ function sawerna_homepage_render_narrow_hero_slide_fields( array $slide, $index 
 	?>
 	<div class="sawerna-home-admin__slide" data-home-slide-item="1">
 		<div class="sawerna-home-admin__slide-head">
-			<h4><?php esc_html_e( 'Narrow slide', 'sawerna' ); ?></h4>
-			<button type="button" class="button-link-delete" data-home-slide-remove="1"><?php esc_html_e( 'Remove slide', 'sawerna' ); ?></button>
+			<h4><?php esc_html_e( 'Kitsas slaid', 'sawerna' ); ?></h4>
+			<button type="button" class="button-link-delete" data-home-slide-remove="1"><?php esc_html_e( 'Eemalda slaid', 'sawerna' ); ?></button>
 		</div>
 
 		<div class="sawerna-home-admin__card">
-			<?php sawerna_homepage_render_image_field( "hero_narrow_slides[{$index}][image_id]", (int) $slide['image_id'], __( 'Background image', 'sawerna' ) ); ?>
+			<?php sawerna_homepage_render_image_field( "hero_narrow_slides[{$index}][image_id]", (int) $slide['image_id'], __( 'Taustapilt', 'sawerna' ) ); ?>
 			<p class="sawerna-home-admin__field">
-				<label for="sawerna-home-narrow-title-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Title', 'sawerna' ); ?></label>
+				<label for="sawerna-home-narrow-title-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Pealkiri', 'sawerna' ); ?></label>
 				<input id="sawerna-home-narrow-title-<?php echo esc_attr( (string) $index ); ?>" type="text" class="widefat" name="hero_narrow_slides[<?php echo esc_attr( (string) $index ); ?>][title]" value="<?php echo esc_attr( (string) $slide['title'] ); ?>">
 			</p>
 			<p class="sawerna-home-admin__field">
-				<label for="sawerna-home-narrow-text-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Text', 'sawerna' ); ?></label>
+				<label for="sawerna-home-narrow-text-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Tekst', 'sawerna' ); ?></label>
 				<textarea id="sawerna-home-narrow-text-<?php echo esc_attr( (string) $index ); ?>" class="widefat" rows="3" name="hero_narrow_slides[<?php echo esc_attr( (string) $index ); ?>][text]"><?php echo esc_textarea( (string) $slide['text'] ); ?></textarea>
 			</p>
 			<p class="sawerna-home-admin__field">
-				<label for="sawerna-home-narrow-list-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'List items', 'sawerna' ); ?></label>
-				<textarea id="sawerna-home-narrow-list-<?php echo esc_attr( (string) $index ); ?>" class="widefat" rows="4" name="hero_narrow_slides[<?php echo esc_attr( (string) $index ); ?>][list]" placeholder="<?php esc_attr_e( "One line per item\nAnother item", 'sawerna' ); ?>"><?php echo esc_textarea( (string) $slide['list'] ); ?></textarea>
+				<label for="sawerna-home-narrow-list-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Loendi read', 'sawerna' ); ?></label>
+				<textarea id="sawerna-home-narrow-list-<?php echo esc_attr( (string) $index ); ?>" class="widefat" rows="4" name="hero_narrow_slides[<?php echo esc_attr( (string) $index ); ?>][list]" placeholder="<?php esc_attr_e( "Üks rida ühe punkti kohta\nJärgmine punkt", 'sawerna' ); ?>"><?php echo esc_textarea( (string) $slide['list'] ); ?></textarea>
 			</p>
 			<p class="sawerna-home-admin__field">
-				<label for="sawerna-home-narrow-button-text-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Button text', 'sawerna' ); ?></label>
+				<label for="sawerna-home-narrow-button-text-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Nupu tekst', 'sawerna' ); ?></label>
 				<input id="sawerna-home-narrow-button-text-<?php echo esc_attr( (string) $index ); ?>" type="text" class="widefat" name="hero_narrow_slides[<?php echo esc_attr( (string) $index ); ?>][button_text]" value="<?php echo esc_attr( (string) $slide['button_text'] ); ?>">
 			</p>
 			<p class="sawerna-home-admin__field">
-				<label for="sawerna-home-narrow-button-url-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Button URL', 'sawerna' ); ?></label>
+				<label for="sawerna-home-narrow-button-url-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Nupu URL', 'sawerna' ); ?></label>
 				<input id="sawerna-home-narrow-button-url-<?php echo esc_attr( (string) $index ); ?>" type="url" class="widefat" name="hero_narrow_slides[<?php echo esc_attr( (string) $index ); ?>][button_url]" value="<?php echo esc_attr( (string) $slide['button_url'] ); ?>">
 			</p>
 		</div>
@@ -1549,10 +1569,10 @@ function sawerna_homepage_render_admin_page() {
 		: array();
 	?>
 	<div class="wrap">
-		<h1><?php esc_html_e( 'Page options', 'sawerna' ); ?></h1>
+		<h1><?php esc_html_e( 'Lehe valikud', 'sawerna' ); ?></h1>
 
 		<?php if ( isset( $_GET['updated'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only flag for the post-save admin notice. ?>
-			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Page options saved.', 'sawerna' ); ?></p></div>
+			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Lehe valikud salvestatud.', 'sawerna' ); ?></p></div>
 		<?php endif; ?>
 
 		<style>
@@ -1599,31 +1619,31 @@ function sawerna_homepage_render_admin_page() {
 
 			<div class="sawerna-home-options__grid">
 				<section class="sawerna-home-options__card">
-					<h2><?php esc_html_e( 'Home page slider', 'sawerna' ); ?></h2>
-					<p class="sawerna-home-admin__intro"><?php esc_html_e( 'The homepage hero now uses two independent sliders: a wide 2/3 column slider on the left and a narrow 1/3 column slider on the right.', 'sawerna' ); ?></p>
+					<h2><?php esc_html_e( 'Avalehe slaider', 'sawerna' ); ?></h2>
+					<p class="sawerna-home-admin__intro"><?php esc_html_e( 'Avalehe päis kasutab kahte eraldi slaiderit: vasakul lai 2/3 veeru slaider ja paremal kitsas 1/3 veeru slaider.', 'sawerna' ); ?></p>
 
 					<div class="sawerna-home-admin__columns">
 						<div>
-							<h3><?php esc_html_e( 'Wide slider', 'sawerna' ); ?></h3>
+							<h3><?php esc_html_e( 'Lai slaider', 'sawerna' ); ?></h3>
 							<div id="sawerna-home-wide-slides-root" class="sawerna-home-admin__slides" data-home-slides-root="1">
 								<?php foreach ( $options['hero_wide_slides'] as $index => $slide ) : ?>
 									<?php sawerna_homepage_render_wide_hero_slide_fields( $slide, $index ); ?>
 								<?php endforeach; ?>
 							</div>
 							<p class="sawerna-home-admin__footer">
-								<button type="button" class="button button-primary" data-home-slide-add="1" data-home-slides-root-target="sawerna-home-wide-slides-root" data-home-template-id="sawerna-home-wide-slide-template"><?php esc_html_e( 'Add wide slide', 'sawerna' ); ?></button>
+								<button type="button" class="button button-primary" data-home-slide-add="1" data-home-slides-root-target="sawerna-home-wide-slides-root" data-home-template-id="sawerna-home-wide-slide-template"><?php esc_html_e( 'Lisa lai slaid', 'sawerna' ); ?></button>
 							</p>
 						</div>
 
 						<div>
-							<h3><?php esc_html_e( 'Narrow slider', 'sawerna' ); ?></h3>
+							<h3><?php esc_html_e( 'Kitsas slaider', 'sawerna' ); ?></h3>
 							<div id="sawerna-home-narrow-slides-root" class="sawerna-home-admin__slides" data-home-slides-root="1">
 								<?php foreach ( $options['hero_narrow_slides'] as $index => $slide ) : ?>
 									<?php sawerna_homepage_render_narrow_hero_slide_fields( $slide, $index ); ?>
 								<?php endforeach; ?>
 							</div>
 							<p class="sawerna-home-admin__footer">
-								<button type="button" class="button button-primary" data-home-slide-add="1" data-home-slides-root-target="sawerna-home-narrow-slides-root" data-home-template-id="sawerna-home-narrow-slide-template"><?php esc_html_e( 'Add narrow slide', 'sawerna' ); ?></button>
+								<button type="button" class="button button-primary" data-home-slide-add="1" data-home-slides-root-target="sawerna-home-narrow-slides-root" data-home-template-id="sawerna-home-narrow-slide-template"><?php esc_html_e( 'Lisa kitsas slaid', 'sawerna' ); ?></button>
 							</p>
 						</div>
 					</div>
@@ -1638,57 +1658,57 @@ function sawerna_homepage_render_admin_page() {
 				</section>
 
 				<section class="sawerna-home-options__card">
-					<h2><?php esc_html_e( 'Homepage categories', 'sawerna' ); ?></h2>
+					<h2><?php esc_html_e( 'Avalehe kategooriad', 'sawerna' ); ?></h2>
 					<p class="sawerna-home-options__field">
-						<label for="category_heading"><?php esc_html_e( 'Section title', 'sawerna' ); ?></label>
+						<label for="category_heading"><?php esc_html_e( 'Sektsiooni pealkiri', 'sawerna' ); ?></label>
 						<input id="category_heading" class="regular-text widefat" type="text" name="category_heading" value="<?php echo esc_attr( (string) $options['category_heading'] ); ?>">
 					</p>
 					<div class="sawerna-home-admin__columns">
 						<p class="sawerna-home-options__field">
-							<label for="category_more_label"><?php esc_html_e( 'Show more label', 'sawerna' ); ?></label>
+							<label for="category_more_label"><?php esc_html_e( '„Näita rohkem“ silt', 'sawerna' ); ?></label>
 							<input id="category_more_label" class="regular-text widefat" type="text" name="category_more_label" value="<?php echo esc_attr( (string) $options['category_more_label'] ); ?>">
 						</p>
 						<p class="sawerna-home-options__field">
-							<label for="category_less_label"><?php esc_html_e( 'Show less label', 'sawerna' ); ?></label>
+							<label for="category_less_label"><?php esc_html_e( '„Näita vähem“ silt', 'sawerna' ); ?></label>
 							<input id="category_less_label" class="regular-text widefat" type="text" name="category_less_label" value="<?php echo esc_attr( (string) $options['category_less_label'] ); ?>">
 						</p>
 					</div>
 					<div class="sawerna-home-options__field">
-						<strong><?php esc_html_e( 'Categories to show', 'sawerna' ); ?></strong>
-						<p class="sawerna-home-options__hint"><?php esc_html_e( 'Pick categories from any level and set their order. Leave empty to show all top-level categories automatically.', 'sawerna' ); ?></p>
+						<strong><?php esc_html_e( 'Kuvatavad kategooriad', 'sawerna' ); ?></strong>
+						<p class="sawerna-home-options__hint"><?php esc_html_e( 'Vali kategooriad mis tahes tasemelt ja määra nende järjekord. Jäta tühjaks, et kuvada automaatselt kõik ülemise taseme kategooriad.', 'sawerna' ); ?></p>
 						<?php sawerna_homepage_render_category_picker( is_array( $categories ) ? $categories : array(), $options['category_ids'] ); ?>
 					</div>
 				</section>
 
 				<section class="sawerna-home-options__card">
-					<h2><?php esc_html_e( 'General', 'sawerna' ); ?></h2>
+					<h2><?php esc_html_e( 'Üldine', 'sawerna' ); ?></h2>
 					<p class="sawerna-home-options__field">
-						<label for="products_archive_url"><?php esc_html_e( 'Products archive URL', 'sawerna' ); ?></label>
+						<label for="products_archive_url"><?php esc_html_e( 'Tootearhiivi URL', 'sawerna' ); ?></label>
 						<input id="products_archive_url" class="regular-text widefat" type="url" name="products_archive_url" value="<?php echo esc_attr( (string) $options['products_archive_url'] ); ?>">
-						<span class="sawerna-home-options__hint"><?php esc_html_e( 'Used by the “Näita rohkem” links in homepage product sections.', 'sawerna' ); ?></span>
+						<span class="sawerna-home-options__hint"><?php esc_html_e( 'Kasutatakse avalehe tootesektsioonide „Näita rohkem“ linkides.', 'sawerna' ); ?></span>
 					</p>
 				</section>
 
 				<section class="sawerna-home-options__card">
-					<h2><?php esc_html_e( 'New Products In Sawerna', 'sawerna' ); ?></h2>
+					<h2><?php esc_html_e( 'Uued tooted Sawernas', 'sawerna' ); ?></h2>
 					<p class="sawerna-home-options__field">
 						<label class="sawerna-home-options__check" for="new_products_use_latest">
 							<input id="new_products_use_latest" type="checkbox" name="new_products_use_latest" value="1" <?php checked( ! empty( $options['new_products_use_latest'] ) ); ?>>
-							<span><?php esc_html_e( 'Use the latest added products automatically', 'sawerna' ); ?></span>
+							<span><?php esc_html_e( 'Kasuta automaatselt viimati lisatud tooteid', 'sawerna' ); ?></span>
 						</label>
 					</p>
 					<div class="sawerna-home-options__field">
-						<label for="new_products_ids"><?php esc_html_e( 'Manual products', 'sawerna' ); ?></label>
+						<label for="new_products_ids"><?php esc_html_e( 'Käsitsi valitud tooted', 'sawerna' ); ?></label>
 						<?php sawerna_homepage_render_product_search_field( 'new_products_ids', 'new_products_ids', $options['new_products_ids'] ); ?>
-						<p class="sawerna-home-options__hint"><?php esc_html_e( 'Used when the automatic latest-products option is turned off. The first 12 selected products are shown, scrollable once there are more than 4.', 'sawerna' ); ?></p>
+						<p class="sawerna-home-options__hint"><?php esc_html_e( 'Kasutatakse, kui uusimate toodete automaatne valik on välja lülitatud. Kuvatakse esimesed 12 valitud toodet; rohkem kui 4 toote korral saab neid kerida.', 'sawerna' ); ?></p>
 					</div>
 				</section>
 
 				<section class="sawerna-home-options__card">
-					<h2><?php esc_html_e( 'Sawerna Soovitab Tabs', 'sawerna' ); ?></h2>
+					<h2><?php esc_html_e( '„Sawerna soovitab“ sakid', 'sawerna' ); ?></h2>
 					<div class="sawerna-home-options__field">
-						<label for="recommendation_category_ids"><?php esc_html_e( 'Recommendation categories', 'sawerna' ); ?></label>
-						<select id="recommendation_category_ids" class="wc-enhanced-select" name="recommendation_category_ids[]" multiple="multiple" style="width: 100%;" data-placeholder="<?php esc_attr_e( 'Choose categories…', 'sawerna' ); ?>">
+						<label for="recommendation_category_ids"><?php esc_html_e( 'Soovituste kategooriad', 'sawerna' ); ?></label>
+						<select id="recommendation_category_ids" class="wc-enhanced-select" name="recommendation_category_ids[]" multiple="multiple" style="width: 100%;" data-placeholder="<?php esc_attr_e( 'Vali kategooriad…', 'sawerna' ); ?>">
 							<?php if ( ! is_wp_error( $categories ) ) : ?>
 								<?php foreach ( $categories as $category ) : ?>
 									<option value="<?php echo esc_attr( (string) $category->term_id ); ?>" <?php selected( in_array( (int) $category->term_id, $options['recommendation_category_ids'], true ) ); ?>>
@@ -1697,30 +1717,30 @@ function sawerna_homepage_render_admin_page() {
 								<?php endforeach; ?>
 							<?php endif; ?>
 						</select>
-						<p class="sawerna-home-options__hint"><?php esc_html_e( 'These categories become the tabs. Each tab shows the latest four products from that category.', 'sawerna' ); ?></p>
+						<p class="sawerna-home-options__hint"><?php esc_html_e( 'Need kategooriad muutuvad sakkideks. Iga sakk näitab selle kategooria nelja uusimat toodet.', 'sawerna' ); ?></p>
 					</div>
 				</section>
 
 				<section class="sawerna-home-options__card">
-					<h2><?php esc_html_e( 'About Sawerna', 'sawerna' ); ?></h2>
+					<h2><?php esc_html_e( 'Sawernast', 'sawerna' ); ?></h2>
 					<p class="sawerna-home-options__field">
-						<label for="about_title"><?php esc_html_e( 'Title', 'sawerna' ); ?></label>
+						<label for="about_title"><?php esc_html_e( 'Pealkiri', 'sawerna' ); ?></label>
 						<input id="about_title" class="regular-text widefat" type="text" name="about_title" value="<?php echo esc_attr( (string) $options['about_title'] ); ?>">
 					</p>
 					<p class="sawerna-home-options__field">
-						<label for="about_subtitle"><?php esc_html_e( 'Subtitle', 'sawerna' ); ?></label>
+						<label for="about_subtitle"><?php esc_html_e( 'Alapealkiri', 'sawerna' ); ?></label>
 						<input id="about_subtitle" class="regular-text widefat" type="text" name="about_subtitle" value="<?php echo esc_attr( (string) $options['about_subtitle'] ); ?>">
 					</p>
 					<p class="sawerna-home-options__field">
-						<label for="about_text"><?php esc_html_e( 'Text', 'sawerna' ); ?></label>
+						<label for="about_text"><?php esc_html_e( 'Tekst', 'sawerna' ); ?></label>
 						<textarea id="about_text" class="widefat" rows="6" name="about_text"><?php echo esc_textarea( (string) $options['about_text'] ); ?></textarea>
 					</p>
 					<p class="sawerna-home-options__field">
-						<label for="about_button_text"><?php esc_html_e( 'Button text', 'sawerna' ); ?></label>
+						<label for="about_button_text"><?php esc_html_e( 'Nupu tekst', 'sawerna' ); ?></label>
 						<input id="about_button_text" class="regular-text widefat" type="text" name="about_button_text" value="<?php echo esc_attr( (string) $options['about_button_text'] ); ?>">
 					</p>
 					<p class="sawerna-home-options__field">
-						<label for="about_button_url"><?php esc_html_e( 'Button URL', 'sawerna' ); ?></label>
+						<label for="about_button_url"><?php esc_html_e( 'Nupu URL', 'sawerna' ); ?></label>
 						<input id="about_button_url" class="regular-text widefat" type="url" name="about_button_url" value="<?php echo esc_attr( (string) $options['about_button_url'] ); ?>">
 					</p>
 				</section>
@@ -1728,23 +1748,23 @@ function sawerna_homepage_render_admin_page() {
 				<section class="sawerna-home-options__card">
 					<h2><?php esc_html_e( 'Sawerna oma tehase tooted', 'sawerna' ); ?></h2>
 					<div class="sawerna-home-options__field">
-						<label for="factory_products_ids"><?php esc_html_e( 'Factory products', 'sawerna' ); ?></label>
+						<label for="factory_products_ids"><?php esc_html_e( 'Tehase tooted', 'sawerna' ); ?></label>
 						<?php sawerna_homepage_render_product_search_field( 'factory_products_ids', 'factory_products_ids', $options['factory_products_ids'] ); ?>
-						<p class="sawerna-home-options__hint"><?php esc_html_e( 'Select the products shown in this section.', 'sawerna' ); ?></p>
+						<p class="sawerna-home-options__hint"><?php esc_html_e( 'Vali selles sektsioonis kuvatavad tooted.', 'sawerna' ); ?></p>
 					</div>
 					<p class="sawerna-home-options__field">
-						<label for="factory_archive_url"><?php esc_html_e( 'More products URL', 'sawerna' ); ?></label>
+						<label for="factory_archive_url"><?php esc_html_e( 'Rohkemate toodete URL', 'sawerna' ); ?></label>
 						<input id="factory_archive_url" class="regular-text widefat" type="url" name="factory_archive_url" value="<?php echo esc_attr( (string) $options['factory_archive_url'] ); ?>">
 					</p>
 				</section>
 
 				<section class="sawerna-home-options__card">
-					<h2><?php esc_html_e( 'Testimonials', 'sawerna' ); ?></h2>
+					<h2><?php esc_html_e( 'Kliendiarvustused', 'sawerna' ); ?></h2>
 					<p class="sawerna-home-options__field">
-						<label for="testimonials_title"><?php esc_html_e( 'Section title', 'sawerna' ); ?></label>
+						<label for="testimonials_title"><?php esc_html_e( 'Sektsiooni pealkiri', 'sawerna' ); ?></label>
 						<input id="testimonials_title" class="regular-text widefat" type="text" name="testimonials_title" value="<?php echo esc_attr( (string) $options['testimonials_title'] ); ?>">
 					</p>
-					<p class="sawerna-home-options__hint"><?php esc_html_e( 'Testimonials can be added and edited from the Testimonials menu in WP admin.', 'sawerna' ); ?></p>
+					<p class="sawerna-home-options__hint"><?php esc_html_e( 'Kliendiarvustusi saab lisada ja muuta WP halduse menüüs „Kliendiarvustused“.', 'sawerna' ); ?></p>
 				</section>
 
 				<section class="sawerna-home-options__card">
@@ -1752,16 +1772,16 @@ function sawerna_homepage_render_admin_page() {
 					<p class="sawerna-home-options__field">
 						<label class="sawerna-home-options__check" for="sale_products_use_random">
 							<input id="sale_products_use_random" type="checkbox" name="sale_products_use_random" value="1" <?php checked( ! empty( $options['sale_products_use_random'] ) ); ?>>
-							<span><?php esc_html_e( 'Use random sale products automatically', 'sawerna' ); ?></span>
+							<span><?php esc_html_e( 'Kasuta automaatselt juhuslikke soodustooteid', 'sawerna' ); ?></span>
 						</label>
 					</p>
 					<div class="sawerna-home-options__field">
-						<label for="sale_products_ids"><?php esc_html_e( 'Manual sale products', 'sawerna' ); ?></label>
+						<label for="sale_products_ids"><?php esc_html_e( 'Käsitsi valitud soodustooted', 'sawerna' ); ?></label>
 						<?php sawerna_homepage_render_product_search_field( 'sale_products_ids', 'sale_products_ids', $options['sale_products_ids'] ); ?>
-						<p class="sawerna-home-options__hint"><?php esc_html_e( 'Used when the random sale-products option is turned off. The first 12 selected products are shown, scrollable once there are more than 4.', 'sawerna' ); ?></p>
+						<p class="sawerna-home-options__hint"><?php esc_html_e( 'Kasutatakse, kui juhuslike soodustoodete valik on välja lülitatud. Kuvatakse esimesed 12 valitud toodet; rohkem kui 4 toote korral saab neid kerida.', 'sawerna' ); ?></p>
 					</div>
 					<p class="sawerna-home-options__field">
-						<label for="sale_archive_url"><?php esc_html_e( 'Sale section URL', 'sawerna' ); ?></label>
+						<label for="sale_archive_url"><?php esc_html_e( 'Soodustoodete sektsiooni URL', 'sawerna' ); ?></label>
 						<input id="sale_archive_url" class="regular-text widefat" type="url" name="sale_archive_url" value="<?php echo esc_attr( (string) $options['sale_archive_url'] ); ?>">
 					</p>
 				</section>
@@ -1771,16 +1791,16 @@ function sawerna_homepage_render_admin_page() {
 					<p class="sawerna-home-options__field">
 						<label class="sawerna-home-options__check" for="best_sellers_use_automatic">
 							<input id="best_sellers_use_automatic" type="checkbox" name="best_sellers_use_automatic" value="1" <?php checked( ! empty( $options['best_sellers_use_automatic'] ) ); ?>>
-							<span><?php esc_html_e( 'Use best-selling products automatically', 'sawerna' ); ?></span>
+							<span><?php esc_html_e( 'Kasuta automaatselt enimmüüdud tooteid', 'sawerna' ); ?></span>
 						</label>
 					</p>
 					<div class="sawerna-home-options__field">
-						<label for="best_sellers_products_ids"><?php esc_html_e( 'Manual products', 'sawerna' ); ?></label>
+						<label for="best_sellers_products_ids"><?php esc_html_e( 'Käsitsi valitud tooted', 'sawerna' ); ?></label>
 						<?php sawerna_homepage_render_product_search_field( 'best_sellers_products_ids', 'best_sellers_products_ids', $options['best_sellers_products_ids'] ); ?>
-						<p class="sawerna-home-options__hint"><?php esc_html_e( 'Used when the automatic best-sellers option is turned off. The first 12 selected products are shown, scrollable once there are more than 4.', 'sawerna' ); ?></p>
+						<p class="sawerna-home-options__hint"><?php esc_html_e( 'Kasutatakse, kui enimmüüdud toodete automaatne valik on välja lülitatud. Kuvatakse esimesed 12 valitud toodet; rohkem kui 4 toote korral saab neid kerida.', 'sawerna' ); ?></p>
 					</div>
 					<p class="sawerna-home-options__field">
-						<label for="best_sellers_archive_url"><?php esc_html_e( 'Best sellers section URL', 'sawerna' ); ?></label>
+						<label for="best_sellers_archive_url"><?php esc_html_e( 'Enimmüüdud toodete sektsiooni URL', 'sawerna' ); ?></label>
 						<input id="best_sellers_archive_url" class="regular-text widefat" type="url" name="best_sellers_archive_url" value="<?php echo esc_attr( (string) $options['best_sellers_archive_url'] ); ?>">
 					</p>
 				</section>
@@ -1788,17 +1808,17 @@ function sawerna_homepage_render_admin_page() {
 				<section class="sawerna-home-options__card">
 					<h2><?php esc_html_e( 'Nõuanded ja blogi', 'sawerna' ); ?></h2>
 					<p class="sawerna-home-options__field">
-						<label for="blog_title"><?php esc_html_e( 'Section title', 'sawerna' ); ?></label>
+						<label for="blog_title"><?php esc_html_e( 'Sektsiooni pealkiri', 'sawerna' ); ?></label>
 						<input id="blog_title" class="regular-text widefat" type="text" name="blog_title" value="<?php echo esc_attr( (string) $options['blog_title'] ); ?>">
 					</p>
 					<p class="sawerna-home-options__field">
-						<label for="blog_archive_url"><?php esc_html_e( 'Blog archive URL', 'sawerna' ); ?></label>
+						<label for="blog_archive_url"><?php esc_html_e( 'Blogi arhiivi URL', 'sawerna' ); ?></label>
 						<input id="blog_archive_url" class="regular-text widefat" type="url" name="blog_archive_url" value="<?php echo esc_attr( (string) $options['blog_archive_url'] ); ?>">
 					</p>
 				</section>
 			</div>
 
-			<?php submit_button( __( 'Save Page Options', 'sawerna' ) ); ?>
+			<?php submit_button( __( 'Salvesta lehe valikud', 'sawerna' ) ); ?>
 		</form>
 	</div>
 	<?php
@@ -2048,10 +2068,10 @@ function sawerna_homepage_render_products_slider( array $products ) {
 			</div>
 		</div>
 		<div class="sawerna-home-products__nav" data-home-products-nav="1" hidden>
-			<button type="button" class="sawerna-home-products__arrow" data-home-products-prev="1" aria-label="<?php esc_attr_e( 'Previous products', 'sawerna' ); ?>">
+			<button type="button" class="sawerna-home-products__arrow" data-home-products-prev="1" aria-label="<?php esc_attr_e( 'Eelmised tooted', 'sawerna' ); ?>">
 				<?php echo sawerna_get_svg_inline( 'Asset 9.svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</button>
-			<button type="button" class="sawerna-home-products__arrow is-next" data-home-products-next="1" aria-label="<?php esc_attr_e( 'Next products', 'sawerna' ); ?>">
+			<button type="button" class="sawerna-home-products__arrow is-next" data-home-products-next="1" aria-label="<?php esc_attr_e( 'Järgmised tooted', 'sawerna' ); ?>">
 				<?php echo sawerna_get_svg_inline( 'Asset 9.svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</button>
 		</div>

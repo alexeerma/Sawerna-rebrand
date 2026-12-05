@@ -13,7 +13,7 @@ $current_category   = is_category() ? get_queried_object_id() : 0;
 $all_active         = ! is_category();
 ?>
 <header class="sawerna-blog-archive__header">
-	<nav class="sawerna-blog-archive__breadcrumbs" aria-label="<?php esc_attr_e( 'Breadcrumb', 'sawerna' ); ?>">
+	<nav class="sawerna-blog-archive__breadcrumbs" aria-label="<?php esc_attr_e( 'Navigatsioonirada', 'sawerna' ); ?>">
 		<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Esileht', 'sawerna' ); ?></a>
 		<span class="sawerna-blog-archive__breadcrumb-separator" aria-hidden="true">/</span>
 		<a href="<?php echo esc_url( $blog_archive_url ); ?>"><?php echo esc_html( $blog_archive_label ); ?></a>
@@ -22,7 +22,7 @@ $all_active         = ! is_category();
 	<h1 class="sawerna-blog-archive__title"><?php echo esc_html( $blog_heading ); ?></h1>
 
 	<?php if ( ! empty( $blog_categories ) ) : ?>
-		<nav class="sawerna-blog-archive__filters" aria-label="<?php esc_attr_e( 'Blog categories', 'sawerna' ); ?>">
+		<nav class="sawerna-blog-archive__filters" aria-label="<?php esc_attr_e( 'Blogi kategooriad', 'sawerna' ); ?>">
 			<ul class="sawerna-blog-archive__filter-list">
 				<li>
 					<a

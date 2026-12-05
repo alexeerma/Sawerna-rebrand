@@ -334,8 +334,11 @@
   object-position: center top;
 }
 
+/* Fallback until a real photo is added: neutral person silhouette. */
 .sawerna-contact-person__placeholder {
-  background: linear-gradient(180deg, #f4f5f3 0%, #e9ebe8 100%);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'%3E%3Ccircle cx='50' cy='42' r='20' fill='%23cfd2cb'/%3E%3Cpath d='M10 120c0-26 18-44 40-44s40 18 40 44z' fill='%23cfd2cb'/%3E%3C/svg%3E") center bottom / 70% auto no-repeat,
+    linear-gradient(180deg, #f4f5f3 0%, #e4e6e2 100%);
 }
 
 .sawerna-contact-person__name {

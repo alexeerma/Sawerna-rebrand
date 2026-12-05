@@ -1381,7 +1381,7 @@
   font-size: 10px;
 }
 
-@media (max-width: 1236px) {
+@media (max-width: 1024px) {
   .sawerna-mega-menu > li.sawerna-mega-menu__item--has-html-block > .sub-menu,
   .sawerna-mega-menu > li > .sub-menu.sawerna-mega-menu__sub-menu--has-html-block {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1406,6 +1406,149 @@
     width: 100%;
     max-width: none;
     margin: 10px 0 0;
+  }
+}
+
+/* Equal-height mega menu panels (desktop from 1025px, side-by-side layout).
+   The HTML block column gets one fixed height on every menu item and its content is fitted into it:
+   images and banners fill the box, product and post cards shrink their image so the text still fits.
+   The panel keeps a matching min-height, so short category lists do not make a shorter panel. */
+@media (min-width: 1025px) {
+  .sawerna-header__mega-menu-nav {
+    --sawerna-mega-block-h: 440px;
+  }
+
+  .sawerna-mega-menu > li > .sub-menu {
+    min-height: calc(var(--sawerna-mega-block-h) + 75px); /* 35px top padding + 30px slot margin + 10px bottom padding */
+  }
+
+  .sawerna-mega-menu > li > .sub-menu > li:is(.menu-item-has-html-block, .sawerna-mega-menu__html-block-slot) {
+    height: var(--sawerna-mega-block-h);
+    align-self: start;
+  }
+
+  .sawerna-mega-menu > li > .sub-menu > li:is(.menu-item-has-html-block, .sawerna-mega-menu__html-block-slot) > .sawerna-html-block-dropdown {
+    height: 100%;
+  }
+
+  .sawerna-mega-menu .sawerna-html-block-dropdown > .sawerna-html-block-dropdown-inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner > * {
+    flex: 0 1 auto;
+    min-height: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner > :only-child,
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner > .wp-block-columns {
+    flex: 1 1 auto;
+  }
+
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner .wp-block-columns {
+    align-items: stretch !important;
+    height: 100%;
+    margin-bottom: 0;
+  }
+
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner .wp-block-column {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .sawerna-mega-menu :is(.sawerna-html-block-dropdown-inner .wp-block-column, .sawerna-html-block-dropdown-inner) > :is(.wp-block-sawerna-banner, .wp-block-sawerna-image-text, .wp-block-sawerna-products, .wp-block-sawerna-blog-posts, .wp-block-sawerna-image-grid, .wp-block-image) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    margin: 0;
+  }
+
+  /* Banners and image boxes fill the fixed height, whatever height was set on the block. */
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner .sawerna-banner-shortcode,
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner .sawerna-image-text {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0 !important;
+    aspect-ratio: auto;
+  }
+
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner .wp-block-image img {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+  }
+
+  /* Product cards: rows share the height, the image shrinks to leave room for the text. */
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner .sawerna-menu-products,
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner ul.products {
+    flex: 1 1 auto;
+    height: 100%;
+    min-height: 0;
+    max-width: none;
+    grid-auto-rows: minmax(0, 1fr);
+    align-content: stretch;
+  }
+
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner .sawerna-menu-product,
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner ul.products li.product,
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner ul.products .sawerna-product-card {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner ul.products .sawerna-product-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner .sawerna-menu-products:not(.sawerna-menu-products--list) .sawerna-menu-product__media,
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner ul.products .sawerna-product-card__media {
+    flex: 0 1 auto;
+    min-height: 0;
+    height: auto;
+  }
+
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner .sawerna-menu-products:not(.sawerna-menu-products--list) .sawerna-menu-product > :not(:first-child),
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner ul.products .sawerna-product-card > :not(:first-child) {
+    flex: 0 0 auto;
+  }
+
+  /* Blog post feature: image shrinks, excerpt is clamped. */
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner .sawerna-post-feature {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner .sawerna-post-feature__link {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner .sawerna-post-feature__media {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner .sawerna-post-feature__body {
+    flex: 0 0 auto;
+  }
+
+  .sawerna-mega-menu .sawerna-html-block-dropdown-inner .sawerna-post-feature__excerpt {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
   }
 }
 

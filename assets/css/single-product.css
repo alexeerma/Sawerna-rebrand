@@ -1339,6 +1339,62 @@ body.single-product .site-main {
   align-items: stretch;
 }
 
+/*
+ * Third-party widgets (installment calculators like ESTO / Inbank, etc.)
+ * inject markup inside the add-to-cart row or right after the form.
+ * Keep quantity + button on one row; every other child gets its own
+ * full-width line, in DOM order (before-button hooks stay above, after-button
+ * hooks drop below). Vendor-agnostic on purpose.
+ */
+.sawerna-single-product__purchase {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.sawerna-single-product__purchase form.cart > :not(.quantity):not(.single_add_to_cart_button):not(.variations):not(.screen-reader-text),
+.sawerna-single-product__purchase .woocommerce-variation-add-to-cart > :not(.quantity):not(.single_add_to_cart_button):not(.screen-reader-text) {
+  flex: 1 1 100%;
+  /* !important: vendor widgets often set inline min-width/width */
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+.sawerna-single-product__purchase > :not(form.cart),
+.sawerna-single-product__purchase .single_variation_wrap > :not(.screen-reader-text) {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+.sawerna-single-product__purchase > :not(form.cart):not(.sawerna-single-product__cart-feedback) {
+  margin-top: 16px;
+}
+
+.sawerna-single-product__purchase form.cart > :not(.quantity):not(.single_add_to_cart_button):not(.variations):not(.screen-reader-text):not(.single_variation_wrap) *,
+.sawerna-single-product__purchase .single_variation_wrap > :not(.woocommerce-variation-add-to-cart):not(.screen-reader-text) *,
+.sawerna-single-product__purchase .woocommerce-variation-add-to-cart > :not(.quantity):not(.single_add_to_cart_button):not(.screen-reader-text) *,
+.sawerna-single-product__purchase > :not(form.cart) * {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.sawerna-single-product__purchase form.cart iframe,
+.sawerna-single-product__purchase > :not(form.cart) iframe {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.sawerna-single-product__purchase form.cart img,
+.sawerna-single-product__purchase > :not(form.cart) img {
+  height: auto;
+}
+
 .sawerna-single-product__purchase .added_to_cart.wc-forward {
   display: none !important;
 }
@@ -2102,7 +2158,7 @@ body.single-product .site-main {
   .sawerna-single-product__purchase form.cart,
   .sawerna-single-product__purchase .woocommerce-variation-add-to-cart {
     flex-direction: row;
-    flex-wrap: nowrap;
+    flex-wrap: wrap; /* injected widgets drop below qty + button */
     align-items: stretch;
     gap: 10px;
     width: 100%;
@@ -2131,9 +2187,9 @@ body.single-product .site-main {
   }
 
   .sawerna-single-product__purchase button.single_add_to_cart_button {
-    min-width: 0;
+    min-width: 150px;
     min-height: 52px;
-    flex: 1 1 auto;
+    flex: 1 1 0; /* basis 0: always shares the row with .quantity */
     padding: 12px 16px;
     font-size: 15px;
     white-space: nowrap;
@@ -2909,4 +2965,17 @@ body.single-product .site-main {
 
 .sawerna-single-product__selector-current:not(:has(img, .sawerna-single-product__selector-preview-color)) > .sawerna-single-product__selector-current-preview {
   display: none;
+}
+
+/* Selected-value row: bed/sofa size glyph instead of the generic circle icon. */
+.sawerna-single-product__selector-preview:has(> .sawerna-single-product__size-glyph) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sawerna-single-product__selector-preview > .sawerna-single-product__size-glyph {
+  width: 56px;
+  height: 56px;
+  color: #38371b;
 }

@@ -48,8 +48,8 @@
 			var $preview = $wrap.find( '.sawerna-swatch-image-preview' );
 
 			var frame = wp.media( {
-				title:    ( sawernaSwatchesAdmin && sawernaSwatchesAdmin.uploadTitle ) ? sawernaSwatchesAdmin.uploadTitle : 'Select swatch image',
-				button:   { text: ( sawernaSwatchesAdmin && sawernaSwatchesAdmin.uploadButton ) ? sawernaSwatchesAdmin.uploadButton : 'Use this image' },
+				title:    ( sawernaSwatchesAdmin && sawernaSwatchesAdmin.uploadTitle ) ? sawernaSwatchesAdmin.uploadTitle : 'Vali näidise pilt',
+				button:   { text: ( sawernaSwatchesAdmin && sawernaSwatchesAdmin.uploadButton ) ? sawernaSwatchesAdmin.uploadButton : 'Kasuta seda pilti' },
 				multiple: false,
 			} );
 
@@ -69,7 +69,8 @@
 				$preview.html( '<img src="' + previewUrl + '" alt="" style="max-width:60px;">' );
 
 				if ( ! $wrap.find( '.sawerna-swatch-remove-btn' ).length ) {
-					$wrap.append( '<button type="button" class="button sawerna-swatch-remove-btn">Remove</button>' );
+					var removeLabel = ( sawernaSwatchesAdmin && sawernaSwatchesAdmin.removeLabel ) ? sawernaSwatchesAdmin.removeLabel : 'Eemalda';
+					$wrap.append( $( '<button type="button" class="button sawerna-swatch-remove-btn"></button>' ).text( removeLabel ) );
 				}
 			} );
 

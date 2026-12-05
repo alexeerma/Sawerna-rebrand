@@ -21,7 +21,7 @@ function sawerna_customize_register( $wp_customize ) {
 	$wp_customize->add_section(
 		'sawerna_login_page',
 		array(
-			'title'    => __( 'Login Page', 'sawerna' ),
+			'title'    => __( 'Sisselogimise leht', 'sawerna' ),
 			'priority' => 160,
 		)
 	);
@@ -38,7 +38,7 @@ function sawerna_customize_register( $wp_customize ) {
 			$wp_customize,
 			'sawerna_login_banner_image',
 			array(
-				'label'   => __( 'Banner image', 'sawerna' ),
+				'label'   => __( 'Bänneri pilt', 'sawerna' ),
 				'section' => 'sawerna_login_page',
 			)
 		)
@@ -54,7 +54,7 @@ function sawerna_customize_register( $wp_customize ) {
 	$wp_customize->add_control(
 		'sawerna_login_banner_text',
 		array(
-			'label'   => __( 'Banner text', 'sawerna' ),
+			'label'   => __( 'Bänneri tekst', 'sawerna' ),
 			'section' => 'sawerna_login_page',
 			'type'    => 'textarea',
 		)

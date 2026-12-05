@@ -136,7 +136,8 @@
       const closeButton = document.createElement('button');
       closeButton.type = 'button';
       closeButton.className = 'sawerna-mobile-submenu-close';
-      closeButton.setAttribute('aria-label', 'Close submenu');
+      const mobileMenuI18n = (window.sawernaMobileMenu && window.sawernaMobileMenu.i18n) || {};
+      closeButton.setAttribute('aria-label', mobileMenuI18n.closeSubmenu || 'Sulge alammenüü');
       closeButton.innerHTML = closeIconSvg;
       subMenu.insertBefore(closeButton, subMenu.firstChild);
 

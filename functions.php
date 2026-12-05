@@ -9,7 +9,7 @@
 
 if ( ! defined( '_S_VERSION' ) ) {
 	// Replace the version number of the theme on each release.
-	define( '_S_VERSION', '1.2.2' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- _s starter constant used across theme; renaming would break references.
+	define( '_S_VERSION', '1.2.6' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- _s starter constant used across theme; renaming would break references.
 }
 
 /**
@@ -58,17 +58,17 @@ function sawerna_setup() {
 	// This theme uses wp_nav_menu() in one location.
 	register_nav_menus(
 		array(
-			'menu-1'                         => esc_html__( 'Primary', 'sawerna' ),
-			'header_left'                    => __( 'Header Left Menu', 'sawerna' ),
-			'header_right'                   => __( 'Header Right Menu', 'sawerna' ),
-			'header_top_bar'                 => __( 'Top Bar Menu', 'sawerna' ),
-			'header_mega_menu'               => __( 'Mega Menu (Product Catalog)', 'sawerna' ),
-			'header_mobile_overlay_language' => __( 'Mobile Overlay Language Menu', 'sawerna' ),
-			'header_mobile_overlay_bottom'   => __( 'Mobile Overlay Bottom Menu', 'sawerna' ),
-			'footer_menu'                    => __( 'Footer Menu', 'sawerna' ),
-			'footer_general_info'            => __( 'Footer General Info Menu', 'sawerna' ),
-			'footer_client_info'             => __( 'Footer Client Info Menu', 'sawerna' ),
-			'footer_services_info'           => __( 'Footer Services Info Menu', 'sawerna' ),
+			'menu-1'                         => esc_html__( 'Peamenüü', 'sawerna' ),
+			'header_left'                    => __( 'Päise vasak menüü', 'sawerna' ),
+			'header_right'                   => __( 'Päise parem menüü', 'sawerna' ),
+			'header_top_bar'                 => __( 'Ülariba menüü', 'sawerna' ),
+			'header_mega_menu'               => __( 'Megamenüü (tootekataloog)', 'sawerna' ),
+			'header_mobile_overlay_language' => __( 'Mobiilimenüü keelemenüü', 'sawerna' ),
+			'header_mobile_overlay_bottom'   => __( 'Mobiilimenüü alumine menüü', 'sawerna' ),
+			'footer_menu'                    => __( 'Jaluse menüü', 'sawerna' ),
+			'footer_general_info'            => __( 'Jaluse üldinfo menüü', 'sawerna' ),
+			'footer_client_info'             => __( 'Jaluse kliendiinfo menüü', 'sawerna' ),
+			'footer_services_info'           => __( 'Jaluse teenuste menüü', 'sawerna' ),
 		)
 	);
 
@@ -144,9 +144,9 @@ add_action( 'after_setup_theme', 'sawerna_content_width', 0 );
 function sawerna_widgets_init() {
 	register_sidebar(
 		array(
-			'name'          => esc_html__( 'Sidebar', 'sawerna' ),
+			'name'          => esc_html__( 'Külgriba', 'sawerna' ),
 			'id'            => 'sidebar-1',
-			'description'   => esc_html__( 'Add widgets here.', 'sawerna' ),
+			'description'   => esc_html__( 'Lisa vidinad siia.', 'sawerna' ),
 			'before_widget' => '<section id="%1$s" class="widget %2$s">',
 			'after_widget'  => '</section>',
 			'before_title'  => '<h2 class="widget-title">',
@@ -156,9 +156,9 @@ function sawerna_widgets_init() {
 
 	register_sidebar(
 		array(
-			'name'          => esc_html__( 'Shop Sidebar', 'sawerna' ),
+			'name'          => esc_html__( 'Poe külgriba', 'sawerna' ),
 			'id'            => 'shop-sidebar',
-			'description'   => esc_html__( 'Widgets for WooCommerce product filters.', 'sawerna' ),
+			'description'   => esc_html__( 'Vidinad WooCommerce\'i tootefiltrite jaoks.', 'sawerna' ),
 			'before_widget' => '<section id="%1$s" class="widget %2$s">',
 			'after_widget'  => '</section>',
 			'before_title'  => '<h2 class="widget-title">',
@@ -271,6 +271,15 @@ function sawerna_scripts() {
 		$mobile_menu_js_version = defined( 'WP_DEBUG' ) && WP_DEBUG ? filemtime( $mobile_menu_js_path ) : $theme_version;
 		wp_enqueue_script( 'sawerna-mobile-menu', get_template_directory_uri() . '/js/mobile-menu.js', array(), $mobile_menu_js_version, true );
 		wp_script_add_data( 'sawerna-mobile-menu', 'defer', true );
+		wp_localize_script(
+			'sawerna-mobile-menu',
+			'sawernaMobileMenu',
+			array(
+				'i18n' => array(
+					'closeSubmenu' => __( 'Sulge alammenüü', 'sawerna' ),
+				),
+			)
+		);
 	}
 
 	// Footer accordion script - defer for better performance
@@ -406,7 +415,7 @@ function sawerna_register_blog_archive_metabox( $post ) {
 
 	add_meta_box(
 		'sawerna-blog-archive-settings',
-		__( 'Blog Archive Settings', 'sawerna' ),
+		__( 'Blogi arhiivi seaded', 'sawerna' ),
 		'sawerna_render_blog_archive_metabox',
 		'page',
 		'normal',
@@ -433,7 +442,7 @@ function sawerna_render_blog_archive_metabox( $post ) {
 	wp_nonce_field( 'sawerna_blog_archive_settings', 'sawerna_blog_archive_settings_nonce' );
 	?>
 	<p>
-		<label for="sawerna-blog-archive-heading"><strong><?php esc_html_e( 'Archive heading', 'sawerna' ); ?></strong></label>
+		<label for="sawerna-blog-archive-heading"><strong><?php esc_html_e( 'Arhiivi pealkiri', 'sawerna' ); ?></strong></label>
 	</p>
 	<p>
 		<textarea
@@ -444,7 +453,7 @@ function sawerna_render_blog_archive_metabox( $post ) {
 		><?php echo esc_textarea( $heading ); ?></textarea>
 	</p>
 	<p class="description">
-		<?php esc_html_e( 'Used as the large heading on the main blog page and category archive views. Leave empty to fall back to the page title.', 'sawerna' ); ?>
+		<?php esc_html_e( 'Kasutatakse suure pealkirjana blogi avalehel ja kategooriate arhiivides. Jäta tühjaks, et kasutada lehe pealkirja.', 'sawerna' ); ?>
 	</p>
 	<?php
 }
@@ -536,7 +545,7 @@ function sawerna_preload_fonts() {
 		);
 	} else {
 		$fonts_dir = get_template_directory_uri() . '/assets/fonts/';
-		foreach ( array( 'Regular', 'Medium', 'SemiBold' ) as $weight ) {
+		foreach ( array( 'Regular', 'Medium', 'SemiBold', 'Bold' ) as $weight ) { // Bold: section headings (homepage LCP text).
 			printf(
 				'<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
 				esc_url( $fonts_dir . 'Inter_18pt-' . $weight . '.woff2' )
@@ -638,11 +647,53 @@ function sawerna_script_loader_tag( $tag, $handle ) {
 add_filter( 'script_loader_tag', 'sawerna_script_loader_tag', 10, 2 );
 
 /**
+ * Drop jQuery Migrate on the front end. It only shims jQuery APIs removed years ago; WooCommerce and
+ * the theme do not need it, and it was a render-blocking script in <head> on every page.
+ *
+ * @param WP_Scripts $scripts Scripts registry.
+ */
+function sawerna_remove_jquery_migrate( $scripts ) {
+	if ( is_admin() || ! isset( $scripts->registered['jquery'] ) ) {
+		return;
+	}
+
+	$scripts->registered['jquery']->deps = array_values( array_diff( $scripts->registered['jquery']->deps, array( 'jquery-migrate' ) ) );
+}
+add_action( 'wp_default_scripts', 'sawerna_remove_jquery_migrate' );
+
+/**
+ * Load only the CSS of the core blocks a page actually renders instead of the full block library
+ * (a render-blocking ~100 KB stylesheet on shop pages). WordPress hoists the per-block styles into
+ * <head> for classic themes, so there is no flash of unstyled content.
+ */
+add_filter( 'should_load_separate_core_block_assets', '__return_true' );
+
+/**
+ * Load below-the-fold stylesheets without blocking the first paint (media="print" swap).
+ * The footer is never in the first viewport, so its CSS can arrive a moment later.
+ *
+ * @param string $tag    Link tag HTML.
+ * @param string $handle Style handle.
+ * @return string
+ */
+function sawerna_non_blocking_styles( $tag, $handle ) {
+	if ( is_admin() || ! in_array( $handle, array( 'sawerna-footer' ), true ) || false !== strpos( $tag, 'onload=' ) ) {
+		return $tag;
+	}
+
+	$async = preg_replace( "/media=(['\"])[^'\"]*\\1/", 'media="print" onload="this.media=\'all\'"', $tag, 1 );
+
+	return $async . '<noscript>' . $tag . '</noscript>' . "\n";
+}
+add_filter( 'style_loader_tag', 'sawerna_non_blocking_styles', 10, 2 );
+
+/**
  * Add lazy loading support for images.
  */
 function sawerna_add_lazy_loading( $attr ) {
-	// Never lazy-load the image core marked as the LCP candidate (fetchpriority=high).
-	if ( ! is_admin() && ( empty( $attr['fetchpriority'] ) || 'high' !== $attr['fetchpriority'] ) ) {
+	// Never lazy-load the image core marked as the LCP candidate (fetchpriority=high) or an image
+	// the caller explicitly asked to load eagerly (above-the-fold product cards).
+	if ( ! is_admin() && ( empty( $attr['fetchpriority'] ) || 'high' !== $attr['fetchpriority'] ) && ( empty( $attr['loading'] ) || 'eager' !== $attr['loading'] ) ) {
 		$attr['loading']  = 'lazy';
 		$attr['decoding'] = 'async';
 	}
@@ -747,7 +798,7 @@ add_action( 'admin_head', 'sawerna_fix_svg_display' );
  * @return array Array of SVG filenames.
  */
 function sawerna_get_svg_logo_choices() {
-	$choices = array( '' => __( 'Use WordPress Custom Logo', 'sawerna' ) );
+	$choices = array( '' => __( 'Kasuta WordPressi kohandatud logo', 'sawerna' ) );
 	$svg_dir = get_template_directory() . '/assets/SVG/';
 
 	if ( is_dir( $svg_dir ) ) {
@@ -963,7 +1014,7 @@ function sawerna_core_required_notice() {
 	}
 
 	echo '<div class="notice notice-error"><p>' .
-		esc_html__( 'Sawerna theme requires the Sawerna Core plugin to provide WooCommerce, wishlist, filters, swatches, HTML blocks, and product admin functionality.', 'sawerna' ) .
+		esc_html__( 'Sawerna teema vajab Sawerna Core pluginat, mis pakub WooCommerce\'i, soovinimekirja, filtrite, värvivalikute, HTML-plokkide ja tootehalduse funktsioone.', 'sawerna' ) .
 		'</p></div>';
 }
 add_action( 'admin_notices', 'sawerna_core_required_notice' );
@@ -975,7 +1026,7 @@ add_action(
 		$wp_customize->add_section(
 			'sawerna_header',
 			array(
-				'title'    => __( 'Header Settings', 'sawerna' ),
+				'title'    => __( 'Päise seaded', 'sawerna' ),
 				'priority' => 30,
 			)
 		);
@@ -993,9 +1044,9 @@ add_action(
 			'sawerna_header_promo_text',
 			array(
 				'section'     => 'sawerna_header',
-				'label'       => __( 'Promotional Text (Top Bar)', 'sawerna' ),
+				'label'       => __( 'Kampaaniatekst (ülariba)', 'sawerna' ),
 				'type'        => 'text',
-				'description' => __( 'Text displayed in the center of the top header bar', 'sawerna' ),
+				'description' => __( 'Päise ülariba keskel kuvatav tekst', 'sawerna' ),
 			)
 		);
 
@@ -1011,7 +1062,7 @@ add_action(
 			'sawerna_header_phone',
 			array(
 				'section' => 'sawerna_header',
-				'label'   => __( 'Phone (Mobile Header)', 'sawerna' ),
+				'label'   => __( 'Telefon (mobiilipäis)', 'sawerna' ),
 				'type'    => 'text',
 			)
 		);
@@ -1028,9 +1079,9 @@ add_action(
 			'sawerna_header_logo_svg',
 			array(
 				'section'     => 'sawerna_header',
-				'label'       => __( 'Use SVG Logo from Assets', 'sawerna' ),
+				'label'       => __( 'Kasuta SVG-logo teema failidest', 'sawerna' ),
 				'type'        => 'select',
-				'description' => __( 'Select an SVG logo from the assets/SVG folder. Leave empty to use WordPress custom logo.', 'sawerna' ),
+				'description' => __( 'Vali SVG-logo kaustast assets/SVG. Jäta tühjaks, et kasutada WordPressi kohandatud logo.', 'sawerna' ),
 				'choices'     => sawerna_get_svg_logo_choices(),
 			)
 		);
@@ -1039,7 +1090,7 @@ add_action(
 		$wp_customize->add_section(
 			'rm_footer',
 			array(
-				'title'    => __( 'Footer', 'sawerna' ),
+				'title'    => __( 'Jalus', 'sawerna' ),
 				'priority' => 160,
 			)
 		);
@@ -1055,7 +1106,7 @@ add_action(
 			'rm_footer_phone',
 			array(
 				'section' => 'rm_footer',
-				'label'   => __( 'Phone', 'sawerna' ),
+				'label'   => __( 'Telefon', 'sawerna' ),
 				'type'    => 'text',
 			)
 		);
@@ -1071,7 +1122,7 @@ add_action(
 			'rm_footer_email',
 			array(
 				'section' => 'rm_footer',
-				'label'   => __( 'Email', 'sawerna' ),
+				'label'   => __( 'E-post', 'sawerna' ),
 				'type'    => 'text',
 			)
 		);
@@ -1089,17 +1140,17 @@ add_action(
 			'rm_footer_bottom_text',
 			array(
 				'section'     => 'rm_footer',
-				'label'       => __( 'Footer Bottom Text', 'sawerna' ),
+				'label'       => __( 'Jaluse alumine tekst', 'sawerna' ),
 				'type'        => 'textarea',
-				'description' => __( 'You can add links using HTML, e.g. <a href="https://example.com">Text</a>.', 'sawerna' ),
+				'description' => __( 'Linke saad lisada HTML-iga, nt <a href="https://example.com">Tekst</a>.', 'sawerna' ),
 			)
 		);
 
 		$socials = array(
-			'rm_footer_social_facebook'  => array( __( 'Facebook URL', 'sawerna' ), 'https://facebook.com/' ),
-			'rm_footer_social_instagram' => array( __( 'Instagram URL', 'sawerna' ), 'https://instagram.com/' ),
-			'rm_footer_social_tiktok'    => array( __( 'TikTok URL', 'sawerna' ), 'https://tiktok.com/' ),
-			'rm_footer_social_youtube'   => array( __( 'YouTube URL', 'sawerna' ), 'https://youtube.com/' ),
+			'rm_footer_social_facebook'  => array( __( 'Facebooki URL', 'sawerna' ), 'https://facebook.com/' ),
+			'rm_footer_social_instagram' => array( __( 'Instagrami URL', 'sawerna' ), 'https://instagram.com/' ),
+			'rm_footer_social_tiktok'    => array( __( 'TikToki URL', 'sawerna' ), 'https://tiktok.com/' ),
+			'rm_footer_social_youtube'   => array( __( 'YouTube\'i URL', 'sawerna' ), 'https://youtube.com/' ),
 		);
 
 		foreach ( $socials as $key => [$label, $default] ) {
@@ -1129,36 +1180,36 @@ function sawerna_footer_contacts_defaults(): array {
 	return array(
 		'ecommerce_support' => array(
 			'title'  => __( 'E-poe klienditeenindus', 'sawerna' ),
-			'line_1' => 'E-R 10-18',
+			'line_1' => __( 'E-R 10-18', 'sawerna' ),
 			'line_2' => '',
 			'phone'  => '+372 5687 8750',
 			'email'  => 'info@sawerna.ee',
 		),
 		'tallinn_salon'     => array(
 			'title'  => __( 'Tallinna salong', 'sawerna' ),
-			'line_1' => 'E-R 11-19, L 11-15',
+			'line_1' => __( 'E-R 11-19, L 11-15', 'sawerna' ),
 			'line_2' => 'Pärnu mnt 139b / Karamelli 2',
 			'phone'  => '+372 5687 8750',
 			'email'  => 'info@sawerna.ee',
 		),
 		'tartu_showroom'    => array(
 			'title'  => __( 'Showroom Tartu Kaubamajas', 'sawerna' ),
-			'line_1' => 'E-L 10-21, P 10-19',
+			'line_1' => __( 'E-L 10-21, P 10-19', 'sawerna' ),
 			'line_2' => 'Riia 1, Tartu',
 			'phone'  => '+372 5687 8750',
 			'email'  => 'info@sawerna.ee',
 		),
 		'outlet_sawerna'    => array(
 			'title'  => __( 'Outlet Sawernas', 'sawerna' ),
-			'line_1' => 'E-R 10-15, L-P kokkuleppel',
-			'line_2' => 'Hannula, Savarna küla',
+			'line_1' => __( 'E-R 10-15, L-P kokkuleppel', 'sawerna' ),
+			'line_2' => __( 'Hannula, Savarna küla', 'sawerna' ),
 			'phone'  => '+372 5687 9844',
 			'email'  => 'hendri@sawerna.ee',
 		),
 		'warehouse_sawerna' => array(
 			'title'  => __( 'Ladu Sawernas', 'sawerna' ),
-			'line_1' => 'E-R 10-15, L-P kokkuleppel',
-			'line_2' => 'Hannula, Savarna küla',
+			'line_1' => __( 'E-R 10-15, L-P kokkuleppel', 'sawerna' ),
+			'line_2' => __( 'Hannula, Savarna küla', 'sawerna' ),
 			'phone'  => '+372 5687 9843',
 			'email'  => 'roland@sawerna.ee',
 		),
@@ -1355,8 +1406,8 @@ function sawerna_get_free_shipping_threshold(): float {
 
 function sawerna_register_menu_options_page() {
 	add_menu_page(
-		__( 'Menu options', 'sawerna' ),
-		__( 'Menu options', 'sawerna' ),
+		__( 'Menüü valikud', 'sawerna' ),
+		__( 'Menüü valikud', 'sawerna' ),
 		'manage_options',
 		'sawerna-menu-options',
 		'sawerna_render_menu_options_page',
@@ -1366,8 +1417,8 @@ function sawerna_register_menu_options_page() {
 
 	$footer_slider_hook = add_submenu_page(
 		'sawerna-menu-options',
-		__( 'Footer Slider', 'sawerna' ),
-		__( 'Footer Slider', 'sawerna' ),
+		__( 'Jaluse logoslaider', 'sawerna' ),
+		__( 'Jaluse logoslaider', 'sawerna' ),
 		'manage_options',
 		'sawerna-footer-slider-options',
 		'sawerna_render_footer_slider_options_page'
@@ -1377,8 +1428,8 @@ function sawerna_register_menu_options_page() {
 
 	add_submenu_page(
 		'sawerna-menu-options',
-		__( 'Cart', 'sawerna' ),
-		__( 'Cart', 'sawerna' ),
+		__( 'Ostukorv', 'sawerna' ),
+		__( 'Ostukorv', 'sawerna' ),
 		'manage_options',
 		'sawerna-cart-options',
 		'sawerna_render_cart_options_page'
@@ -1420,7 +1471,7 @@ function sawerna_render_menu_options_page() {
 	$labels   = sawerna_footer_contacts_labels();
 	?>
 	<div class="wrap">
-		<h1><?php echo esc_html__( 'Menu options', 'sawerna' ); ?></h1>
+		<h1><?php echo esc_html__( 'Menüü valikud', 'sawerna' ); ?></h1>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'sawerna_menu_options_contacts' ); ?>
 
@@ -1431,7 +1482,7 @@ function sawerna_render_menu_options_page() {
 					<tr>
 						<th scope="row">
 							<label for="sawerna-footer-<?php echo esc_attr( $key ); ?>-title">
-								<?php echo esc_html__( 'Title', 'sawerna' ); ?>
+								<?php echo esc_html__( 'Pealkiri', 'sawerna' ); ?>
 							</label>
 						</th>
 						<td>
@@ -1444,7 +1495,7 @@ function sawerna_render_menu_options_page() {
 					<tr>
 						<th scope="row">
 							<label for="sawerna-footer-<?php echo esc_attr( $key ); ?>-line1">
-								<?php echo esc_html__( 'Line 1', 'sawerna' ); ?>
+								<?php echo esc_html__( 'Rida 1', 'sawerna' ); ?>
 							</label>
 						</th>
 						<td>
@@ -1457,7 +1508,7 @@ function sawerna_render_menu_options_page() {
 					<tr>
 						<th scope="row">
 							<label for="sawerna-footer-<?php echo esc_attr( $key ); ?>-line2">
-								<?php echo esc_html__( 'Line 2', 'sawerna' ); ?>
+								<?php echo esc_html__( 'Rida 2', 'sawerna' ); ?>
 							</label>
 						</th>
 						<td>
@@ -1470,7 +1521,7 @@ function sawerna_render_menu_options_page() {
 					<tr>
 						<th scope="row">
 							<label for="sawerna-footer-<?php echo esc_attr( $key ); ?>-phone">
-								<?php echo esc_html__( 'Phone', 'sawerna' ); ?>
+								<?php echo esc_html__( 'Telefon', 'sawerna' ); ?>
 							</label>
 						</th>
 						<td>
@@ -1483,7 +1534,7 @@ function sawerna_render_menu_options_page() {
 					<tr>
 						<th scope="row">
 							<label for="sawerna-footer-<?php echo esc_attr( $key ); ?>-email">
-								<?php echo esc_html__( 'Email', 'sawerna' ); ?>
+								<?php echo esc_html__( 'E-post', 'sawerna' ); ?>
 							</label>
 						</th>
 						<td>
@@ -1514,25 +1565,25 @@ function sawerna_get_footer_slider_row_markup( $index, array $item ): string {
 	?>
 	<div class="sawerna-footer-slider-row" data-sawerna-footer-slider-row="1" style="border:1px solid #dcdcde; background:#fff; padding:12px 16px; margin-bottom:12px; max-width:520px;">
 		<p>
-			<label><?php echo esc_html__( 'Text label', 'sawerna' ); ?></label><br>
+			<label><?php echo esc_html__( 'Tekstisilt', 'sawerna' ); ?></label><br>
 			<input class="regular-text" type="text"
 				name="sawerna_footer_slider[<?php echo esc_attr( (string) $index ); ?>][label]"
 				value="<?php echo esc_attr( $item['label'] ?? '' ); ?>">
 		</p>
 		<p>
-			<label><?php echo esc_html__( 'Image URL', 'sawerna' ); ?></label><br>
+			<label><?php echo esc_html__( 'Pildi URL', 'sawerna' ); ?></label><br>
 			<input class="regular-text" type="url"
 				name="sawerna_footer_slider[<?php echo esc_attr( (string) $index ); ?>][image]"
 				value="<?php echo esc_attr( $item['image'] ?? '' ); ?>">
 		</p>
 		<p>
-			<label><?php echo esc_html__( 'Link URL', 'sawerna' ); ?></label><br>
+			<label><?php echo esc_html__( 'Lingi URL', 'sawerna' ); ?></label><br>
 			<input class="regular-text" type="url"
 				name="sawerna_footer_slider[<?php echo esc_attr( (string) $index ); ?>][url]"
 				value="<?php echo esc_attr( $item['url'] ?? '' ); ?>">
 		</p>
 		<p style="margin-bottom:0;">
-			<button type="button" class="button-link-delete" data-sawerna-footer-slider-remove="1"><?php echo esc_html__( 'Remove logo', 'sawerna' ); ?></button>
+			<button type="button" class="button-link-delete" data-sawerna-footer-slider-remove="1"><?php echo esc_html__( 'Eemalda logo', 'sawerna' ); ?></button>
 		</p>
 	</div>
 	<?php
@@ -1550,8 +1601,8 @@ function sawerna_render_footer_slider_options_page() {
 	}
 	?>
 	<div class="wrap">
-		<h1><?php echo esc_html__( 'Footer Slider', 'sawerna' ); ?></h1>
-		<p><?php echo esc_html__( 'Add as many partner logos as you need — there is no fixed limit.', 'sawerna' ); ?></p>
+		<h1><?php echo esc_html__( 'Jaluse logoslaider', 'sawerna' ); ?></h1>
+		<p><?php echo esc_html__( 'Lisa nii palju partnerlogosid kui vaja, piirangut pole.', 'sawerna' ); ?></p>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'sawerna_menu_options_slider' ); ?>
 
@@ -1566,7 +1617,7 @@ function sawerna_render_footer_slider_options_page() {
 			</template>
 
 			<p>
-				<button type="button" class="button" data-sawerna-footer-slider-add="1"><?php echo esc_html__( '+ Add logo', 'sawerna' ); ?></button>
+				<button type="button" class="button" data-sawerna-footer-slider-add="1"><?php echo esc_html__( '+ Lisa logo', 'sawerna' ); ?></button>
 			</p>
 
 			<?php submit_button(); ?>
@@ -1598,7 +1649,7 @@ function sawerna_render_cart_options_page() {
 	$settings = sawerna_get_cart_settings();
 	?>
 	<div class="wrap">
-		<h1><?php echo esc_html__( 'Cart', 'sawerna' ); ?></h1>
+		<h1><?php echo esc_html__( 'Ostukorv', 'sawerna' ); ?></h1>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'sawerna_menu_options_cart' ); ?>
 
@@ -1606,7 +1657,7 @@ function sawerna_render_cart_options_page() {
 				<tr>
 					<th scope="row">
 						<label for="sawerna-cart-free-shipping-threshold">
-							<?php echo esc_html__( 'Free shipping threshold', 'sawerna' ); ?>
+							<?php echo esc_html__( 'Tasuta tarne piirmäär', 'sawerna' ); ?>
 						</label>
 					</th>
 					<td>
@@ -1620,14 +1671,14 @@ function sawerna_render_cart_options_page() {
 							value="<?php echo esc_attr( $settings['free_shipping_threshold'] ?? '0' ); ?>"
 						>
 						<p class="description">
-							<?php echo esc_html__( 'Amount needed for free shipping progress in the slide-out cart.', 'sawerna' ); ?>
+							<?php echo esc_html__( 'Summa, mida väljalibisev ostukorv kasutab tasuta tarne edenemise näitamiseks.', 'sawerna' ); ?>
 						</p>
 					</td>
 				</tr>
 				<tr>
 					<th scope="row">
 						<label for="sawerna-cart-mini-cart-show-shop-button">
-							<?php echo esc_html__( 'Show "Poodi" button on empty mini-cart', 'sawerna' ); ?>
+							<?php echo esc_html__( 'Näita tühjas minikorvis nuppu „Poodi“', 'sawerna' ); ?>
 						</label>
 					</th>
 					<td>
@@ -1639,7 +1690,7 @@ function sawerna_render_cart_options_page() {
 							<?php checked( '1', $settings['mini_cart_show_shop_button'] ?? '1' ); ?>
 						>
 						<p class="description">
-							<?php echo esc_html__( 'Display a link to the shop when the slide-out cart is empty.', 'sawerna' ); ?>
+							<?php echo esc_html__( 'Näita poe linki, kui väljalibisev ostukorv on tühi.', 'sawerna' ); ?>
 						</p>
 					</td>
 				</tr>
@@ -1691,6 +1742,13 @@ function sawerna_get_svg_path( $filename ) {
  * @return string SVG content or empty string if file doesn't exist.
  */
 function sawerna_get_svg_inline( $filename ) {
+	// The same icons are printed dozens of times per page (product cards): read and clean each file once.
+	static $cache = array();
+
+	if ( isset( $cache[ $filename ] ) ) {
+		return $cache[ $filename ];
+	}
+
 	$file_path = sawerna_get_svg_path( $filename );
 	if ( file_exists( $file_path ) ) {
 		$svg_content = file_get_contents( $file_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
@@ -1698,7 +1756,13 @@ function sawerna_get_svg_inline( $filename ) {
 		$svg_content = preg_replace( '/<script[\s\S]*?<\/script>/i', '', $svg_content );
 		$svg_content = preg_replace( '/\s+on\w+="[^"]*"/i', '', $svg_content );
 		$svg_content = preg_replace( "/\s+on\w+='[^']*'/i", '', $svg_content );
-		return $svg_content;
+		// Minify: comments, editor metadata and whitespace between tags.
+		$svg_content = preg_replace( '/<!--[\s\S]*?-->/', '', $svg_content );
+		$svg_content = preg_replace( '/\s+data-name="[^"]*"/i', '', $svg_content );
+		$svg_content = preg_replace( '/>\s+</', '><', $svg_content );
+		$svg_content = preg_replace( '/\s{2,}/', ' ', $svg_content );
+		$cache[ $filename ] = trim( (string) $svg_content );
+		return $cache[ $filename ];
 	}
 	return '';
 }

@@ -470,8 +470,8 @@ add_action( 'wp_enqueue_scripts', 'sawerna_contact_enqueue_assets' );
 function sawerna_contact_register_admin_menu() {
 	add_submenu_page(
 		'sawerna-page-options',
-		__( 'Contact Us', 'sawerna' ),
-		__( 'Contact Us', 'sawerna' ),
+		__( 'Kontakt', 'sawerna' ),
+		__( 'Kontakt', 'sawerna' ),
 		'manage_options',
 		'sawerna-contact-options',
 		'sawerna_contact_render_admin_page'
@@ -492,6 +492,16 @@ function sawerna_contact_options_admin_assets( $hook_suffix ) {
 	if ( file_exists( $js_path ) ) {
 		$js_version = defined( 'WP_DEBUG' ) && WP_DEBUG ? filemtime( $js_path ) : $theme_version;
 		wp_enqueue_script( 'sawerna-admin-homepage', get_template_directory_uri() . '/js/admin-homepage.js', array( 'jquery' ), $js_version, true );
+		wp_localize_script(
+			'sawerna-admin-homepage',
+			'sawernaAdminHomepage',
+			array(
+				'i18n' => array(
+					'selectImage' => __( 'Vali pilt', 'sawerna' ),
+					'useImage'    => __( 'Kasuta pilti', 'sawerna' ),
+				),
+			)
+		);
 	}
 }
 add_action( 'admin_enqueue_scripts', 'sawerna_contact_options_admin_assets' );
@@ -544,41 +554,41 @@ function sawerna_contact_render_location_fields( array $location, $index ) {
 	?>
 	<div class="sawerna-home-admin__slide" data-home-slide-item="1">
 		<div class="sawerna-home-admin__slide-head">
-			<h4><?php echo esc_html( sprintf( /* translators: %s: location number. */ __( 'Location %s', 'sawerna' ), is_numeric( $index ) ? (int) $index + 1 : '' ) ); ?></h4>
-			<button type="button" class="button-link-delete" data-home-slide-remove="1"><?php esc_html_e( 'Remove location', 'sawerna' ); ?></button>
+			<h4><?php echo esc_html( sprintf( /* translators: %s: location number. */ __( 'Asukoht %s', 'sawerna' ), is_numeric( $index ) ? (int) $index + 1 : '' ) ); ?></h4>
+			<button type="button" class="button-link-delete" data-home-slide-remove="1"><?php esc_html_e( 'Eemalda asukoht', 'sawerna' ); ?></button>
 		</div>
 
 		<div class="sawerna-home-admin__columns">
 			<div class="sawerna-home-admin__card">
-				<?php sawerna_homepage_render_image_field( "contact_locations[{$index}][image_id]", (int) $location['image_id'], __( 'Store image', 'sawerna' ) ); ?>
+				<?php sawerna_homepage_render_image_field( "contact_locations[{$index}][image_id]", (int) $location['image_id'], __( 'Kaupluse pilt', 'sawerna' ) ); ?>
 				<p class="sawerna-home-options__field">
-					<label for="sawerna-contact-location-name-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Location name', 'sawerna' ); ?></label>
+					<label for="sawerna-contact-location-name-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Asukoha nimi', 'sawerna' ); ?></label>
 					<input id="sawerna-contact-location-name-<?php echo esc_attr( (string) $index ); ?>" class="regular-text widefat" type="text" name="contact_locations[<?php echo esc_attr( (string) $index ); ?>][name]" value="<?php echo esc_attr( (string) $location['name'] ); ?>">
 				</p>
 				<p class="sawerna-home-options__field">
-					<label for="sawerna-contact-location-address-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Address', 'sawerna' ); ?></label>
+					<label for="sawerna-contact-location-address-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Aadress', 'sawerna' ); ?></label>
 					<textarea id="sawerna-contact-location-address-<?php echo esc_attr( (string) $index ); ?>" class="widefat" rows="3" name="contact_locations[<?php echo esc_attr( (string) $index ); ?>][address]"><?php echo esc_textarea( (string) $location['address'] ); ?></textarea>
 				</p>
 			</div>
 
 			<div class="sawerna-home-admin__card">
 				<p class="sawerna-home-options__field">
-					<label for="sawerna-contact-location-hours-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Opening hours', 'sawerna' ); ?></label>
+					<label for="sawerna-contact-location-hours-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Lahtiolekuajad', 'sawerna' ); ?></label>
 					<textarea id="sawerna-contact-location-hours-<?php echo esc_attr( (string) $index ); ?>" class="widefat" rows="4" name="contact_locations[<?php echo esc_attr( (string) $index ); ?>][hours]"><?php echo esc_textarea( (string) $location['hours'] ); ?></textarea>
-					<span class="sawerna-home-options__hint"><?php esc_html_e( 'Use **bold text** or <strong>bold text</strong> for bold parts.', 'sawerna' ); ?></span>
+					<span class="sawerna-home-options__hint"><?php esc_html_e( 'Paksu kirja jaoks kasuta **paks tekst** või <strong>paks tekst</strong>.', 'sawerna' ); ?></span>
 				</p>
 				<p class="sawerna-home-options__field">
-					<label for="sawerna-contact-location-contacts-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Contact details', 'sawerna' ); ?></label>
+					<label for="sawerna-contact-location-contacts-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Kontaktandmed', 'sawerna' ); ?></label>
 					<textarea id="sawerna-contact-location-contacts-<?php echo esc_attr( (string) $index ); ?>" class="widefat" rows="3" name="contact_locations[<?php echo esc_attr( (string) $index ); ?>][contacts]"><?php echo esc_textarea( (string) $location['contacts'] ); ?></textarea>
-					<span class="sawerna-home-options__hint"><?php esc_html_e( 'Email addresses and phone numbers are linked automatically.', 'sawerna' ); ?></span>
+					<span class="sawerna-home-options__hint"><?php esc_html_e( 'E-posti aadressid ja telefoninumbrid muudetakse automaatselt linkideks.', 'sawerna' ); ?></span>
 				</p>
 				<p class="sawerna-home-options__field">
-					<label for="sawerna-contact-location-note-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Extra info', 'sawerna' ); ?></label>
+					<label for="sawerna-contact-location-note-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Lisainfo', 'sawerna' ); ?></label>
 					<textarea id="sawerna-contact-location-note-<?php echo esc_attr( (string) $index ); ?>" class="widefat" rows="3" name="contact_locations[<?php echo esc_attr( (string) $index ); ?>][note]"><?php echo esc_textarea( (string) $location['note'] ); ?></textarea>
-					<span class="sawerna-home-options__hint"><?php esc_html_e( 'Use **bold text** or <strong>bold text</strong> for bold parts.', 'sawerna' ); ?></span>
+					<span class="sawerna-home-options__hint"><?php esc_html_e( 'Paksu kirja jaoks kasuta **paks tekst** või <strong>paks tekst</strong>.', 'sawerna' ); ?></span>
 				</p>
 				<p class="sawerna-home-options__field">
-					<label for="sawerna-contact-location-maps-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Google Maps URL', 'sawerna' ); ?></label>
+					<label for="sawerna-contact-location-maps-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Google Mapsi URL', 'sawerna' ); ?></label>
 					<input id="sawerna-contact-location-maps-<?php echo esc_attr( (string) $index ); ?>" class="regular-text widefat" type="url" name="contact_locations[<?php echo esc_attr( (string) $index ); ?>][maps_url]" value="<?php echo esc_attr( (string) $location['maps_url'] ); ?>">
 				</p>
 				<p class="sawerna-home-options__field">
@@ -596,36 +606,36 @@ function sawerna_contact_render_dropdown_location_fields( array $location, $inde
 	?>
 	<div class="sawerna-home-admin__slide" data-home-slide-item="1">
 		<div class="sawerna-home-admin__slide-head">
-			<h4><?php echo esc_html( sprintf( /* translators: %s: location number. */ __( 'Dropdown location %s', 'sawerna' ), is_numeric( $index ) ? (int) $index + 1 : '' ) ); ?></h4>
-			<button type="button" class="button-link-delete" data-home-slide-remove="1"><?php esc_html_e( 'Remove dropdown location', 'sawerna' ); ?></button>
+			<h4><?php echo esc_html( sprintf( /* translators: %s: location number. */ __( 'Rippmenüü asukoht %s', 'sawerna' ), is_numeric( $index ) ? (int) $index + 1 : '' ) ); ?></h4>
+			<button type="button" class="button-link-delete" data-home-slide-remove="1"><?php esc_html_e( 'Eemalda rippmenüü asukoht', 'sawerna' ); ?></button>
 		</div>
 
 		<div class="sawerna-home-admin__columns">
 			<div class="sawerna-home-admin__card">
 				<p class="sawerna-home-options__field">
-					<label for="sawerna-contact-dropdown-title-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Title', 'sawerna' ); ?></label>
+					<label for="sawerna-contact-dropdown-title-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Pealkiri', 'sawerna' ); ?></label>
 					<input id="sawerna-contact-dropdown-title-<?php echo esc_attr( (string) $index ); ?>" class="regular-text widefat" type="text" name="contact_dropdown_locations[<?php echo esc_attr( (string) $index ); ?>][title]" value="<?php echo esc_attr( (string) $location['title'] ); ?>">
 				</p>
 				<p class="sawerna-home-options__field">
-					<label for="sawerna-contact-dropdown-address-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Address', 'sawerna' ); ?></label>
+					<label for="sawerna-contact-dropdown-address-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Aadress', 'sawerna' ); ?></label>
 					<input id="sawerna-contact-dropdown-address-<?php echo esc_attr( (string) $index ); ?>" class="regular-text widefat" type="text" name="contact_dropdown_locations[<?php echo esc_attr( (string) $index ); ?>][address]" value="<?php echo esc_attr( (string) $location['address'] ); ?>">
 				</p>
 				<p class="sawerna-home-options__field">
-					<label for="sawerna-contact-dropdown-phone-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Phone', 'sawerna' ); ?></label>
+					<label for="sawerna-contact-dropdown-phone-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Telefon', 'sawerna' ); ?></label>
 					<input id="sawerna-contact-dropdown-phone-<?php echo esc_attr( (string) $index ); ?>" class="regular-text widefat" type="text" name="contact_dropdown_locations[<?php echo esc_attr( (string) $index ); ?>][phone]" value="<?php echo esc_attr( (string) $location['phone'] ); ?>">
 				</p>
 			</div>
 
 			<div class="sawerna-home-admin__card">
 				<p class="sawerna-home-options__field">
-					<label for="sawerna-contact-dropdown-hours-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Opening hours', 'sawerna' ); ?></label>
+					<label for="sawerna-contact-dropdown-hours-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Lahtiolekuajad', 'sawerna' ); ?></label>
 					<textarea id="sawerna-contact-dropdown-hours-<?php echo esc_attr( (string) $index ); ?>" class="widefat" rows="4" name="contact_dropdown_locations[<?php echo esc_attr( (string) $index ); ?>][hours]"><?php echo esc_textarea( (string) $location['hours'] ); ?></textarea>
-					<span class="sawerna-home-options__hint"><?php esc_html_e( 'One line per row in the menu dropdown.', 'sawerna' ); ?></span>
+					<span class="sawerna-home-options__hint"><?php esc_html_e( 'Üks rida rippmenüü iga rea kohta.', 'sawerna' ); ?></span>
 				</p>
 				<p class="sawerna-home-options__field">
-					<label for="sawerna-contact-dropdown-note-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Note', 'sawerna' ); ?></label>
+					<label for="sawerna-contact-dropdown-note-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Märkus', 'sawerna' ); ?></label>
 					<textarea id="sawerna-contact-dropdown-note-<?php echo esc_attr( (string) $index ); ?>" class="widefat" rows="3" name="contact_dropdown_locations[<?php echo esc_attr( (string) $index ); ?>][note]"><?php echo esc_textarea( (string) $location['note'] ); ?></textarea>
-					<span class="sawerna-home-options__hint"><?php esc_html_e( 'Optional. Use **bold text** or <strong>bold text</strong> for bold parts.', 'sawerna' ); ?></span>
+					<span class="sawerna-home-options__hint"><?php esc_html_e( 'Valikuline. Paksu kirja jaoks kasuta **paks tekst** või <strong>paks tekst</strong>.', 'sawerna' ); ?></span>
 				</p>
 			</div>
 		</div>
@@ -638,29 +648,29 @@ function sawerna_contact_render_person_fields( array $person, $index ) {
 	?>
 	<div class="sawerna-home-admin__slide">
 		<div class="sawerna-home-admin__slide-head">
-			<h4><?php echo esc_html( sprintf( /* translators: %s: card number. */ __( 'Person card %s', 'sawerna' ), is_numeric( $index ) ? (int) $index + 1 : '' ) ); ?></h4>
+			<h4><?php echo esc_html( sprintf( /* translators: %s: card number. */ __( 'Isikukaart %s', 'sawerna' ), is_numeric( $index ) ? (int) $index + 1 : '' ) ); ?></h4>
 		</div>
 
 		<div class="sawerna-home-admin__columns">
 			<div class="sawerna-home-admin__card">
-				<?php sawerna_homepage_render_image_field( "contact_people[{$index}][image_id]", (int) $person['image_id'], __( 'Person image', 'sawerna' ) ); ?>
+				<?php sawerna_homepage_render_image_field( "contact_people[{$index}][image_id]", (int) $person['image_id'], __( 'Isiku pilt', 'sawerna' ) ); ?>
 			</div>
 
 			<div class="sawerna-home-admin__card">
 				<p class="sawerna-home-options__field">
-					<label for="sawerna-contact-person-name-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Name', 'sawerna' ); ?></label>
+					<label for="sawerna-contact-person-name-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Nimi', 'sawerna' ); ?></label>
 					<input id="sawerna-contact-person-name-<?php echo esc_attr( (string) $index ); ?>" class="regular-text widefat" type="text" name="contact_people[<?php echo esc_attr( (string) $index ); ?>][name]" value="<?php echo esc_attr( (string) $person['name'] ); ?>">
 				</p>
 				<p class="sawerna-home-options__field">
-					<label for="sawerna-contact-person-role-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Role', 'sawerna' ); ?></label>
+					<label for="sawerna-contact-person-role-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Ametikoht', 'sawerna' ); ?></label>
 					<input id="sawerna-contact-person-role-<?php echo esc_attr( (string) $index ); ?>" class="regular-text widefat" type="text" name="contact_people[<?php echo esc_attr( (string) $index ); ?>][role]" value="<?php echo esc_attr( (string) $person['role'] ); ?>">
 				</p>
 				<p class="sawerna-home-options__field">
-					<label for="sawerna-contact-person-email-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Email', 'sawerna' ); ?></label>
+					<label for="sawerna-contact-person-email-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'E-post', 'sawerna' ); ?></label>
 					<input id="sawerna-contact-person-email-<?php echo esc_attr( (string) $index ); ?>" class="regular-text widefat" type="email" name="contact_people[<?php echo esc_attr( (string) $index ); ?>][email]" value="<?php echo esc_attr( (string) $person['email'] ); ?>">
 				</p>
 				<p class="sawerna-home-options__field">
-					<label for="sawerna-contact-person-phone-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Phone', 'sawerna' ); ?></label>
+					<label for="sawerna-contact-person-phone-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Telefon', 'sawerna' ); ?></label>
 					<input id="sawerna-contact-person-phone-<?php echo esc_attr( (string) $index ); ?>" class="regular-text widefat" type="text" name="contact_people[<?php echo esc_attr( (string) $index ); ?>][phone]" value="<?php echo esc_attr( (string) $person['phone'] ); ?>">
 				</p>
 			</div>
@@ -673,10 +683,10 @@ function sawerna_contact_render_admin_page() {
 	$options = sawerna_get_contact_options();
 	?>
 	<div class="wrap">
-		<h1><?php esc_html_e( 'Contact page options', 'sawerna' ); ?></h1>
+		<h1><?php esc_html_e( 'Kontaktilehe valikud', 'sawerna' ); ?></h1>
 
 		<?php if ( isset( $_GET['updated'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only flag for the post-save admin notice. ?>
-			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Contact page options saved.', 'sawerna' ); ?></p></div>
+			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Kontaktilehe valikud salvestatud.', 'sawerna' ); ?></p></div>
 		<?php endif; ?>
 
 		<style>
@@ -709,26 +719,26 @@ function sawerna_contact_render_admin_page() {
 
 			<div class="sawerna-home-options__grid">
 				<section class="sawerna-home-options__card">
-					<h2><?php esc_html_e( 'Contact hero', 'sawerna' ); ?></h2>
-					<?php sawerna_homepage_render_image_field( 'hero_image_id', (int) $options['hero_image_id'], __( 'Hero background image', 'sawerna' ) ); ?>
-					<?php sawerna_homepage_render_image_field( 'hero_side_image_id', (int) $options['hero_side_image_id'], __( 'Hero right image', 'sawerna' ) ); ?>
+					<h2><?php esc_html_e( 'Kontaktilehe päis', 'sawerna' ); ?></h2>
+					<?php sawerna_homepage_render_image_field( 'hero_image_id', (int) $options['hero_image_id'], __( 'Päise taustapilt', 'sawerna' ) ); ?>
+					<?php sawerna_homepage_render_image_field( 'hero_side_image_id', (int) $options['hero_side_image_id'], __( 'Päise parempoolne pilt', 'sawerna' ) ); ?>
 					<p class="sawerna-home-options__field">
-						<label for="hero_subtitle"><?php esc_html_e( 'Subheader', 'sawerna' ); ?></label>
+						<label for="hero_subtitle"><?php esc_html_e( 'Alampealkiri', 'sawerna' ); ?></label>
 						<input id="hero_subtitle" class="regular-text widefat" type="text" name="hero_subtitle" value="<?php echo esc_attr( (string) $options['hero_subtitle'] ); ?>">
 					</p>
 					<p class="sawerna-home-options__field">
-						<label for="hero_title"><?php esc_html_e( 'Title', 'sawerna' ); ?></label>
+						<label for="hero_title"><?php esc_html_e( 'Pealkiri', 'sawerna' ); ?></label>
 						<input id="hero_title" class="regular-text widefat" type="text" name="hero_title" value="<?php echo esc_attr( (string) $options['hero_title'] ); ?>">
 					</p>
 					<p class="sawerna-home-options__field">
-						<label for="hero_text"><?php esc_html_e( 'Subtext', 'sawerna' ); ?></label>
+						<label for="hero_text"><?php esc_html_e( 'Alltekst', 'sawerna' ); ?></label>
 						<textarea id="hero_text" class="widefat" rows="4" name="hero_text"><?php echo esc_textarea( (string) $options['hero_text'] ); ?></textarea>
 					</p>
 				</section>
 
 				<section class="sawerna-home-options__card">
-					<h2><?php esc_html_e( 'Contact locations', 'sawerna' ); ?></h2>
-					<p class="sawerna-home-options__hint"><?php esc_html_e( 'Add the physical stores shown on the Contact page. Text fields are registered for WPML when you save.', 'sawerna' ); ?></p>
+					<h2><?php esc_html_e( 'Kontaktasukohad', 'sawerna' ); ?></h2>
+					<p class="sawerna-home-options__hint"><?php esc_html_e( 'Lisa kontaktilehel kuvatavad kauplused. Salvestamisel registreeritakse tekstiväljad WPML-is.', 'sawerna' ); ?></p>
 
 					<div id="sawerna-contact-locations-root" class="sawerna-home-admin__slides" data-home-slides-root="1">
 						<?php foreach ( $options['locations'] as $index => $location ) : ?>
@@ -737,7 +747,7 @@ function sawerna_contact_render_admin_page() {
 					</div>
 
 					<p class="sawerna-home-admin__footer">
-						<button type="button" class="button button-primary" data-home-slide-add="1" data-home-slides-root-target="sawerna-contact-locations-root" data-home-template-id="sawerna-contact-location-template"><?php esc_html_e( 'Add location', 'sawerna' ); ?></button>
+						<button type="button" class="button button-primary" data-home-slide-add="1" data-home-slides-root-target="sawerna-contact-locations-root" data-home-template-id="sawerna-contact-location-template"><?php esc_html_e( 'Lisa asukoht', 'sawerna' ); ?></button>
 					</p>
 
 					<template id="sawerna-contact-location-template">
@@ -746,8 +756,8 @@ function sawerna_contact_render_admin_page() {
 				</section>
 
 				<section class="sawerna-home-options__card">
-					<h2><?php esc_html_e( 'Header contact dropdown', 'sawerna' ); ?></h2>
-					<p class="sawerna-home-options__hint"><?php esc_html_e( 'Edit the compact contact data used by [sawerna_contact_dropdown] inside the header menu HTML block.', 'sawerna' ); ?></p>
+					<h2><?php esc_html_e( 'Päise kontaktide rippmenüü', 'sawerna' ); ?></h2>
+					<p class="sawerna-home-options__hint"><?php esc_html_e( 'Muuda lühikesi kontaktandmeid, mida kasutab päisemenüü HTML-plokis olev [sawerna_contact_dropdown].', 'sawerna' ); ?></p>
 
 					<div id="sawerna-contact-dropdown-locations-root" class="sawerna-home-admin__slides" data-home-slides-root="1">
 						<?php foreach ( $options['dropdown_locations'] as $index => $location ) : ?>
@@ -756,7 +766,7 @@ function sawerna_contact_render_admin_page() {
 					</div>
 
 					<p class="sawerna-home-admin__footer">
-						<button type="button" class="button button-primary" data-home-slide-add="1" data-home-slides-root-target="sawerna-contact-dropdown-locations-root" data-home-template-id="sawerna-contact-dropdown-location-template"><?php esc_html_e( 'Add dropdown location', 'sawerna' ); ?></button>
+						<button type="button" class="button button-primary" data-home-slide-add="1" data-home-slides-root-target="sawerna-contact-dropdown-locations-root" data-home-template-id="sawerna-contact-dropdown-location-template"><?php esc_html_e( 'Lisa rippmenüü asukoht', 'sawerna' ); ?></button>
 					</p>
 
 					<template id="sawerna-contact-dropdown-location-template">
@@ -765,11 +775,11 @@ function sawerna_contact_render_admin_page() {
 				</section>
 
 				<section class="sawerna-home-options__card">
-					<h2><?php esc_html_e( 'Contact people cards', 'sawerna' ); ?></h2>
-					<p class="sawerna-home-options__hint"><?php esc_html_e( 'Edit the four people cards shown below the store locations on the Contact page.', 'sawerna' ); ?></p>
+					<h2><?php esc_html_e( 'Kontaktisikute kaardid', 'sawerna' ); ?></h2>
+					<p class="sawerna-home-options__hint"><?php esc_html_e( 'Muuda kontaktilehel kaupluste all kuvatavat nelja isikukaarti.', 'sawerna' ); ?></p>
 
 					<p class="sawerna-home-options__field">
-						<label for="people_title"><?php esc_html_e( 'Section title', 'sawerna' ); ?></label>
+						<label for="people_title"><?php esc_html_e( 'Sektsiooni pealkiri', 'sawerna' ); ?></label>
 						<input id="people_title" class="regular-text widefat" type="text" name="people_title" value="<?php echo esc_attr( (string) $options['people_title'] ); ?>">
 					</p>
 
@@ -781,7 +791,7 @@ function sawerna_contact_render_admin_page() {
 				</section>
 			</div>
 
-			<?php submit_button( __( 'Save Contact Options', 'sawerna' ) ); ?>
+			<?php submit_button( __( 'Salvesta kontaktilehe valikud', 'sawerna' ) ); ?>
 		</form>
 	</div>
 	<?php

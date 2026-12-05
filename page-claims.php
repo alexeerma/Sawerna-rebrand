@@ -34,7 +34,7 @@ get_header();
 
 				<div class="sawerna-claims-form__row">
 					<label class="sawerna-claims-form__label" for="claim_name">
-						<?php esc_html_e( 'Full name', 'sawerna' ); ?>
+						<?php esc_html_e( 'Ees- ja perekonnanimi', 'sawerna' ); ?>
 						<span class="sawerna-claims-form__required" aria-hidden="true">*</span>
 					</label>
 					<input
@@ -49,7 +49,7 @@ get_header();
 
 				<div class="sawerna-claims-form__row">
 					<label class="sawerna-claims-form__label" for="claim_email">
-						<?php esc_html_e( 'Email address', 'sawerna' ); ?>
+						<?php esc_html_e( 'E-posti aadress', 'sawerna' ); ?>
 						<span class="sawerna-claims-form__required" aria-hidden="true">*</span>
 					</label>
 					<input
@@ -65,33 +65,33 @@ get_header();
 				<div class="sawerna-claims-form__row sawerna-claims-form__row--half">
 					<div>
 						<label class="sawerna-claims-form__label" for="claim_order">
-							<?php esc_html_e( 'Order number', 'sawerna' ); ?>
+							<?php esc_html_e( 'Tellimuse number', 'sawerna' ); ?>
 						</label>
 						<input
 							class="sawerna-claims-form__input"
 							type="text"
 							id="claim_order"
 							name="claim_order"
-							placeholder="<?php esc_attr_e( 'e.g. 12345', 'sawerna' ); ?>"
+							placeholder="<?php esc_attr_e( 'nt 12345', 'sawerna' ); ?>"
 						>
 					</div>
 					<div>
 						<label class="sawerna-claims-form__label" for="claim_product">
-							<?php esc_html_e( 'Product', 'sawerna' ); ?>
+							<?php esc_html_e( 'Toode', 'sawerna' ); ?>
 						</label>
 						<input
 							class="sawerna-claims-form__input"
 							type="text"
 							id="claim_product"
 							name="claim_product"
-							placeholder="<?php esc_attr_e( 'Product name or description', 'sawerna' ); ?>"
+							placeholder="<?php esc_attr_e( 'Toote nimi või kirjeldus', 'sawerna' ); ?>"
 						>
 					</div>
 				</div>
 
 				<div class="sawerna-claims-form__row">
 					<label class="sawerna-claims-form__label" for="claim_message">
-						<?php esc_html_e( 'Describe the issue', 'sawerna' ); ?>
+						<?php esc_html_e( 'Kirjelda probleemi', 'sawerna' ); ?>
 						<span class="sawerna-claims-form__required" aria-hidden="true">*</span>
 					</label>
 					<textarea
@@ -105,8 +105,8 @@ get_header();
 
 				<div class="sawerna-claims-form__row">
 					<label class="sawerna-claims-form__label" for="claim_attachment">
-						<?php esc_html_e( 'Attachment', 'sawerna' ); ?>
-						<span class="sawerna-claims-form__label-note"><?php esc_html_e( '(optional — image or PDF, max 8 MB)', 'sawerna' ); ?></span>
+						<?php esc_html_e( 'Manus', 'sawerna' ); ?>
+						<span class="sawerna-claims-form__label-note"><?php esc_html_e( '(valikuline: pilt või PDF, kuni 8 MB)', 'sawerna' ); ?></span>
 					</label>
 					<label class="sawerna-claims-file-label" id="sawerna-claims-file-label">
 						<input
@@ -117,19 +117,19 @@ get_header();
 							accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"
 						>
 						<span class="sawerna-claims-file-placeholder" id="sawerna-claims-file-placeholder">
-							<?php esc_html_e( 'Choose file', 'sawerna' ); ?>
+							<?php esc_html_e( 'Vali fail', 'sawerna' ); ?>
 						</span>
 						<span class="sawerna-claims-file-name" id="sawerna-claims-file-name" hidden></span>
-						<span class="sawerna-claims-file-clear" id="sawerna-claims-file-clear" hidden aria-label="<?php esc_attr_e( 'Remove file', 'sawerna' ); ?>">&times;</span>
+						<span class="sawerna-claims-file-clear" id="sawerna-claims-file-clear" hidden aria-label="<?php esc_attr_e( 'Eemalda fail', 'sawerna' ); ?>">&times;</span>
 					</label>
 				</div>
 
 				<div class="sawerna-claims-form__footer">
 					<p class="sawerna-claims-form__required-note">
-						<span aria-hidden="true">*</span> <?php esc_html_e( 'Required fields', 'sawerna' ); ?>
+						<span aria-hidden="true">*</span> <?php esc_html_e( 'Kohustuslikud väljad', 'sawerna' ); ?>
 					</p>
 					<button class="sawerna-claims-form__submit" type="submit" id="sawerna-claims-submit">
-						<?php esc_html_e( 'Submit claim', 'sawerna' ); ?>
+						<?php esc_html_e( 'Esita pretensioon', 'sawerna' ); ?>
 					</button>
 				</div>
 

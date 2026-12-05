@@ -98,6 +98,9 @@ function sawerna_woocommerce_mini_cart_ui_assets() {
 		array(
 			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 			'nonce'   => wp_create_nonce( 'sawerna_mini_cart' ),
+			'i18n'    => array(
+				'addedToCart' => __( 'Toode lisati ostukorvi.', 'sawerna' ),
+			),
 		)
 	);
 }
@@ -322,6 +325,58 @@ function sawerna_woocommerce_thankyou_page_setup() {
 add_action( 'wp', 'sawerna_woocommerce_thankyou_page_setup' );
 
 /**
+ * Register the thank-you hero background image in the Customizer.
+ *
+ * Stored as an attachment ID in theme mod `sawerna_thankyou_hero_image`.
+ *
+ * @param WP_Customize_Manager $wp_customize Customizer manager.
+ * @return void
+ */
+function sawerna_woocommerce_thankyou_customize_register( $wp_customize ) {
+	$wp_customize->add_section(
+		'sawerna_thankyou',
+		array(
+			'title'    => __( 'Tänuleht (tellimus vastu võetud)', 'sawerna' ),
+			'priority' => 160,
+		)
+	);
+
+	$wp_customize->add_setting(
+		'sawerna_thankyou_hero_image',
+		array(
+			'default'           => 0,
+			'sanitize_callback' => 'absint',
+			'capability'        => 'edit_theme_options',
+		)
+	);
+
+	$wp_customize->add_control(
+		new WP_Customize_Media_Control(
+			$wp_customize,
+			'sawerna_thankyou_hero_image',
+			array(
+				'label'       => __( 'Päise taustapilt', 'sawerna' ),
+				'description' => __( 'Kuvatakse tumeda kattekihiga. Pildi puudumisel kasutatakse rohelist tausta.', 'sawerna' ),
+				'section'     => 'sawerna_thankyou',
+				'mime_type'   => 'image',
+			)
+		)
+	);
+}
+add_action( 'customize_register', 'sawerna_woocommerce_thankyou_customize_register' );
+
+/**
+ * Get the thank-you hero background attachment ID (0 when unset or invalid).
+ *
+ * @return int
+ */
+function sawerna_woocommerce_get_thankyou_hero_image_id() {
+	$image_id = absint( get_theme_mod( 'sawerna_thankyou_hero_image', 0 ) );
+
+	return ( $image_id && wp_attachment_is_image( $image_id ) ) ? $image_id : 0;
+}
+
+/**
  * Replace the block-based checkout page content with the classic checkout output.
  *
  * @param string $content Page content.
@@ -446,6 +501,11 @@ add_filter( 'body_class', 'sawerna_woocommerce_active_body_class' );
 function sawerna_woocommerce_breadcrumb_defaults( $defaults ) {
 	$defaults['home'] = esc_html__( 'Esileht', 'sawerna' );
 
+	// WooCommerce hardcodes an English aria-label here.
+	if ( isset( $defaults['wrap_before'] ) ) {
+		$defaults['wrap_before'] = str_replace( 'aria-label="Breadcrumb"', 'aria-label="' . esc_attr__( 'Navigatsioonirada', 'sawerna' ) . '"', $defaults['wrap_before'] );
+	}
+
 	return $defaults;
 }
 add_filter( 'woocommerce_breadcrumb_defaults', 'sawerna_woocommerce_breadcrumb_defaults' );
@@ -475,7 +535,7 @@ if ( ! function_exists( 'sawerna_woocommerce_cart_trigger' ) ) {
 	 */
 	function sawerna_woocommerce_cart_trigger( $context = 'desktop' ) {
 		$context = 'mobile' === $context ? 'mobile' : 'desktop';
-		$title   = __( 'Shopping cart', 'sawerna' );
+		$title   = __( 'Ostukorv', 'sawerna' );
 		$class   = sprintf(
 			'sawerna-header__icon-btn sawerna-header__icon-btn--cart sawerna-header__cart-trigger sawerna-header__cart-trigger--%s',
 			esc_attr( $context )
@@ -1100,11 +1160,11 @@ if ( ! function_exists( 'sawerna_woocommerce_cart_link' ) ) {
 	 */
 	function sawerna_woocommerce_cart_link() {
 		?>
-		<a class="cart-contents" href="<?php echo esc_url( wc_get_cart_url() ); ?>" title="<?php esc_attr_e( 'View your shopping cart', 'sawerna' ); ?>">
+		<a class="cart-contents" href="<?php echo esc_url( wc_get_cart_url() ); ?>" title="<?php esc_attr_e( 'Vaata ostukorvi', 'sawerna' ); ?>">
 			<?php
 			$item_count_text = sprintf(
 				/* translators: number of items in the mini cart. */
-				_n( '%d item', '%d items', WC()->cart->get_cart_contents_count(), 'sawerna' ),
+				_n( '%d toode', '%d toodet', WC()->cart->get_cart_contents_count(), 'sawerna' ),
 				WC()->cart->get_cart_contents_count()
 			);
 			?>

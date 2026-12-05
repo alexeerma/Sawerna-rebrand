@@ -22,6 +22,15 @@
   const paymentDrawerCloseButtons = paymentDrawer ? Array.from(paymentDrawer.querySelectorAll('[data-payment-drawer-close="1"]')) : [];
   let paymentDrawerCloseTimer = null;
   let paymentDrawerLastTrigger = null;
+  const i18nConfig = (window.sawernaSingleProduct && window.sawernaSingleProduct.i18n) || {};
+  const t = (key, fallback) => (typeof i18nConfig[key] === 'string' && i18nConfig[key] !== '' ? i18nConfig[key] : fallback);
+  const fillPlaceholders = (format, values) => {
+    let index = 0;
+    return String(format).replace(/%(\d+\$)?s/g, (match, position) => {
+      const valueIndex = position ? parseInt(position, 10) - 1 : index++;
+      return values[valueIndex] !== undefined ? String(values[valueIndex]) : '';
+    });
+  };
 
   const extractCurrentPrice = () => {
     if (!topPrice) {
@@ -54,7 +63,7 @@
       const parsed = raw ? JSON.parse(raw) : null;
       if (Array.isArray(parsed) && parsed.length) return parsed;
     } catch (e) { /* fall through */ }
-    return [{ label: 'Inbank – 0% intress', apr: 0 }, { label: 'ESTO – ~24% aastaintress', apr: 24 }];
+    return [{ label: t('providerInbank', 'Inbank – 0% intress'), apr: 0 }, { label: t('providerEsto', 'ESTO – ~24% aastaintress'), apr: 24 }];
   })();
 
   const providerSelectEl = paymentDrawer ? paymentDrawer.querySelector('[data-payment-calc-provider="1"]') : null;
@@ -105,8 +114,8 @@
     }
 
     if (paymentSummaryTitle && paymentSummaryDetail && price > 0 && monthly > 0) {
-      paymentSummaryTitle.textContent = `Või al. ${months} × ${formatEuroAmount(monthly)}`;
-      paymentSummaryDetail.textContent = `kasutades ${providerConfig.label}`;
+      paymentSummaryTitle.textContent = fillPlaceholders(t('paymentSummaryTitle', 'Või al. %1$s × %2$s'), [months, formatEuroAmount(monthly)]);
+      paymentSummaryDetail.textContent = fillPlaceholders(t('paymentSummaryDetail', 'kasutades %s'), [providerConfig.label]);
     }
   };
 
@@ -160,7 +169,7 @@
     topSkuText.dataset.initialText = (topSkuText.textContent || '').trim();
   }
 
-  const locationBadgeIntro = 'Tule tutvu näidisega ';
+  const locationBadgeIntro = t('locationBadge', 'Tule tutvu näidisega %s').split('%s')[0];
 
   const combineLocationBadgeTexts = (texts) => {
     const normalizedTexts = texts
@@ -306,7 +315,7 @@
         if (sawernaStockText) {
           nextText = sawernaStockText;
         } else if (variation.is_in_stock === false) {
-          nextText = 'Laost otsas';
+          nextText = t('outOfStock', 'Laost otsas');
         } else {
           nextText = '';
         }
@@ -789,6 +798,12 @@
         return `<span class="sawerna-single-product__selector-preview-color" style="background-color:${color};"></span>`;
       }
 
+      // Size options (e.g. 140x200) carry a bed/sofa glyph drawn by swatches.js; reuse it.
+      const sizeGlyph = button.querySelector('.sawerna-single-product__size-glyph');
+      if (sizeGlyph) {
+        return sizeGlyph.outerHTML;
+      }
+
       return fallbackIcon ? fallbackIcon.innerHTML : '';
     };
 
@@ -1223,6 +1238,11 @@
         syncRowsFromSelects();
       });
     }
+
+    // swatches.js may draw the size glyphs after this script ran; refresh the previews then.
+    document.addEventListener('sawerna:size-glyphs-ready', () => {
+      syncRowsFromSelects();
+    });
 
     updateOptionAvailability();
     syncRowsFromSelects();

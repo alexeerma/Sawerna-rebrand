@@ -237,7 +237,8 @@
       return;
     }
 
-    statusNode.textContent = detail.message || 'Toode lisati ostukorvi.';
+    const miniCartI18n = (window.sawernaMiniCart && window.sawernaMiniCart.i18n) || {};
+    statusNode.textContent = detail.message || miniCartI18n.addedToCart || 'Toode lisati ostukorvi.';
     statusNode.classList.toggle('is-error', detail.type === 'error');
     statusNode.hidden = false;
   });

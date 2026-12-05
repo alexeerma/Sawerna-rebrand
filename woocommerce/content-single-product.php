@@ -171,7 +171,7 @@ $stock_badge_text     = trim( $stock_badge_text );
 							<button type="button" class="sawerna-single-product__main-arrow sawerna-single-product__main-arrow--prev" data-gallery-main-nav="prev" aria-label="<?php esc_attr_e( 'Eelmine pilt', 'sawerna' ); ?>">
 								<img src="<?php echo esc_url( $theme_uri . '/assets/SVG/Asset 27.svg' ); ?>" alt="">
 							</button>
-							<button type="button" class="sawerna-single-product__main-arrow sawerna-single-product__main-arrow--next" data-gallery-main-nav="next" aria-label="<?php esc_attr_e( 'Jargmine pilt', 'sawerna' ); ?>">
+							<button type="button" class="sawerna-single-product__main-arrow sawerna-single-product__main-arrow--next" data-gallery-main-nav="next" aria-label="<?php esc_attr_e( 'Järgmine pilt', 'sawerna' ); ?>">
 								<img src="<?php echo esc_url( $theme_uri . '/assets/SVG/Asset 27.svg' ); ?>" alt="">
 							</button>
 							<div class="sawerna-single-product__gallery-count" data-gallery-count="1" aria-live="polite">

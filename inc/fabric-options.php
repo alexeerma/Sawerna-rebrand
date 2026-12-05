@@ -19,8 +19,8 @@ defined( 'ABSPATH' ) || exit;
 function sawerna_fabric_register_admin_menu(): void {
 	add_submenu_page(
 		'sawerna-page-options',
-		__( 'Single product options', 'sawerna' ),
-		__( 'Single product options', 'sawerna' ),
+		__( 'Tootelehe valikud', 'sawerna' ),
+		__( 'Tootelehe valikud', 'sawerna' ),
 		'manage_options',
 		'sawerna-fabric-options',
 		'sawerna_fabric_render_admin_page'
@@ -119,12 +119,12 @@ add_action( 'admin_init', 'sawerna_fabric_handle_admin_save' );
 function sawerna_jarelmaks_default_providers(): array {
 	return array(
 		array(
-			'label'   => 'Inbank – 0% intress',
+			'label'   => __( 'Inbank – 0% intress', 'sawerna' ),
 			'apr'     => 0.0,
 			'enabled' => '1',
 		),
 		array(
-			'label'   => 'ESTO – ~24% aastaintress',
+			'label'   => __( 'ESTO – ~24% aastaintress', 'sawerna' ),
 			'apr'     => 24.0,
 			'enabled' => '1',
 		),
@@ -328,11 +328,11 @@ function sawerna_fabric_render_admin_page(): void {
 	);
 	?>
 	<div class="wrap">
-		<h1><?php esc_html_e( 'Single product options', 'sawerna' ); ?></h1>
+		<h1><?php esc_html_e( 'Tootelehe valikud', 'sawerna' ); ?></h1>
 
 		<?php if ( isset( $_GET['updated'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
 			<div class="notice notice-success is-dismissible">
-				<p><?php esc_html_e( 'Settings saved.', 'sawerna' ); ?></p>
+				<p><?php esc_html_e( 'Seaded salvestatud.', 'sawerna' ); ?></p>
 			</div>
 		<?php endif; ?>
 
@@ -354,13 +354,13 @@ function sawerna_fabric_render_admin_page(): void {
 			<?php if ( 'kangavalik' === $active_tab ) : ?>
 
 				<p class="description" style="margin-top:20px;max-width:760px;">
-					<?php esc_html_e( 'Card shown under the "Vali kattekangas" row on products where "Kangavalik banner" is checked (product edit → General). Title and text are required for the card to appear; empty link URL or label hides the link.', 'sawerna' ); ?>
+					<?php esc_html_e( 'Kaart kuvatakse rea „Vali kattekangas“ all toodetel, kus „Kangavalik banner“ on märgitud (toote muutmine → Üldine). Kaardi kuvamiseks on vaja pealkirja ja teksti; tühi lingi URL või lingi tekst peidab lingi.', 'sawerna' ); ?>
 				</p>
 
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row">
-							<label for="fabric_banner_title"><?php esc_html_e( 'Title', 'sawerna' ); ?></label>
+							<label for="fabric_banner_title"><?php esc_html_e( 'Pealkiri', 'sawerna' ); ?></label>
 						</th>
 						<td>
 							<input type="text" name="fabric_banner_title" id="fabric_banner_title" class="regular-text" value="<?php echo esc_attr( $fabric_banner_title ); ?>">
@@ -368,7 +368,7 @@ function sawerna_fabric_render_admin_page(): void {
 					</tr>
 					<tr>
 						<th scope="row">
-							<label for="fabric_banner_text"><?php esc_html_e( 'Text', 'sawerna' ); ?></label>
+							<label for="fabric_banner_text"><?php esc_html_e( 'Tekst', 'sawerna' ); ?></label>
 						</th>
 						<td>
 							<textarea
@@ -378,30 +378,30 @@ function sawerna_fabric_render_admin_page(): void {
 								class="large-text"
 							><?php echo esc_textarea( $fabric_banner_text ); ?></textarea>
 							<p class="description">
-								<?php esc_html_e( 'Default text. A product can override it with its own "Kangavaliku tekst" (product edit → General).', 'sawerna' ); ?>
+								<?php esc_html_e( 'Vaiketekst. Toode võib selle asendada oma „Kangavaliku tekstiga“ (toote muutmine → Üldine).', 'sawerna' ); ?>
 							</p>
 						</td>
 					</tr>
 					<tr>
 						<th scope="row">
-							<label for="fabric_banner_link_label"><?php esc_html_e( 'Link label', 'sawerna' ); ?></label>
+							<label for="fabric_banner_link_label"><?php esc_html_e( 'Lingi tekst', 'sawerna' ); ?></label>
 						</th>
 						<td>
 							<input type="text" name="fabric_banner_link_label" id="fabric_banner_link_label" class="regular-text" value="<?php echo esc_attr( $fabric_link_label ); ?>">
-							<p class="description"><?php esc_html_e( 'An arrow (→) is added automatically.', 'sawerna' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Nool (→) lisatakse automaatselt.', 'sawerna' ); ?></p>
 						</td>
 					</tr>
 					<tr>
 						<th scope="row">
-							<label for="fabric_banner_link_url"><?php esc_html_e( 'Link URL', 'sawerna' ); ?></label>
+							<label for="fabric_banner_link_url"><?php esc_html_e( 'Lingi URL', 'sawerna' ); ?></label>
 						</th>
 						<td>
 							<input type="url" name="fabric_banner_link_url" id="fabric_banner_link_url" class="regular-text code" value="<?php echo esc_attr( $fabric_link_url ); ?>" placeholder="https://">
-							<p class="description"><?php esc_html_e( 'Defaults to the contact page. Leave empty to hide the link.', 'sawerna' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Vaikimisi kontaktileht. Jäta tühjaks, et link peita.', 'sawerna' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Image', 'sawerna' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Pilt', 'sawerna' ); ?></th>
 						<td data-fabric-image-field="1">
 							<input type="hidden" name="fabric_banner_image_id" value="<?php echo esc_attr( (string) $fabric_image_id ); ?>">
 							<img
@@ -410,9 +410,9 @@ function sawerna_fabric_render_admin_page(): void {
 								alt=""
 								style="display:block;width:200px;height:auto;margin-bottom:8px;border-radius:8px;background:#f2efe9;"
 							>
-							<button type="button" class="button" data-fabric-image-select="1"><?php esc_html_e( 'Select image', 'sawerna' ); ?></button>
-							<button type="button" class="button-link button-link-delete" data-fabric-image-remove="1"<?php echo $fabric_image_id ? '' : ' hidden'; ?>><?php esc_html_e( 'Use default image', 'sawerna' ); ?></button>
-							<p class="description"><?php esc_html_e( 'Decorative image on the left of the card. Default: folded fabric samples from the theme.', 'sawerna' ); ?></p>
+							<button type="button" class="button" data-fabric-image-select="1"><?php esc_html_e( 'Vali pilt', 'sawerna' ); ?></button>
+							<button type="button" class="button-link button-link-delete" data-fabric-image-remove="1"<?php echo $fabric_image_id ? '' : ' hidden'; ?>><?php esc_html_e( 'Kasuta vaikepilti', 'sawerna' ); ?></button>
+							<p class="description"><?php esc_html_e( 'Dekoratiivne pilt kaardi vasakul. Vaikimisi: teemaga kaasas olevad volditud kangaproovid.', 'sawerna' ); ?></p>
 						</td>
 					</tr>
 				</table>
@@ -420,15 +420,15 @@ function sawerna_fabric_render_admin_page(): void {
 			<?php elseif ( 'jarelmaks' === $active_tab ) : ?>
 
 				<p class="description" style="margin-top:20px;">
-					<?php esc_html_e( 'Define the payment providers shown in the järelmaks calculator. Leave the name empty to remove a provider. APR is the annual interest rate in percent (0 = interest-free).', 'sawerna' ); ?>
+					<?php esc_html_e( 'Määra järelmaksu kalkulaatoris kuvatavad makseteenuse pakkujad. Pakkuja eemaldamiseks jäta nimi tühjaks. Intress on aastane intressimäär protsentides (0 = intressivaba).', 'sawerna' ); ?>
 				</p>
 
 				<table class="wp-list-table widefat fixed striped" style="margin-top:16px;max-width:680px;">
 					<thead>
 						<tr>
-							<th style="width:40px;"><?php esc_html_e( 'On', 'sawerna' ); ?></th>
-							<th><?php esc_html_e( 'Display name', 'sawerna' ); ?></th>
-							<th style="width:130px;"><?php esc_html_e( 'APR %', 'sawerna' ); ?></th>
+							<th style="width:40px;"><?php esc_html_e( 'Sees', 'sawerna' ); ?></th>
+							<th><?php esc_html_e( 'Kuvatav nimi', 'sawerna' ); ?></th>
+							<th style="width:130px;"><?php esc_html_e( 'Intress %', 'sawerna' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -448,7 +448,7 @@ function sawerna_fabric_render_admin_page(): void {
 										name="jarelmaks_providers[<?php echo esc_attr( (string) $i ); ?>][label]"
 										value="<?php echo esc_attr( isset( $provider['label'] ) ? (string) $provider['label'] : '' ); ?>"
 										class="widefat"
-										placeholder="<?php esc_attr_e( 'e.g. Inbank – 0% intress', 'sawerna' ); ?>"
+										placeholder="<?php esc_attr_e( 'nt Inbank – 0% intress', 'sawerna' ); ?>"
 									>
 								</td>
 								<td>
@@ -471,7 +471,7 @@ function sawerna_fabric_render_admin_page(): void {
 				<table class="form-table" role="presentation" style="margin-top:24px;max-width:760px;">
 					<tr>
 						<th scope="row">
-							<label for="jarelmaks_disclaimer"><?php esc_html_e( 'Disclaimer text', 'sawerna' ); ?></label>
+							<label for="jarelmaks_disclaimer"><?php esc_html_e( 'Lahtiütluse tekst', 'sawerna' ); ?></label>
 						</th>
 						<td>
 							<textarea
@@ -481,14 +481,14 @@ function sawerna_fabric_render_admin_page(): void {
 								class="large-text"
 								placeholder="<?php esc_attr_e( 'Arvutus on ligikaudne. Täpne pakkumine sõltub laenuandja tingimustest ja krediidiotsusest.', 'sawerna' ); ?>"
 							><?php echo esc_textarea( $jarelmaks_disclaimer ); ?></textarea>
-							<p class="description"><?php esc_html_e( 'Shown below the monthly payment result. Leave empty to use the default text.', 'sawerna' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Kuvatakse kuumakse tulemuse all. Jäta tühjaks, et kasutada vaiketeksti.', 'sawerna' ); ?></p>
 						</td>
 					</tr>
 				</table>
 
 			<?php endif; ?>
 
-			<?php submit_button( __( 'Save', 'sawerna' ) ); ?>
+			<?php submit_button( __( 'Salvesta', 'sawerna' ) ); ?>
 		</form>
 	</div>
 	<?php
