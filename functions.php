@@ -7,9 +7,11 @@
  * @package Sawerna
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! defined( '_S_VERSION' ) ) {
 	// Replace the version number of the theme on each release.
-	define( '_S_VERSION', '1.2.6' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- _s starter constant used across theme; renaming would break references.
+	define( '_S_VERSION', '1.2.13' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- _s starter constant used across theme; renaming would break references.
 }
 
 /**
@@ -901,47 +903,86 @@ function sawerna_custom_logo_output( $html ) {
 add_filter( 'get_custom_logo', 'sawerna_custom_logo_output', 10, 1 );
 
 /**
- * Get client IP address securely.
+ * Login limiter: transient key for the current client.
  *
- * @return string Client IP address.
+ * Uses REMOTE_ADDR only; proxy headers are client-controlled and spoofable.
+ *
+ * @return string Transient key, or empty string when the address is unknown.
  */
-function sawerna_get_client_ip() {
-	$ip_keys = array(
-		'HTTP_CLIENT_IP',
-		'HTTP_X_FORWARDED_FOR',
-		'HTTP_X_FORWARDED',
-		'HTTP_X_CLUSTER_CLIENT_IP',
-		'HTTP_FORWARDED_FOR',
-		'HTTP_FORWARDED',
-		'REMOTE_ADDR',
-	);
-	foreach ( $ip_keys as $key ) {
-		if ( array_key_exists( $key, $_SERVER ) === true ) {
-			foreach ( explode( ',', sanitize_text_field( wp_unslash( $_SERVER[ $key ] ) ) ) as $ip ) {
-				$ip = trim( $ip );
-				if ( filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) !== false ) {
-					return sanitize_text_field( $ip );
-				}
-			}
-		}
+function sawerna_login_limiter_key() {
+	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+	if ( '' === $ip || false === filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+		return '';
 	}
-	return isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+	return 'sawerna_login_fail_' . substr( wp_hash( $ip ), 0, 32 );
 }
 
 /**
- * Security: Track login attempts (basic protection).
- * Note: For production, consider using a dedicated security plugin like Wordfence.
+ * Login limiter: maximum failed attempts per window.
+ *
+ * @return int
+ */
+function sawerna_login_max_attempts() {
+	return max( 1, (int) apply_filters( 'sawerna_login_max_attempts', 5 ) );
+}
+
+/**
+ * Login limiter: window length in seconds.
+ *
+ * @return int
+ */
+function sawerna_login_lockout_window() {
+	return max( MINUTE_IN_SECONDS, (int) apply_filters( 'sawerna_login_lockout_window', 15 * MINUTE_IN_SECONDS ) );
+}
+
+/**
+ * Count a failed login for the current client.
  */
 function sawerna_track_login_attempt() {
-	$ip = sawerna_get_client_ip();
-	if ( empty( $ip ) ) {
+	$key = sawerna_login_limiter_key();
+	if ( '' === $key ) {
 		return;
 	}
-	$attempts = get_transient( 'sawerna_login_attempts_' . $ip );
-	$attempts = $attempts ? $attempts + 1 : 1;
-	set_transient( 'sawerna_login_attempts_' . $ip, $attempts, 15 * MINUTE_IN_SECONDS );
+	$attempts = (int) get_transient( $key );
+	set_transient( $key, $attempts + 1, sawerna_login_lockout_window() );
 }
 add_action( 'wp_login_failed', 'sawerna_track_login_attempt' );
+
+/**
+ * Block authentication while the client is over the failure threshold.
+ *
+ * @param WP_User|WP_Error|null $user Result from earlier authenticate callbacks.
+ * @return WP_User|WP_Error|null
+ */
+function sawerna_login_limiter_authenticate( $user ) {
+	$key = sawerna_login_limiter_key();
+	if ( '' === $key ) {
+		return $user;
+	}
+	if ( (int) get_transient( $key ) >= sawerna_login_max_attempts() ) {
+		return new WP_Error(
+			'sawerna_too_many_attempts',
+			sprintf(
+				/* translators: %d: lockout window in minutes. */
+				esc_html__( 'Liiga palju ebaõnnestunud sisselogimiskatseid. Palun proovi uuesti %d minuti pärast.', 'sawerna' ),
+				(int) ceil( sawerna_login_lockout_window() / MINUTE_IN_SECONDS )
+			)
+		);
+	}
+	return $user;
+}
+add_filter( 'authenticate', 'sawerna_login_limiter_authenticate', 30, 1 );
+
+/**
+ * Clear the failure counter after a successful login.
+ */
+function sawerna_login_limiter_reset() {
+	$key = sawerna_login_limiter_key();
+	if ( '' !== $key ) {
+		delete_transient( $key );
+	}
+}
+add_action( 'wp_login', 'sawerna_login_limiter_reset' );
 
 /**
  * Implement the Custom Header feature.
@@ -1722,6 +1763,11 @@ function sawerna_get_svg_url( $filename ) {
 function sawerna_get_svg_path( $filename ) {
 	// Don't sanitize if filename contains spaces (for files like "Asset 4.svg")
 	// Only sanitize if needed for security, but preserve spaces for actual filenames
+	// Strip any directory part so a stored value cannot traverse out of assets/SVG.
+	$filename = wp_basename( (string) $filename );
+	if ( '' === $filename || 0 !== validate_file( $filename ) || '.svg' !== strtolower( substr( $filename, -4 ) ) ) {
+		return '';
+	}
 	$sanitized      = sanitize_file_name( $filename );
 	$original_path  = get_template_directory() . '/assets/SVG/' . $filename;
 	$sanitized_path = get_template_directory() . '/assets/SVG/' . $sanitized;

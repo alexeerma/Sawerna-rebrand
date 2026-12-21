@@ -5,6 +5,8 @@
  * @package Sawerna
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $recent_posts = get_posts(
 	array(
 		'post_type'           => 'post',

@@ -135,6 +135,9 @@ if ( 'checkbox' === $newsletter['consent_mode'] && '' === $newsletter['consent_t
 					<?php if ( 'text' === $newsletter['consent_mode'] && '' !== $newsletter['consent_text'] ) : ?>
 					<p id="rm-footer-newsletter-consent" class="rm-footer__newsletterConsent"><?php echo esc_html( $newsletter['consent_text'] ); ?></p>
 					<?php endif; ?>
+					<?php if ( function_exists( 'sawerna_turnstile_is_enabled' ) && sawerna_turnstile_is_enabled( 'newsletter' ) ) : ?>
+					<div class="rm-footer__newsletterTurnstile" data-sawerna-turnstile></div>
+					<?php endif; ?>
 					<p id="rm-footer-newsletter-status" class="rm-footer__newsletterStatus" role="status" aria-live="polite"></p>
 				</form>
 			</div>

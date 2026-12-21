@@ -1836,6 +1836,14 @@
     overflow: hidden;
   }
 
+  /* Empty cart: body has no padding on mobile, so match the 18px header gutter; button stays full width inside it. */
+  .sawerna-mini-cart__empty-message,
+  .sawerna-mini-cart__empty-actions {
+    padding-left: 18px;
+    padding-right: 18px;
+    text-align: center;
+  }
+
   .sawerna-mini-cart__items {
     padding: 0 18px;
     -webkit-overflow-scrolling: touch;

@@ -7,6 +7,8 @@
  * @package Sawerna
  */
 
+defined( 'ABSPATH' ) || exit;
+
 ?>
 
 <section class="no-results not-found">

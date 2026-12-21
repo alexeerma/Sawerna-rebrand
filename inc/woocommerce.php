@@ -7,6 +7,8 @@
  * @package Sawerna
  */
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Require the privacy policy checkbox on checkout.
  */

@@ -1052,6 +1052,13 @@ table.sawerna-cart__table {
     padding-bottom: 10px;
   }
 
+  /* "Saadetis:" label (responsive table ::before) on its own line, methods start below it. */
+  .sawerna-cart-totals__table .shipping td::before {
+    display: block;
+    float: none;
+    margin-bottom: 8px;
+  }
+
   .sawerna-cart-totals__button {
     min-height: 46px;
     padding: 12px 14px;

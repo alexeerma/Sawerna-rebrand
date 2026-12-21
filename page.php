@@ -12,6 +12,8 @@
  * @package Sawerna
  */
 
+defined( 'ABSPATH' ) || exit;
+
 get_header();
 
 // Elementor pages ("Default" template): Elementor owns the full content width between header and footer.

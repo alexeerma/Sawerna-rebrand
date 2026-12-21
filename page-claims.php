@@ -6,6 +6,8 @@
  * @package Sawerna
  */
 
+defined( 'ABSPATH' ) || exit;
+
 get_header();
 ?>
 

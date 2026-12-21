@@ -528,11 +528,10 @@
         setInteriorToggleState(nextInteriorState);
 
         if (isMobileOverlayInteraction(target)) {
+          // Interior images only swap card images, the product set is unchanged: keep the current page.
           draftState.interior_images = nextInteriorState;
-          draftState.page = 1;
         } else {
           state.interior_images = nextInteriorState;
-          state.page = 1;
           requestUpdate(true);
         }
       }
@@ -608,8 +607,11 @@
 
       var mobileApply = target.closest('[data-mobile-apply]');
       if (mobileApply) {
+        var keepPage = !productSetChanged(state, draftState);
+        var currentPage = state.page;
         state = cloneState(draftState);
-        state.page = 1;
+        // Only interior images (or nothing) changed: same products, stay on the current page.
+        state.page = keepPage ? currentPage : 1;
         requestUpdate(true);
         closeMobileFilters();
         return;
@@ -651,7 +653,9 @@
           }
         }
 
-        state.page = 1;
+        if (removeKey !== 'interior_images') {
+          state.page = 1;
+        }
         requestUpdate(true);
         return;
       }
@@ -669,7 +673,9 @@
         } else if (clearKey) {
           delete currentState.terms[clearKey];
         }
-        currentState.page = 1;
+        if (clearKey !== 'interior_images') {
+          currentState.page = 1;
+        }
         if (currentState === state) {
           requestUpdate(true);
         } else if (clearKey) {
@@ -1004,6 +1010,21 @@
 
     state.page = 1;
     requestUpdate(true);
+  }
+
+  /**
+   * Whether two states would return a different product list (filters, price, sort, page size).
+   * Interior images only change card images, so they are ignored.
+   */
+  function productSetChanged(a, b) {
+    var pick = function (st) {
+      var terms = {};
+      Object.keys(st.terms || {}).sort().forEach(function (key) {
+        terms[key] = (st.terms[key] || []).slice().sort();
+      });
+      return JSON.stringify([terms, Number(st.min_price || 0), Number(st.max_price || 0), st.orderby, st.per_page]);
+    };
+    return pick(a) !== pick(b);
   }
 
   function readRangeTerms(container) {

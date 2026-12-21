@@ -7,6 +7,8 @@
  * @package Sawerna
  */
 
+defined( 'ABSPATH' ) || exit;
+
 ?>
 <?php if ( ! is_singular() && 'post' === get_post_type() ) : ?>
 	<?php

@@ -5,6 +5,8 @@
  * @package Sawerna
  */
 
+defined( 'ABSPATH' ) || exit;
+
 get_header();
 
 $shop_url     = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' );

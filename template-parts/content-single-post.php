@@ -5,6 +5,8 @@
  * @package Sawerna
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $categories         = get_the_category();
 $blog_archive_url   = sawerna_get_blog_archive_url();
 $blog_archive_label = sawerna_get_blog_archive_label();

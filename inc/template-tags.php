@@ -7,6 +7,8 @@
  * @package Sawerna
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! function_exists( 'sawerna_posted_on' ) ) :
 	/**
 	 * Prints HTML with meta information for the current post-date/time.

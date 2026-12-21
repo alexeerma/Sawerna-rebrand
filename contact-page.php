@@ -6,6 +6,8 @@
  * @package Sawerna
  */
 
+defined( 'ABSPATH' ) || exit;
+
 get_header();
 
 $contact_options = sawerna_get_contact_options();

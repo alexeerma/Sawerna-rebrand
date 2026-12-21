@@ -5,6 +5,8 @@
  * @package Sawerna
  */
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Inject styles on the WP login page.
  */

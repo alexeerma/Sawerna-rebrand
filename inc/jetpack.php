@@ -7,6 +7,8 @@
  * @package Sawerna
  */
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Jetpack setup function.
  *

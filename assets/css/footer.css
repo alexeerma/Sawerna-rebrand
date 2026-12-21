@@ -730,3 +730,26 @@
     animation: none;
   }
 }
+
+/* Cloudflare Turnstile ("interaction-only"): taken out of the grid flow while idle so it adds no row or gap;
+   newsletter.js adds .is-interactive when Cloudflare needs the visitor to interact, and the widget is then shown. */
+.rm-footer__newsletterTurnstile {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.rm-footer__newsletterTurnstile:empty {
+  display: none;
+}
+
+.rm-footer__newsletterTurnstile.is-interactive {
+  position: static;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}

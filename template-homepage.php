@@ -6,6 +6,8 @@
  * @package Sawerna
  */
 
+defined( 'ABSPATH' ) || exit;
+
 get_header();
 
 $category_terms        = sawerna_get_homepage_category_terms();
