@@ -2056,13 +2056,21 @@ function sawerna_homepage_render_products_slider( array $products ) {
 	if ( empty( $products ) || ! function_exists( 'sawerna_get_product_card_html' ) ) {
 		return;
 	}
+
+	$products = array_slice( $products, 0, 12 );
+	// New product card (sawerna-core, "Lehe valikud → Pood → Uus tootekaart avalehe slaiderites"): the track becomes
+	// one CSS grid so the card rows line up across all slides.
+	$card_b = function_exists( 'sawerna_card_design_applies' ) && sawerna_card_design_applies( 'home' );
+
+	/** Prime card images in one query (sawerna-core). */
+	do_action( 'sawerna_before_product_cards', $products, 'home' );
 	?>
 	<div class="sawerna-home-products__slider" data-home-products-slider="1">
 		<div class="sawerna-home-products__viewport">
-			<div class="sawerna-home-products__grid" data-home-products-track="1">
-				<?php foreach ( array_slice( $products, 0, 12 ) as $product ) : ?>
+			<div class="sawerna-home-products__grid<?php echo $card_b ? ' sawerna-card-track' : ''; ?>" data-home-products-track="1">
+				<?php foreach ( $products as $product ) : ?>
 					<div class="sawerna-home-products__item">
-						<?php echo sawerna_get_product_card_html( $product, 'loop' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<?php echo sawerna_get_product_card_html( $product, 'home' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</div>
 				<?php endforeach; ?>
 			</div>

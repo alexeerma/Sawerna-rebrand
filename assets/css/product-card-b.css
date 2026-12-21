@@ -377,6 +377,64 @@
   }
 }
 
+/* Products block (shortcode / Elementor / block "cards" layout) with the new card. */
+@supports (grid-template-rows: subgrid) {
+  .sawerna-product-card-grid.sawerna-card-grid {
+    column-gap: 24px;
+    row-gap: 0;
+  }
+
+  .sawerna-product-card-grid.sawerna-card-grid > .sawerna-card {
+    margin-bottom: 44px;
+  }
+}
+
+/*
+ * Homepage sliders: separate slides can't share a subgrid, so the slider track itself is the grid
+ * (one column per slide, seven shared rows). Name, lines, price, availability and colours line up across
+ * every slide, visible or not, so sliding never changes a row height. Slide width and gap keep the
+ * homepage variables, so the arrows' step (item width + column gap) is unchanged.
+ */
+@supports (grid-template-rows: subgrid) {
+  .sawerna-home-products__grid.sawerna-card-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - (var(--sawerna-products-cols) - 1) * var(--sawerna-products-gap)) / var(--sawerna-products-cols));
+    grid-template-rows: repeat(7, auto);
+    column-gap: var(--sawerna-products-gap);
+    row-gap: 0;
+  }
+
+  .sawerna-card-track > .sawerna-home-products__item {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 7;
+    min-width: 0;
+  }
+
+  .sawerna-card-track .sawerna-card {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 7;
+    height: auto;
+  }
+
+  .sawerna-card-track .sawerna-card__body {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-row: span 6;
+    align-items: start;
+  }
+}
+
+/* Without subgrid: equal-height slides with fixed line heights keep price and colours close to level. */
+@supports not (grid-template-rows: subgrid) {
+  .sawerna-card-track .sawerna-card__title {
+    min-height: 56px;
+  }
+}
+
 @media (max-width: 1140px) and (min-width: 1025px) {
   .sawerna-card__price-now {
     font-size: 17px;
@@ -489,5 +547,17 @@
   .sawerna-card__choice,
   .sawerna-card.has-hover-image .sawerna-card__img--hover {
     transition: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .sawerna-product-card-grid.sawerna-card-grid {
+    column-gap: 14px;
+  }
+
+  @supports (grid-template-rows: subgrid) {
+    .sawerna-product-card-grid.sawerna-card-grid > .sawerna-card {
+      margin-bottom: 32px;
+    }
   }
 }
