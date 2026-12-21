@@ -1,0 +1,493 @@
+/**
+ * Product card, new design (client prototype "B-kaart").
+ * Markup: plugins/sawerna-core/includes/product-card-design.php. Behaviour: js/product-card-b.js.
+ *
+ * Rows: photo · name · group · extra · price · availability · colours. In the shop grid
+ * (ul.sawerna-card-grid) the rows line up across a grid row with CSS subgrid, so an empty extra
+ * line or a two-line name never moves the prices of neighbouring cards.
+ */
+
+.sawerna-card {
+  --sawerna-card-ink: #000;
+  --sawerna-card-muted: #484844;
+  --sawerna-card-soft: #595954;
+  --sawerna-card-line: #e6e5e1;
+  --sawerna-card-ready: #3b5c3c;
+  --sawerna-card-ready-dot: #648351;
+  --sawerna-card-choice: 52px;
+  --sawerna-card-choice-gap: 8px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  min-width: 0;
+  height: auto;
+  color: var(--sawerna-card-ink);
+  text-align: left;
+}
+
+/* Photo: white background, whole piece of furniture visible. */
+.sawerna-card__media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #fff;
+}
+
+.sawerna-card__img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.sawerna-card__img--hover {
+  display: none;
+}
+
+@media (hover: hover) {
+  .sawerna-card.has-hover-image .sawerna-card__img--hover {
+    display: block;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .sawerna-card.has-hover-image:hover .sawerna-card__img--hover {
+    opacity: 1;
+  }
+
+  .sawerna-card.has-hover-image:hover .sawerna-card__img:not(.sawerna-card__img--hover) {
+    opacity: 0;
+  }
+}
+
+/* One badge, top left on the photo. */
+.sawerna-card__badge {
+  position: absolute;
+  top: 15px;
+  left: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 2px;
+  background: var(--sawerna-card-badge-bg, #d3ac2c);
+  color: var(--sawerna-card-badge-ink, #000);
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 18px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Heart: separate from the product link. */
+.sawerna-card__wishlist {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+}
+
+.sawerna-card__wishlist .sawerna-wishlist-button--icon {
+  width: 36px;
+  height: 36px;
+  background: #fff;
+  color: var(--sawerna-card-ink);
+}
+
+.sawerna-card__wishlist .sawerna-wishlist-button--icon.is-active {
+  background: #fff;
+  color: var(--sawerna-card-ink);
+}
+
+.sawerna-card__wishlist .sawerna-wishlist-button__icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.sawerna-card__wishlist .sawerna-wishlist-button--icon:focus-visible {
+  outline: 2px solid var(--sawerna-card-ink);
+  outline-offset: 2px;
+}
+
+/* Text. */
+.sawerna-card__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: 15px;
+  border-top: 1px solid var(--sawerna-card-line);
+}
+
+.sawerna-card__title {
+  margin: 0;
+  font-size: clamp(20px, 1.65vw, 24px);
+  font-weight: 500; /* The prototype's 550 on variable Inter; the theme ships static 18pt cuts, 600 reads heavier. */
+  line-height: 28px;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.sawerna-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The whole card opens the product; choices, stock link and heart sit above this layer. */
+.sawerna-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.sawerna-card__link:focus-visible {
+  outline: none;
+}
+
+.sawerna-card__link:focus-visible::after {
+  outline: 2px solid var(--sawerna-card-ink);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .sawerna-card:hover .sawerna-card__link {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.sawerna-card__group {
+  margin-top: 3px;
+  min-height: 20px;
+  color: var(--sawerna-card-muted);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+/* An empty extra line keeps its height. */
+.sawerna-card__extra {
+  margin-top: 1px;
+  min-height: 20px;
+  color: var(--sawerna-card-soft);
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.sawerna-card__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-top: 10px;
+  min-height: 28px;
+}
+
+.sawerna-card__price-now {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.sawerna-card__price-now .woocommerce-Price-amount,
+.sawerna-card__price-before .woocommerce-Price-amount {
+  font-weight: inherit;
+}
+
+.sawerna-card__price-before {
+  color: #62625d;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.sawerna-card__availability {
+  margin-top: 5px;
+  min-height: 20px;
+  color: var(--sawerna-card-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.sawerna-card__stock-link.is-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sawerna-card-ready);
+  font-weight: 500;
+}
+
+.sawerna-card__stock-link.is-ready::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sawerna-card-ready-dot);
+}
+
+.sawerna-card__stock-link {
+  position: relative;
+  z-index: 2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sawerna-card__stock-link:hover,
+.sawerna-card__stock-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sawerna-card__stock-link:focus-visible {
+  outline: 2px solid var(--sawerna-card-ready);
+  outline-offset: 3px;
+}
+
+.sawerna-card__stock-arrow {
+  margin-left: 2px;
+}
+
+.sawerna-card__stock-others {
+  display: inline-block;
+  margin-left: 7px;
+  color: var(--sawerna-card-soft);
+  white-space: nowrap;
+}
+
+/* Colour choices: product photo per fabric (button) or fabric sample (link), "+N" opens the product. */
+.sawerna-card__choices {
+  display: flex;
+  align-items: center;
+  gap: var(--sawerna-card-choice-gap);
+  width: 100%;
+  margin-top: 13px;
+}
+
+.sawerna-card__choice {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  flex: 0 0 min(var(--sawerna-card-choice), calc((100% - 3 * var(--sawerna-card-choice-gap)) / 4));
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #deded9;
+  border-radius: 50%;
+  background: #fff;
+  color: #262622;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+.sawerna-card__choice-img {
+  position: absolute;
+  inset: 5%;
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+}
+
+.sawerna-card__choice--sample .sawerna-card__choice-img {
+  inset: 7%;
+  width: 86%;
+  height: 86%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.sawerna-card__choice--more span {
+  font-size: 17px;
+  font-weight: 450;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.sawerna-card__choice[aria-pressed="true"] {
+  border-color: #252521;
+}
+
+.sawerna-card__choice:focus-visible,
+.sawerna-card__colors-link:focus-visible {
+  outline: 2px solid #24241f;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .sawerna-card__choice:hover {
+    border-color: #67685c;
+  }
+}
+
+.sawerna-card__colors-link {
+  position: relative;
+  z-index: 2;
+  color: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Shop grid: rows line up across each grid row. */
+.woocommerce ul.products.sawerna-card-grid {
+  column-gap: 24px;
+  row-gap: 44px;
+}
+
+@supports (grid-template-rows: subgrid) {
+  .woocommerce ul.products.sawerna-card-grid {
+    row-gap: 0;
+  }
+
+  .woocommerce ul.products.sawerna-card-grid > li.product {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 7;
+    margin-bottom: 44px;
+  }
+
+  .sawerna-card-grid .sawerna-card {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 7;
+  }
+
+  .sawerna-card-grid .sawerna-card__body {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-row: span 6;
+    align-items: start;
+  }
+}
+
+@media (max-width: 1140px) and (min-width: 1025px) {
+  .sawerna-card__price-now {
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 760px) {
+  .sawerna-card {
+    --sawerna-card-choice: 44px;
+    --sawerna-card-choice-gap: 4px;
+  }
+
+  .sawerna-card__badge {
+    top: 10px;
+    left: 4px;
+    padding: 3px 7px;
+    font-size: 13px;
+    line-height: 17px;
+  }
+
+  .sawerna-card__wishlist {
+    top: 4px;
+    right: 4px;
+  }
+
+  .sawerna-card__wishlist .sawerna-wishlist-button--icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .sawerna-card__wishlist .sawerna-wishlist-button__icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .sawerna-card__body {
+    padding-top: 10px;
+  }
+
+  .sawerna-card__title {
+    font-size: clamp(14px, 4.35vw, 18px);
+    line-height: 24px;
+    overflow-wrap: normal;
+    hyphens: auto;
+  }
+
+  .sawerna-card__group,
+  .sawerna-card__extra,
+  .sawerna-card__availability {
+    min-height: 18px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .sawerna-card__price {
+    gap: 6px;
+    margin-top: 7px;
+    min-height: 24px;
+  }
+
+  .sawerna-card__price-now {
+    font-size: 17px;
+    line-height: 24px;
+  }
+
+  .sawerna-card__price-before {
+    font-size: 13px;
+  }
+
+  .sawerna-card__stock-others {
+    display: block;
+    margin-left: 0;
+  }
+
+  .sawerna-card__choices {
+    margin-top: 10px;
+  }
+
+  .sawerna-card__choices:not(:has(.sawerna-card__choice--more)) .sawerna-card__choice {
+    flex-basis: min(var(--sawerna-card-choice), calc((100% - 2 * var(--sawerna-card-choice-gap)) / 3));
+  }
+
+  .sawerna-card__choice--more span {
+    font-size: 15px;
+  }
+
+  .woocommerce ul.products.sawerna-card-grid {
+    column-gap: 14px;
+    row-gap: 32px;
+  }
+
+  @supports (grid-template-rows: subgrid) {
+    .woocommerce ul.products.sawerna-card-grid {
+      row-gap: 0;
+    }
+
+    .woocommerce ul.products.sawerna-card-grid > li.product {
+      margin-bottom: 32px;
+    }
+  }
+}
+
+@media (max-width: 340px) {
+  .sawerna-card__title {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sawerna-card__choice,
+  .sawerna-card.has-hover-image .sawerna-card__img--hover {
+    transition: none;
+  }
+}
