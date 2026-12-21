@@ -20,17 +20,37 @@ if ( ! $product instanceof WC_Product ) {
 $gallery_image_ids       = sawerna_get_single_product_gallery_image_ids( $product );
 $active_image_id         = ! empty( $gallery_image_ids ) ? $gallery_image_ids[0] : 0;
 $labels                  = sawerna_get_product_labels( $product );
+// One sale badge only: the price-side badge replaces the image label when enabled.
+if ( function_exists( 'sawerna_product_page_feature_enabled' ) && sawerna_product_page_feature_enabled( 'sale_badge' ) ) {
+	$labels = array_values(
+		array_filter(
+			(array) $labels,
+			static function ( $label ) {
+				return ! isset( $label['type'] ) || 'sale' !== $label['type'];
+			}
+		)
+	);
+}
 $wishlist_html           = sawerna_get_wishlist_button_html( $product->get_id(), 'card' );
 $sale_label              = sawerna_get_sale_label_text( $product );
 $payment_options         = sawerna_get_single_product_payment_options( $product );
 $summary_badges          = sawerna_get_single_product_summary_badges( $product );
 $location_badge_texts    = array();
 $stock_badge_text        = '';
-$attribute_selector_rows = sawerna_get_single_product_attribute_selector_rows( $product );
+$pp_feature              = static function ( $feature ) {
+	return function_exists( 'sawerna_product_page_feature_enabled' ) && function_exists( 'sawerna_product_page_get_part_html' ) && sawerna_product_page_feature_enabled( $feature );
+};
+// "Valikud avanevate ridadena" off: no option rows, WooCommerce's native selects stay visible.
+$attribute_selector_rows = ( ! function_exists( 'sawerna_product_page_feature_enabled' ) || sawerna_product_page_feature_enabled( 'choice_rows' ) )
+	? sawerna_get_single_product_attribute_selector_rows( $product )
+	: array();
 $fabric_banner           = function_exists( 'sawerna_get_fabric_banner_data' ) ? sawerna_get_fabric_banner_data( $product->get_id() ) : null;
 $fabric_card_html        = '';
 $fabric_card_placed      = false;
-if ( $fabric_banner ) {
+if ( $fabric_banner && $pp_feature( 'fabric_help' ) ) {
+	// Template part keeps data-fabric-card="1" so the placement logic below and in single-product.js still applies.
+	$fabric_card_html = sawerna_product_page_get_part_html( 'fabric-help', $product );
+} elseif ( $fabric_banner ) {
 	ob_start();
 	?>
 	<div class="sawerna-single-product__fabric-card-wrap" data-fabric-card="1">
@@ -94,7 +114,41 @@ $pdf_url                 = function_exists( 'sawerna_get_single_product_pdf_url'
 $category_list           = wc_get_product_category_list( $product->get_id(), ', ' );
 $theme_uri               = get_template_directory_uri();
 $display_sku             = function_exists( 'sawerna_get_single_product_display_sku' ) ? sawerna_get_single_product_display_sku( $product ) : trim( (string) $product->get_sku() );
-$main_image_sizes        = '(max-width: 767px) calc(100vw - 20px), 600px';
+$main_image_sizes        = '(max-width: 767px) calc(100vw - 20px), 700px';
+$long_description_open   = $pp_feature( 'long_description_open' );
+// Client prototype design (Lehe valikud → Tooteleht → "Uus kujundus"); off = previous layout.
+$design_on               = $pp_feature( 'design' ) && function_exists( 'sawerna_product_page_design_enabled' );
+$story_mode              = $design_on && $long_description_open && $pp_feature( 'story_layout' );
+$buy_target              = 'sawerna-pp-buy-' . $product->get_id();
+$facts_target            = '';
+$transport_target        = '';
+$story_html              = '';
+$summary_tabs            = array();
+$has_long_description    = $design_on && sawerna_product_page_has_long_description( $product );
+$dimension_line          = $design_on ? sawerna_product_page_dimension_line( $product ) : '';
+$short_description       = $design_on ? (string) apply_filters( 'woocommerce_short_description', $product->get_short_description() ) : ''; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WC core filter.
+$gallery_note            = $design_on ? sawerna_product_page_gallery_note( $product ) : '';
+if ( $story_mode && ! empty( $product_tabs ) ) {
+	$story_html = sawerna_product_page_get_part_html(
+		'story',
+		$product,
+		array(
+			'tab'         => $product_tabs[0],
+			'back_target' => $buy_target,
+		)
+	);
+	if ( false !== strpos( $story_html, 'data-sawerna-facts="1"' ) ) {
+		$facts_target = 'sawerna-pp-facts-' . $product->get_id();
+	}
+	$summary_tabs = sawerna_product_page_summary_tabs( array_slice( $product_tabs, 1 ), $product );
+	foreach ( $summary_tabs as $product_tab ) {
+		if ( 'transport' === $product_tab['key'] ) {
+			$transport_target = 'tab-panel-transport';
+		}
+	}
+} else {
+	$story_mode = false;
+}
 
 foreach ( $summary_badges as $summary_badge ) {
 	if ( empty( $summary_badge['icon'] ) || empty( $summary_badge['text'] ) ) {
@@ -122,7 +176,18 @@ $stock_badge_text     = trim( $stock_badge_text );
 <div class="sawerna-shop sawernau-single-product-shell">
 	<div class="sawerna-shop__breadcrumb-row">
 		<div class="sawerna-shop__breadcrumb-container">
-			<?php woocommerce_breadcrumb(); ?>
+			<?php
+			if ( $design_on ) {
+				// Prototype: chevron separators, readable size (term names are shown as stored).
+				woocommerce_breadcrumb(
+					array(
+						'delimiter' => '<span class="sawerna-pp-crumb-sep" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" focusable="false"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>',
+					)
+				);
+			} else {
+				woocommerce_breadcrumb();
+			}
+			?>
 		</div>
 	</div>
 
@@ -141,7 +206,7 @@ $stock_badge_text     = trim( $stock_badge_text );
 							</div>
 						<?php endif; ?>
 
-						<?php if ( $wishlist_html ) : ?>
+						<?php if ( $wishlist_html && ! $design_on ) : ?>
 							<div class="sawerna-single-product__wishlist">
 								<?php echo $wishlist_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							</div>
@@ -167,14 +232,20 @@ $stock_badge_text     = trim( $stock_badge_text );
 							?>
 						</div>
 
-						<?php if ( count( $gallery_image_ids ) > 1 ) : ?>
-							<button type="button" class="sawerna-single-product__main-arrow sawerna-single-product__main-arrow--prev" data-gallery-main-nav="prev" aria-label="<?php esc_attr_e( 'Eelmine pilt', 'sawerna' ); ?>">
+						<?php if ( $design_on && $active_image_id ) : ?>
+							<button type="button" class="sawerna-pp-zoom" data-sawerna-zoom="1" aria-label="<?php esc_attr_e( 'Suurenda pilti', 'sawerna' ); ?>">
+								<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+							</button>
+						<?php endif; ?>
+						<?php $single_image = count( $gallery_image_ids ) < 2; ?>
+						<?php if ( ! empty( $gallery_image_ids ) ) : ?>
+							<button type="button" class="sawerna-single-product__main-arrow sawerna-single-product__main-arrow--prev" data-gallery-main-nav="prev" aria-label="<?php esc_attr_e( 'Eelmine pilt', 'sawerna' ); ?>"<?php echo $single_image ? ' hidden' : ''; ?>>
 								<img src="<?php echo esc_url( $theme_uri . '/assets/SVG/Asset 27.svg' ); ?>" alt="">
 							</button>
-							<button type="button" class="sawerna-single-product__main-arrow sawerna-single-product__main-arrow--next" data-gallery-main-nav="next" aria-label="<?php esc_attr_e( 'Järgmine pilt', 'sawerna' ); ?>">
+							<button type="button" class="sawerna-single-product__main-arrow sawerna-single-product__main-arrow--next" data-gallery-main-nav="next" aria-label="<?php esc_attr_e( 'Järgmine pilt', 'sawerna' ); ?>"<?php echo $single_image ? ' hidden' : ''; ?>>
 								<img src="<?php echo esc_url( $theme_uri . '/assets/SVG/Asset 27.svg' ); ?>" alt="">
 							</button>
-							<div class="sawerna-single-product__gallery-count" data-gallery-count="1" aria-live="polite">
+							<div class="sawerna-single-product__gallery-count" data-gallery-count="1" aria-live="polite"<?php echo $single_image ? ' hidden' : ''; ?>>
 								<span class="sawerna-single-product__gallery-progress" aria-hidden="true">
 									<span class="sawerna-single-product__gallery-progress-bar" data-gallery-progress="1"></span>
 								</span>
@@ -217,6 +288,10 @@ $stock_badge_text     = trim( $stock_badge_text );
 							<?php endforeach; ?>
 						</div>
 					<?php endif; ?>
+
+						<?php if ( $design_on ) : ?>
+							<p class="sawerna-pp-gallery-note" data-sawerna-gallery-note="1" data-initial="<?php echo esc_attr( $gallery_note ); ?>"<?php echo '' === $gallery_note ? ' hidden' : ''; ?>><?php echo esc_html( $gallery_note ); ?></p>
+						<?php endif; ?>
 
 						<div class="sawerna-single-product__lightbox" data-gallery-lightbox="1" hidden>
 							<button type="button" class="sawerna-single-product__lightbox-close" data-gallery-close="1" aria-label="<?php esc_attr_e( 'Sulge galerii', 'sawerna' ); ?>">×</button>
@@ -280,7 +355,7 @@ $stock_badge_text     = trim( $stock_badge_text );
 						</div>
 				</div>
 
-				<div class="sawerna-single-product__summary">
+				<div class="sawerna-single-product__summary<?php echo $story_mode ? ' has-story' : ''; ?>" id="<?php echo esc_attr( $buy_target ); ?>" tabindex="-1">
 					<?php if ( '' !== $display_sku || $product->is_type( 'variable' ) ) : ?>
 						<div class="sawerna-single-product__sku" data-single-product-sku="1"<?php echo '' === $display_sku ? ' hidden="hidden"' : ''; ?>>
 							<?php
@@ -293,23 +368,53 @@ $stock_badge_text     = trim( $stock_badge_text );
 						</div>
 					<?php endif; ?>
 
-					<h1 class="sawerna-single-product__title"><?php echo esc_html( get_the_title() ); ?></h1>
+					<?php if ( $design_on ) : ?>
+						<div class="sawerna-pp-title-row">
+							<h1 class="sawerna-single-product__title"><?php echo esc_html( get_the_title() ); ?></h1>
+							<?php if ( $wishlist_html ) : ?>
+								<div class="sawerna-pp-title-row__like"><?php echo $wishlist_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+							<?php endif; ?>
+						</div>
+						<?php if ( '' !== $dimension_line ) : ?>
+							<p class="sawerna-pp-dimension"><?php echo esc_html( $dimension_line ); ?></p>
+						<?php endif; ?>
+						<?php $has_short = '' !== trim( wp_strip_all_tags( $short_description ) ); ?>
+						<?php if ( $has_short || ( $story_mode && $has_long_description ) ) : ?>
+							<div class="sawerna-pp-short">
+								<?php if ( $has_short ) : ?>
+									<div class="sawerna-pp-short__text"><?php echo wp_kses_post( $short_description ); ?></div>
+								<?php endif; ?>
+								<?php if ( $story_mode && $has_long_description ) : ?>
+									<a class="sawerna-pp-short__more" href="#sawerna-pp-story-<?php echo esc_attr( (string) $product->get_id() ); ?>" data-sawerna-jump="sawerna-pp-story-<?php echo esc_attr( (string) $product->get_id() ); ?>"><?php echo esc_html( sawerna_product_page_text( 'read_more_label', __( 'Loe pikemat kirjeldust', 'sawerna' ) ) ); ?></a>
+								<?php endif; ?>
+							</div>
+						<?php endif; ?>
+						<?php echo sawerna_product_page_get_part_html( 'color-products', $product ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- template part escapes its output. ?>
+					<?php else : ?>
+						<h1 class="sawerna-single-product__title"><?php echo esc_html( get_the_title() ); ?></h1>
+					<?php endif; ?>
 
+					<?php ob_start(); ?>
 					<div class="sawerna-single-product__price-grid">
 						<div class="sawerna-single-product__price-col sawerna-single-product__price-col--price">
 							<div class="sawerna-single-product__price-main">
 								<?php if ( $product->get_price_html() ) : ?>
 									<div class="sawerna-single-product__price" data-single-product-price="1">
-										<?php echo wp_kses_post( $product->get_price_html() ); ?>
+											<?php echo wp_kses_post( $design_on ? sawerna_product_page_initial_price_html( $product ) : $product->get_price_html() ); ?>
 									</div>
 								<?php endif; ?>
 
-								<?php if ( $sale_label ) : ?>
+								<?php if ( $pp_feature( 'sale_badge' ) ) : ?>
+									<?php echo sawerna_product_page_get_part_html( 'sale-badge', $product ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- template part escapes its output. ?>
+								<?php elseif ( $sale_label ) : ?>
 									<span class="sawerna-single-product__sale-badge"><?php echo esc_html( $sale_label ); ?></span>
 								<?php endif; ?>
 							</div>
 						</div>
 
+						<?php if ( $design_on ) : ?>
+							<?php echo sawerna_product_page_get_part_html( 'availability', $product ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- template part escapes its output. ?>
+						<?php else : ?>
 						<div class="sawerna-single-product__price-col sawerna-single-product__price-col--payments">
 							<?php foreach ( $payment_options as $payment_option ) : ?>
 								<div class="sawerna-single-product__payment-option">
@@ -337,9 +442,26 @@ $stock_badge_text     = trim( $stock_badge_text );
 								</div>
 							<?php endforeach; ?>
 						</div>
+						<?php endif; ?>
 					</div>
+					<?php
+					$price_block_html = (string) ob_get_clean();
+					if ( $design_on ) {
+						// Prototype order: options first, then price + availability, service rows, buy button.
+						$price_block_html .= sawerna_product_page_get_part_html(
+							'service-rows',
+							$product,
+							array(
+								'payment_options'  => $payment_options,
+								'transport_target' => $transport_target,
+							)
+						);
+					} else {
+						echo $price_block_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above from escaped parts.
+					}
+					?>
 
-					<?php if ( ! empty( $location_badge_texts ) || '' !== $stock_badge_text ) : ?>
+					<?php if ( ! $design_on && ( ! empty( $location_badge_texts ) || '' !== $stock_badge_text ) ) : ?>
 						<div class="sawerna-single-product__badges" data-single-product-badges="1">
 							<div
 								class="sawerna-single-product__location-badges"
@@ -377,6 +499,7 @@ $stock_badge_text     = trim( $stock_badge_text );
 					<?php endif; ?>
 
 					<?php if ( ! empty( $attribute_selector_rows ) ) : ?>
+						<script>document.documentElement.classList.add('sawerna-js');</script>
 						<div
 							class="sawerna-single-product__selectors"
 							data-product-attribute-selectors="1"
@@ -386,94 +509,90 @@ $stock_badge_text     = trim( $stock_badge_text );
 									<?php
 									$has_selection  = ! empty( $row['selected']['value'] );
 									$row_has_fabric = $fabric_card_html && ! $fabric_card_placed && 'fabric' === ( $row['icon'] ?? '' );
+									$row_id         = 'sawerna-option-' . sanitize_html_class( $row['attribute_key'] );
+									$row_classes    = array( 'sawerna-single-product__option-row' );
+									if ( ! $has_selection ) {
+										$row_classes[] = 'is-empty';
+									}
+									if ( ! empty( $row['single_value'] ) ) {
+										$row_classes[] = 'is-static';
+									}
+									if ( $row_has_fabric ) {
+										$row_classes[] = 'has-fabric-card';
+									}
 									?>
-									<button
-										type="button"
-										class="sawerna-single-product__feature-row sawerna-single-product__feature-row--selector<?php echo $has_selection ? '' : ' is-empty'; ?><?php echo $row_has_fabric ? ' has-fabric-card' : ''; ?>"
+									<div
+										class="<?php echo esc_attr( implode( ' ', $row_classes ) ); ?>"
 										data-selector-row="1"
 										data-attribute-key="<?php echo esc_attr( $row['attribute_key'] ); ?>"
 										data-attribute-name="<?php echo esc_attr( $row['attribute_name'] ); ?>"
-										aria-haspopup="dialog"
-										aria-expanded="false"
+										data-attribute-label="<?php echo esc_attr( $row['label'] ); ?>"
+										data-missing-text="<?php echo esc_attr( $row['missing_text'] ); ?>"
+										data-required-choice="<?php echo ! empty( $row['required_choice'] ) ? '1' : '0'; ?>"
+										<?php echo ! empty( $row['single_value'] ) ? 'data-single-value="1"' : ''; ?>
 									>
-										<span class="sawerna-single-product__feature-header">
-											<span class="sawerna-single-product__feature-title-wrap">
-												<span class="sawerna-single-product__feature-title"><?php echo esc_html( $row['title'] ); ?></span>
-												<span class="sawerna-single-product__info-icon" aria-hidden="true">
-													<?php echo sawerna_get_svg_inline( 'more-info-icon.svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+										<?php if ( ! empty( $row['single_value'] ) ) : ?>
+											<div class="sawerna-single-product__feature-row sawerna-single-product__feature-row--static">
+												<span class="sawerna-single-product__feature-header">
+													<span class="sawerna-single-product__feature-title-wrap">
+														<span class="sawerna-single-product__feature-title" id="<?php echo esc_attr( $row_id ); ?>-title"><?php echo esc_html( rtrim( (string) $row['label'], ':' ) . ':' ); ?></span>
+													</span>
 												</span>
-											</span>
-												<span class="sawerna-single-product__feature-arrow" aria-hidden="true">
-													<img src="<?php echo esc_url( $theme_uri . '/assets/SVG/Asset 8.svg' ); ?>" alt="">
+												<span class="sawerna-single-product__feature-body">
+													<span class="sawerna-single-product__feature-icon sawerna-single-product__selector-preview" data-selector-preview="1" aria-hidden="true"><?php echo sawerna_get_single_product_attribute_preview_html( $row ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+													<span class="sawerna-single-product__feature-content">
+														<span class="sawerna-single-product__feature-value" data-selector-value="1"><?php echo esc_html( $row['selected']['label'] ?? '' ); ?></span>
+														<span class="sawerna-single-product__feature-detail" data-selector-detail="1"><?php echo esc_html( $row['selected']['detail'] ?? '' ); ?></span>
+													</span>
 												</span>
-										</span>
-										<span class="sawerna-single-product__feature-body">
-											<span class="sawerna-single-product__feature-icon sawerna-single-product__selector-preview" data-selector-preview="1" aria-hidden="true">
-												<?php
-												if ( $has_selection ) {
-													echo sawerna_get_single_product_attribute_preview_html( $row ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-												}
-												?>
-											</span>
-											<span class="sawerna-single-product__feature-content">
-												<span class="sawerna-single-product__feature-value" data-selector-value="1"><?php echo $has_selection ? esc_html( $row['selected']['label'] ) : ''; ?></span>
-												<span class="sawerna-single-product__feature-detail" data-selector-detail="1"><?php echo $has_selection ? esc_html( $row['selected']['detail'] ) : ''; ?></span>
-											</span>
-										</span>
-									</button>
-									<?php
-									if ( $row_has_fabric ) {
-										echo $fabric_card_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above from escaped parts.
-										$fabric_card_placed = true;
-									}
-									?>
-								<?php endforeach; ?>
-								<?php
-								if ( $fabric_card_html && ! $fabric_card_placed ) {
-									// No native fabric row: single-product.js moves this after the THWEPO "kangas" row and unhides it.
-									echo str_replace( 'data-fabric-card="1"', 'data-fabric-card="1" data-fabric-card-pending="1" hidden', $fabric_card_html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above from escaped parts.
-								}
-								?>
-							</div>
-
-							<div class="sawerna-single-product__selector-drawer" data-selector-drawer="1" hidden>
-								<div class="sawerna-single-product__selector-backdrop" data-selector-close="1"></div>
-								<div class="sawerna-single-product__selector-panel" role="dialog" aria-modal="true" aria-labelledby="sawerna-selector-drawer-title">
-									<div class="sawerna-single-product__selector-panel-head">
-										<h2 class="sawerna-single-product__selector-panel-title" id="sawerna-selector-drawer-title" data-selector-drawer-title="1"></h2>
-										<button type="button" class="sawerna-single-product__selector-panel-close" data-selector-close="1" aria-label="<?php esc_attr_e( 'Sulge valikud', 'sawerna' ); ?>">×</button>
-									</div>
-
-									<div class="sawerna-single-product__selector-panels">
-										<?php foreach ( $attribute_selector_rows as $row ) : ?>
-											<?php $has_selection = ! empty( $row['selected']['value'] ); ?>
-											<section
-												class="sawerna-single-product__selector-group"
+											</div>
+										<?php else : ?>
+											<button
+												type="button"
+												class="sawerna-single-product__feature-row sawerna-single-product__feature-row--selector"
+												data-selector-toggle="1"
+												id="<?php echo esc_attr( $row_id ); ?>-toggle"
+												aria-expanded="false"
+												aria-controls="<?php echo esc_attr( $row_id ); ?>-panel"
+											>
+												<span class="sawerna-single-product__feature-header">
+													<span class="sawerna-single-product__feature-title-wrap">
+														<span class="sawerna-single-product__feature-title" id="<?php echo esc_attr( $row_id ); ?>-title"><?php echo esc_html( $row['title'] ); ?></span>
+													</span>
+													<span class="sawerna-single-product__feature-arrow" aria-hidden="true">
+														<img src="<?php echo esc_url( $theme_uri . '/assets/SVG/Asset 8.svg' ); ?>" alt="">
+													</span>
+												</span>
+												<span class="sawerna-single-product__feature-body">
+													<span class="sawerna-single-product__feature-icon sawerna-single-product__selector-preview" data-selector-preview="1" aria-hidden="true">
+														<?php
+														if ( $has_selection ) {
+															echo sawerna_get_single_product_attribute_preview_html( $row ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+														}
+														?>
+													</span>
+													<span class="sawerna-single-product__feature-content">
+														<span class="sawerna-single-product__feature-value" data-selector-value="1" data-placeholder="<?php echo esc_attr( $row['missing_text'] ); ?>"><?php echo $has_selection ? esc_html( $row['selected']['label'] ) : ''; ?></span>
+														<span class="sawerna-single-product__feature-detail" data-selector-detail="1"><?php echo $has_selection ? esc_html( $row['selected']['detail'] ) : ''; ?></span>
+													</span>
+												</span>
+											</button>
+											<div
+												class="sawerna-single-product__option-panel"
+												id="<?php echo esc_attr( $row_id ); ?>-panel"
+												role="group"
+												aria-labelledby="<?php echo esc_attr( $row_id ); ?>-title"
 												data-selector-panel-for="<?php echo esc_attr( $row['attribute_key'] ); ?>"
 												data-attribute-name="<?php echo esc_attr( $row['attribute_name'] ); ?>"
-												data-attribute-label="<?php echo esc_attr( $row['label'] ); ?>"
 												hidden
 											>
-												<div class="sawerna-single-product__selector-current"<?php echo $has_selection ? '' : ' hidden'; ?>>
-														<div class="sawerna-single-product__selector-current-preview" data-selector-current-preview="1">
-															<?php
-															if ( $has_selection ) {
-																echo sawerna_get_single_product_attribute_preview_html( $row ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-															}
-															?>
-														</div>
-														<div class="sawerna-single-product__selector-current-copy">
-															<div class="sawerna-single-product__selector-current-label"><?php esc_html_e( 'Valitud:', 'sawerna' ); ?> <strong data-selector-current-value="1"><?php echo $has_selection ? esc_html( $row['selected']['label'] ) : ''; ?></strong></div>
-															<div class="sawerna-single-product__selector-current-detail" data-selector-current-detail="1"><?php echo $has_selection ? esc_html( $row['selected']['detail'] ) : ''; ?></div>
-														</div>
-												</div>
-
+												<p class="sawerna-single-product__option-hint" id="<?php echo esc_attr( $row_id ); ?>-hint" data-selector-hint="1" role="status" hidden></p>
 												<div class="sawerna-single-product__selector-options sawerna-single-product__selector-options--<?php echo esc_attr( $row['swatch_type'] ); ?>">
 													<?php foreach ( $row['options'] as $option ) : ?>
-														<?php $is_selected = $option['value'] === $row['selected']['value']; ?>
+														<?php $is_selected = $has_selection && $option['value'] === $row['selected']['value']; ?>
 														<button
 															type="button"
-															class="sawerna-single-product__selector-option"
+															class="sawerna-single-product__selector-option<?php echo $is_selected ? ' is-selected' : ''; ?>"
 															data-selector-option="1"
 															data-attribute-name="<?php echo esc_attr( $row['attribute_name'] ); ?>"
 															data-attribute-key="<?php echo esc_attr( $row['attribute_key'] ); ?>"
@@ -487,7 +606,7 @@ $stock_badge_text     = trim( $stock_badge_text );
 														>
 															<span class="sawerna-single-product__selector-option-media">
 																<?php if ( 'image' === $option['swatch_type'] && ! empty( $option['image_url'] ) ) : ?>
-																	<img src="<?php echo esc_url( $option['image_url'] ); ?>" alt="<?php echo esc_attr( $option['label'] ); ?>">
+																	<img src="<?php echo esc_url( $option['image_url'] ); ?>" alt="" loading="lazy">
 																<?php elseif ( 'color' === $option['swatch_type'] && ! empty( $option['color'] ) ) : ?>
 																	<span class="sawerna-single-product__selector-option-color" style="background-color: <?php echo esc_attr( $option['color'] ); ?>;"></span>
 																<?php else : ?>
@@ -505,17 +624,24 @@ $stock_badge_text     = trim( $stock_badge_text );
 														</button>
 													<?php endforeach; ?>
 												</div>
-											</section>
-										<?php endforeach; ?>
+											</div>
+										<?php endif; ?>
 									</div>
-
-									<div class="sawerna-single-product__selector-panel-foot">
-										<button type="button" class="sawerna-single-product__selector-apply" data-selector-apply="1">
-											<?php esc_html_e( 'Rakenda', 'sawerna' ); ?>
-										</button>
-									</div>
-								</div>
+									<?php
+									if ( $row_has_fabric ) {
+										echo $fabric_card_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above from escaped parts.
+										$fabric_card_placed = true;
+									}
+									?>
+								<?php endforeach; ?>
+								<?php
+								if ( $fabric_card_html && ! $fabric_card_placed ) {
+									// No native fabric row: single-product.js moves this after the THWEPO "kangas" row and unhides it.
+									echo str_replace( 'data-fabric-card="1"', 'data-fabric-card="1" data-fabric-card-pending="1" hidden', $fabric_card_html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above from escaped parts.
+								}
+								?>
 							</div>
+							<p class="sawerna-single-product__option-status" data-selector-status="1" role="status" hidden></p>
 						</div>
 					<?php endif; ?>
 
@@ -583,9 +709,20 @@ $stock_badge_text     = trim( $stock_badge_text );
 						</div>
 					</div>
 
+					<?php
+					if ( $design_on ) {
+						echo $price_block_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above from escaped parts.
+					}
+					?>
 					<div class="sawerna-single-product__purchase">
 						<?php woocommerce_template_single_add_to_cart(); ?>
 					</div>
+
+					<?php
+					if ( $pp_feature( 'contact_panel' ) ) {
+						echo sawerna_product_page_get_part_html( 'contact-panel', $product ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- template part escapes its output.
+					}
+					?>
 
 					<div class="sawerna-single-product__pdf" data-single-product-pdf="1" <?php echo '' === $pdf_url ? ' hidden' : ''; ?>>
 						<a
@@ -602,7 +739,20 @@ $stock_badge_text     = trim( $stock_badge_text );
 						</a>
 					</div>
 
-					<div class="sawerna-single-product__meta">
+					<?php
+					if ( $story_mode ) {
+						echo sawerna_product_page_get_part_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- template part escapes its output.
+							'summary-details',
+							$product,
+							array(
+								'tabs'         => $summary_tabs,
+								'facts_target' => $facts_target,
+							)
+						);
+					}
+					?>
+
+					<div class="sawerna-single-product__meta"<?php echo $design_on ? ' hidden' : ''; ?>>
 						<?php if ( $category_list ) : ?>
 							<div class="sawerna-single-product__meta-row">
 								<span class="sawerna-single-product__meta-label"><?php esc_html_e( 'Kategooriad:', 'sawerna' ); ?></span>
@@ -620,7 +770,46 @@ $stock_badge_text     = trim( $stock_badge_text );
 				</div>
 			</div>
 
-			<?php if ( ! empty( $product_tabs ) ) : ?>
+			<?php if ( $story_mode ) : ?>
+				<?php echo $story_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- template part escapes its output. ?>
+			<?php elseif ( ! empty( $product_tabs ) && $long_description_open ) : ?>
+				<?php
+				// Plan section 8: description as an open block, the other tabs as collapsible sections.
+				$open_tab   = $product_tabs[0];
+				$other_tabs = array_slice( $product_tabs, 1 );
+				?>
+				<section class="sawerna-pp-details" data-product-details="1">
+					<div class="sawerna-pp-details__description" id="tab-panel-<?php echo esc_attr( $open_tab['key'] ); ?>">
+						<h2 class="sawerna-pp-details__title"><?php echo esc_html( $open_tab['title'] ); ?></h2>
+						<div class="sawerna-pp-details__content">
+							<?php echo wp_kses_post( $open_tab['content'] ); ?>
+						</div>
+					</div>
+
+					<?php if ( ! empty( $other_tabs ) ) : ?>
+						<div class="sawerna-pp-details__list">
+							<?php foreach ( $other_tabs as $product_tab ) : ?>
+								<details class="sawerna-pp-details__item" id="tab-panel-<?php echo esc_attr( $product_tab['key'] ); ?>" data-details-key="<?php echo esc_attr( $product_tab['key'] ); ?>">
+									<summary class="sawerna-pp-details__summary">
+										<span><?php echo esc_html( $product_tab['title'] ); ?></span>
+										<span class="sawerna-single-product__accordion-icon" aria-hidden="true"></span>
+									</summary>
+									<div class="sawerna-pp-details__content">
+										<?php
+										if ( 'reviews' === $product_tab['key'] ) {
+											// WooCommerce review markup (forms, nonces); trusted output that wp_kses_post() would break.
+											echo $product_tab['content']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+										} else {
+											echo wp_kses_post( $product_tab['content'] );
+										}
+										?>
+									</div>
+								</details>
+							<?php endforeach; ?>
+						</div>
+					<?php endif; ?>
+				</section>
+			<?php elseif ( ! empty( $product_tabs ) ) : ?>
 				<section class="sawerna-single-product__tabs sawerna-single-product__tabs--desktop" data-product-tabs="1">
 					<div class="sawerna-single-product__tab-list" role="tablist" aria-label="<?php esc_attr_e( 'Toote sisu', 'sawerna' ); ?>">
 						<?php foreach ( $product_tabs as $index => $product_tab ) : ?>
@@ -698,10 +887,29 @@ $stock_badge_text     = trim( $stock_badge_text );
 				</section>
 			<?php endif; ?>
 
+			<?php
+			if ( $pp_feature( 'measurements' ) && ! $story_mode ) {
+				echo sawerna_product_page_get_part_html( 'measurements', $product ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- template part escapes its output.
+			}
+			?>
+
 			<?php if ( ! empty( $related_items ) ) : ?>
 				<section class="sawerna-single-product__related<?php echo count( $related_items ) > 2 ? ' is-slider-enabled' : ''; ?>" data-related-products="<?php echo count( $related_items ) > 2 ? '1' : '0'; ?>">
 					<div class="sawerna-single-product__related-header">
-						<h2 class="sawerna-single-product__related-title"><?php esc_html_e( 'Seotud tooted', 'sawerna' ); ?></h2>
+						<h2 class="sawerna-single-product__related-title"><?php echo esc_html( $design_on ? sawerna_product_page_text( 'related_title', __( 'Seotud tooted', 'sawerna' ) ) : __( 'Seotud tooted', 'sawerna' ) ); ?></h2>
+						<?php
+						$related_all_url = '';
+						if ( $design_on ) {
+							$related_terms = get_the_terms( $product->get_id(), 'product_cat' );
+							if ( is_array( $related_terms ) && ! empty( $related_terms ) ) {
+								$related_link    = get_term_link( end( $related_terms ) );
+								$related_all_url = is_wp_error( $related_link ) ? '' : (string) $related_link;
+							}
+						}
+						?>
+						<?php if ( '' !== $related_all_url ) : ?>
+							<a class="sawerna-pp-related-all" href="<?php echo esc_url( $related_all_url ); ?>"><?php echo esc_html( sawerna_product_page_text( 'related_all_label', __( 'Vaata kõiki', 'sawerna' ) ) ); ?></a>
+						<?php endif; ?>
 
 						<?php if ( count( $related_items ) > 2 ) : ?>
 							<div class="sawerna-single-product__related-nav">
@@ -726,6 +934,12 @@ $stock_badge_text     = trim( $stock_badge_text );
 					</div>
 				</section>
 			<?php endif; ?>
+
+			<?php
+			if ( $pp_feature( 'sticky_bar' ) ) {
+				echo sawerna_product_page_get_part_html( 'sticky-bar', $product ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- template part escapes its output.
+			}
+			?>
 		</article>
 	</div>
 </div>

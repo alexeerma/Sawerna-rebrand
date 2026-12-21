@@ -93,7 +93,8 @@ test.describe('features', () => {
 		const trigger = page.locator('[data-mini-cart-trigger]:visible').first();
 		test.skip((await trigger.count()) === 0, 'no visible mini cart trigger');
 		await trigger.click();
-		await expect(page.locator('.sawerna-mini-cart__panel').first()).toBeVisible();
+		// #sawerna-mini-cart is the dialog of both drawer versions (old .sawerna-mini-cart__panel, new .sawerna-mini-cart-b__panel).
+		await expect(page.locator('#sawerna-mini-cart')).toBeVisible();
 	});
 
 	test('mobile menu opens', async ({ page, isMobile }) => {

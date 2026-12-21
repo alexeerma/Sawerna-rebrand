@@ -360,6 +360,15 @@
 			el(
 				PanelBody,
 				{ title: __( 'Tooted', TD ), initialOpen: true },
+				el( TextControl, withNext( {
+					label: __( 'Pealkiri', TD ),
+					value: a.heading || '',
+					placeholder: __( 'nt Sawerna valik', TD ),
+					help: __( 'Valikuline pealkiri toodete kohal.', TD ),
+					onChange: function ( v ) {
+						set( { heading: v } );
+					},
+				} ) ),
 				el( SelectControl, withNext( {
 					label: __( 'Allikas', TD ),
 					value: a.source,
@@ -449,6 +458,23 @@
 					__nextHasNoMarginBottom: true,
 					onChange: function ( v ) {
 						set( { showDelivery: v } );
+					},
+				} ) : null,
+				'cards' !== a.layout ? el( ToggleControl, {
+					label: __( 'Näita kategooriat', TD ),
+					checked: !! a.showCategory,
+					__nextHasNoMarginBottom: true,
+					onChange: function ( v ) {
+						set( { showCategory: v } );
+					},
+				} ) : null,
+				'cards' !== a.layout ? el( ToggleControl, {
+					label: __( 'Näita mõõte', TD ),
+					help: __( 'Laius × sügavus toote atribuutidest. Oma teksti saab panna toote muutmisel: Toote andmed → Saatmine → „Mõõtude rida menüüs“.', TD ),
+					checked: !! a.showDimensions,
+					__nextHasNoMarginBottom: true,
+					onChange: function ( v ) {
+						set( { showDimensions: v } );
 					},
 				} ) : null
 			),
@@ -1216,6 +1242,21 @@
 			isDefault: false,
 			scope: [ 'inserter' ],
 			isActive: [ 'layout' ],
+		} );
+		/* "Sawerna valik": hand-picked products with category and dimensions, for the mega menu's right column. */
+		wp.blocks.registerBlockVariation( 'sawerna/products', {
+			name: 'sawerna-valik',
+			title: __( 'Sawerna valik', TD ),
+			description: __( 'Käsitsi valitud tooted pildi, nime, kategooria ja mõõtudega. Vali tooted külgpaneelist.', TD ),
+			icon: 'star-filled',
+			category: 'sawerna',
+			keywords: [ 'sawerna valik', 'tooted', 'mõõdud', 'menüü' ],
+			attributes: { source: 'ids', layout: 'list', heading: __( 'Sawerna valik', TD ), showPrice: false, showCategory: true, showDimensions: true },
+			isDefault: false,
+			scope: [ 'inserter' ],
+			isActive: function ( blockAttributes ) {
+				return 'list' === blockAttributes.layout && !! blockAttributes.showDimensions;
+			},
 		} );
 	}
 }( window.wp ) );

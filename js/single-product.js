@@ -1,6 +1,6 @@
 (() => {
   const variationForm = document.querySelector('.sawerna-single-product__purchase .variations_form');
-  const mainGallerySizes = '(max-width: 767px) calc(100vw - 20px), 600px';
+  const mainGallerySizes = '(max-width: 767px) calc(100vw - 20px), 700px';
   const topPrice = document.querySelector('[data-single-product-price="1"]');
   const topSku = document.querySelector('[data-single-product-sku="1"]');
   const topSkuText = document.querySelector('[data-single-product-sku-text="1"]');
@@ -376,25 +376,100 @@
     }
   }
 
+  /*
+   * Inline option rows (replaces the old selector drawer).
+   *
+   * Every attribute is a row: title, chosen value and an arrow. The row opens in place and the
+   * option buttons drive WooCommerce's native <select>s (plus THWEPO radios), so WooCommerce still
+   * finds the variation, price, image and stock. Preselection happens server-side through the
+   * product's default attributes; nothing here clears it.
+   *
+   * Contract for other scripts (sticky bar, contact panel):
+   * - CustomEvent 'sawerna:selection-change' on the cart form, detail = getState().
+   * - window.SawernaProductSelection = { focusMissing(), getState() }.
+   */
   const selectorsRoot = document.querySelector('[data-product-attribute-selectors="1"]');
+  const purchaseForm = variationForm || document.querySelector('.sawerna-single-product__purchase form.cart');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const lowerFirst = (value) => {
+    const text = String(value || '').trim().replace(/:$/, '');
+    if (text.length > 1 && text[1] === text[1].toUpperCase() && text[1] !== text[1].toLowerCase()) {
+      return text; // Keep acronyms such as "LED".
+    }
+    return text.charAt(0).toLowerCase() + text.slice(1);
+  };
+
+  let selectionApi = null;
+
   if (selectorsRoot) {
     const form = variationForm;
-    const mobileSelectorQuery = window.matchMedia('(max-width: 767px)');
-    const drawer = selectorsRoot.querySelector('[data-selector-drawer="1"]');
-    const drawerTitle = drawer ? drawer.querySelector('[data-selector-drawer-title="1"]') : null;
+    const featuresEl = selectorsRoot.querySelector('.sawerna-single-product__features');
+    const statusEl = selectorsRoot.querySelector('[data-selector-status="1"]');
     // Fabric card rendered by PHP but not yet placed (no native fabric row): goes after the THWEPO "kangas" row.
     const pendingFabricCard = selectorsRoot.querySelector('[data-fabric-card-pending="1"]');
-
-    // ThemeHigh EPO: build selector rows and panels from the plugin's inline table
     const thwepoTable = document.querySelector('.sawerna-single-product__purchase table.extra-options');
-    if (thwepoTable) {
-      const featuresEl = selectorsRoot.querySelector('.sawerna-single-product__features');
-      const panelsEl = selectorsRoot.querySelector('.sawerna-single-product__selector-panels');
-      const existingArrowImg = selectorsRoot.querySelector('.sawerna-single-product__feature-arrow img');
-      const arrowSrc = existingArrowImg ? (existingArrowImg.getAttribute('src') || '') : '';
-      const existingInfoIcon = selectorsRoot.querySelector('.sawerna-single-product__info-icon');
-      const infoIconHTML = existingInfoIcon ? existingInfoIcon.outerHTML : '';
+    let rowCounter = 0;
 
+    // Build an empty row with the same markup as the PHP template (used for THWEPO fields).
+    const createRowShell = ({ key, title, label, missingText, required, swatchType }) => {
+      rowCounter += 1;
+      const id = `sawerna-option-thwepo-${rowCounter}`;
+      const arrowImg = selectorsRoot.querySelector('.sawerna-single-product__feature-arrow img');
+      const row = document.createElement('div');
+      row.className = 'sawerna-single-product__option-row is-empty';
+      row.setAttribute('data-selector-row', '1');
+      row.setAttribute('data-attribute-key', key);
+      row.setAttribute('data-attribute-name', key);
+      row.setAttribute('data-attribute-label', label);
+      row.setAttribute('data-missing-text', missingText);
+      row.setAttribute('data-required-choice', required ? '1' : '0');
+
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'sawerna-single-product__feature-row sawerna-single-product__feature-row--selector';
+      toggle.id = `${id}-toggle`;
+      toggle.setAttribute('data-selector-toggle', '1');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-controls', `${id}-panel`);
+      toggle.innerHTML = '<span class="sawerna-single-product__feature-header"><span class="sawerna-single-product__feature-title-wrap"><span class="sawerna-single-product__feature-title"></span></span><span class="sawerna-single-product__feature-arrow" aria-hidden="true"></span></span>'
+        + '<span class="sawerna-single-product__feature-body"><span class="sawerna-single-product__feature-icon sawerna-single-product__selector-preview" data-selector-preview="1" aria-hidden="true"></span>'
+        + '<span class="sawerna-single-product__feature-content"><span class="sawerna-single-product__feature-value" data-selector-value="1"></span><span class="sawerna-single-product__feature-detail" data-selector-detail="1"></span></span></span>';
+      const titleEl = toggle.querySelector('.sawerna-single-product__feature-title');
+      titleEl.id = `${id}-title`;
+      titleEl.textContent = title;
+      if (arrowImg) {
+        toggle.querySelector('.sawerna-single-product__feature-arrow').appendChild(arrowImg.cloneNode(true));
+      }
+
+      const panel = document.createElement('div');
+      panel.className = 'sawerna-single-product__option-panel';
+      panel.id = `${id}-panel`;
+      panel.setAttribute('role', 'group');
+      panel.setAttribute('aria-labelledby', `${id}-title`);
+      panel.setAttribute('data-selector-panel-for', key);
+      panel.setAttribute('data-attribute-name', key);
+      panel.hidden = true;
+
+      const hint = document.createElement('p');
+      hint.className = 'sawerna-single-product__option-hint';
+      hint.id = `${id}-hint`;
+      hint.setAttribute('data-selector-hint', '1');
+      hint.setAttribute('role', 'status');
+      hint.hidden = true;
+
+      const optionsDiv = document.createElement('div');
+      optionsDiv.className = `sawerna-single-product__selector-options sawerna-single-product__selector-options--${swatchType}`;
+
+      panel.appendChild(hint);
+      panel.appendChild(optionsDiv);
+      row.appendChild(toggle);
+      row.appendChild(panel);
+
+      return { row, optionsDiv };
+    };
+
+    // ThemeHigh EPO: build option rows from the plugin's inline table.
+    if (thwepoTable && featuresEl) {
       // Rows we successfully convert into swatch selectors; only these get hidden
       // from the original table. Everything else (select, text, multiselect, …)
       // stays visible and renders normally below the variation selectors.
@@ -402,74 +477,28 @@
 
       Array.from(thwepoTable.querySelectorAll('tr[data-type]')).forEach((tr) => {
         const firstInput = tr.querySelector('input.thwepo-input-field');
-        if (!firstInput || !featuresEl || !panelsEl) return;
+        if (!firstInput) return;
 
         const groupName = firstInput.getAttribute('name') || '';
         if (!groupName) return;
 
         const labelEl = tr.querySelector('.label-tag');
-        const sublabelEl = tr.querySelector('.sublabel-tag');
-        const label = labelEl ? labelEl.textContent.trim() : groupName;
-        const sublabel = sublabelEl ? sublabelEl.textContent.trim() : '';
+        const label = labelEl ? labelEl.textContent.replace(/\*/g, '').trim() : groupName;
         const attributeKey = `thwepo_${groupName}`;
         const type = tr.getAttribute('data-type') || '';
-        const isImageGroup = type === 'imagegroup';
-        const swatchType = isImageGroup ? 'image' : 'label';
-
-        // Row button — same structure as PHP-rendered variation rows
-        const rowBtn = document.createElement('button');
-        rowBtn.type = 'button';
-        rowBtn.className = 'sawerna-single-product__feature-row sawerna-single-product__feature-row--selector is-empty';
-        rowBtn.setAttribute('data-selector-row', '1');
-        rowBtn.setAttribute('data-attribute-key', attributeKey);
-        rowBtn.setAttribute('data-attribute-name', attributeKey);
-        rowBtn.setAttribute('aria-haspopup', 'dialog');
-        rowBtn.setAttribute('aria-expanded', 'false');
-
-        const titleSpan = document.createElement('span');
-        titleSpan.className = 'sawerna-single-product__feature-header';
-        titleSpan.innerHTML = `<span class="sawerna-single-product__feature-title-wrap"><span class="sawerna-single-product__feature-title"></span>${infoIconHTML}</span><span class="sawerna-single-product__feature-arrow" aria-hidden="true">${arrowSrc ? `<img src="${arrowSrc}" alt="">` : ''}</span>`;
-        titleSpan.querySelector('.sawerna-single-product__feature-title').textContent = label.endsWith(':') ? label : label + ':';
-
-        const bodySpan = document.createElement('span');
-        bodySpan.className = 'sawerna-single-product__feature-body';
-        const previewSpan = document.createElement('span');
-        previewSpan.className = 'sawerna-single-product__feature-icon sawerna-single-product__selector-preview';
-        previewSpan.setAttribute('data-selector-preview', '1');
-        previewSpan.setAttribute('aria-hidden', 'true');
-        const contentSpan = document.createElement('span');
-        contentSpan.className = 'sawerna-single-product__feature-content';
-        const valueSpan = document.createElement('span');
-        valueSpan.className = 'sawerna-single-product__feature-value';
-        valueSpan.setAttribute('data-selector-value', '1');
-        valueSpan.textContent = sublabel;
-        const detailSpan = document.createElement('span');
-        detailSpan.className = 'sawerna-single-product__feature-detail';
-        detailSpan.setAttribute('data-selector-detail', '1');
-        contentSpan.appendChild(valueSpan);
-        contentSpan.appendChild(detailSpan);
-        bodySpan.appendChild(previewSpan);
-        bodySpan.appendChild(contentSpan);
-        rowBtn.appendChild(titleSpan);
-        rowBtn.appendChild(bodySpan);
-        // rowBtn is appended later, only if this row produces at least one swatch option.
-
-        // Panel
-        const panel = document.createElement('section');
-        panel.className = 'sawerna-single-product__selector-group sawerna-single-product__selector-group--thwepo';
-        panel.setAttribute('data-selector-panel-for', attributeKey);
-        panel.setAttribute('data-attribute-name', attributeKey);
-        panel.setAttribute('data-attribute-label', label);
-        panel.hidden = true;
-
-        const currentDiv = document.createElement('div');
-        currentDiv.className = 'sawerna-single-product__selector-current';
-        currentDiv.hidden = true;
-        currentDiv.innerHTML = '<div class="sawerna-single-product__selector-current-preview" data-selector-current-preview="1"></div><div class="sawerna-single-product__selector-current-copy"><div class="sawerna-single-product__selector-current-label">Valitud: <strong data-selector-current-value="1"></strong></div><div class="sawerna-single-product__selector-current-detail" data-selector-current-detail="1"></div></div>';
-        panel.appendChild(currentDiv);
-
-        const optionsDiv = document.createElement('div');
-        optionsDiv.className = `sawerna-single-product__selector-options sawerna-single-product__selector-options--${swatchType}`;
+        const swatchType = type === 'imagegroup' ? 'image' : 'label';
+        const required = tr.classList.contains('validate-required')
+          || Boolean(tr.querySelector('.validate-required, input[required], abbr.required, .required'));
+        const plainLabel = label.replace(/:$/, '');
+        const { row, optionsDiv } = createRowShell({
+          key: attributeKey,
+          title: `${plainLabel}:`,
+          label: plainLabel,
+          missingText: fillPlaceholders(t('missingButton', 'Vali %s'), [lowerFirst(plainLabel)]),
+          required,
+          swatchType,
+        });
+        row.setAttribute('data-thwepo-group', groupName);
 
         Array.from(tr.querySelectorAll('.thwepo-image-group-item, .thwepo-color-palette-item, .thwepo-label-swatch-item, label.thwepo-radio-input-field, .thwepof-option-item, .thwepo-option-wrap')).forEach((item) => {
           const input = item.querySelector('input.thwepo-input-field');
@@ -518,7 +547,7 @@
             const img = document.createElement('img');
             img.className = 'sawerna-single-product__selector-option-img';
             img.src = imgSrc;
-            img.alt = optLabel;
+            img.alt = '';
             mediaSpan.appendChild(img);
             optBtn.appendChild(mediaSpan);
           }
@@ -545,15 +574,16 @@
         // untouched so they render normally in the table below the selectors.
         if (optionsDiv.children.length === 0) return;
 
-        panel.appendChild(optionsDiv);
-        featuresEl.appendChild(rowBtn);
         if (pendingFabricCard && pendingFabricCard.hidden && (label.toLowerCase().includes('kang') || groupName.toLowerCase().includes('kang'))) {
-          rowBtn.classList.add('has-fabric-card');
-          rowBtn.after(pendingFabricCard);
+          featuresEl.insertBefore(row, pendingFabricCard);
+          row.classList.add('has-fabric-card');
           pendingFabricCard.hidden = false;
           pendingFabricCard.removeAttribute('data-fabric-card-pending');
+        } else if (pendingFabricCard && pendingFabricCard.hidden) {
+          featuresEl.insertBefore(row, pendingFabricCard);
+        } else {
+          featuresEl.appendChild(row);
         }
-        panelsEl.appendChild(panel);
         convertedRows.push(tr);
       });
 
@@ -736,51 +766,52 @@
       });
     }
 
-    const rowButtons = Array.from(selectorsRoot.querySelectorAll('[data-selector-row="1"]'));
-    const panelGroups = Array.from(selectorsRoot.querySelectorAll('[data-selector-panel-for]'));
-    const optionButtons = Array.from(selectorsRoot.querySelectorAll('[data-selector-option="1"]'));
-    const closeButtons = drawer ? Array.from(drawer.querySelectorAll('[data-selector-close="1"]')) : [];
-    const applyButton = drawer ? drawer.querySelector('[data-selector-apply="1"]') : null;
-    let closeTimer = null;
-    let activeAttributeKey = '';
-    let lastTrigger = null;
-    let pendingSelections = new Map();
-    let appliedSelections = new Map();
+    const rows = Array.from(selectorsRoot.querySelectorAll('[data-selector-row="1"]'));
+    const interactiveRows = rows.filter((row) => row.querySelector('[data-selector-toggle="1"]'));
+    let guidanceActive = false;
 
     const getSelect = (attributeName) => {
       if (!form || !attributeName) {
         return null;
       }
 
-      return form.querySelector(`select[name="${attributeName}"]`);
+      return form.querySelector(`select[name="${CSS.escape(attributeName)}"]`);
     };
 
-    const getSelectedOptionButton = (attributeName, value) => {
-      if (!attributeName) {
+    const isThwepoRow = (row) => row.hasAttribute('data-thwepo-group');
+    const getThwepoInputs = (row) => {
+      const groupName = row.getAttribute('data-thwepo-group') || '';
+      return thwepoTable && groupName
+        ? Array.from(thwepoTable.querySelectorAll(`input.thwepo-input-field[name="${CSS.escape(groupName)}"]`))
+        : [];
+    };
+
+    const getRowValue = (row) => {
+      if (isThwepoRow(row)) {
+        const checked = getThwepoInputs(row).find((input) => input.checked);
+        return checked ? checked.value || '' : '';
+      }
+
+      const select = getSelect(row.getAttribute('data-attribute-name') || '');
+      return select ? select.value || '' : '';
+    };
+
+    const getOptionButton = (row, value) => {
+      if (!value) {
         return null;
       }
 
-      return selectorsRoot.querySelector(
-        `[data-selector-option="1"][data-attribute-name="${attributeName}"][data-option-value="${CSS.escape(value || '')}"]`,
-      );
+      return row.querySelector(`[data-selector-option="1"][data-option-value="${CSS.escape(value)}"]`);
     };
 
-    const getPanelGroupByKey = (attributeKey) => selectorsRoot.querySelector(`[data-selector-panel-for="${attributeKey}"]`);
-
-    const getOptionButtonByKeyAndValue = (attributeKey, value) => {
-      if (!attributeKey) {
-        return null;
-      }
-
-      return selectorsRoot.querySelector(
-        `[data-selector-panel-for="${attributeKey}"] [data-selector-option="1"][data-option-value="${CSS.escape(value || '')}"]`,
-      );
-    };
+    const getRowLabel = (row) => lowerFirst(row.getAttribute('data-attribute-label') || '');
+    const getMissingText = (row) => row.getAttribute('data-missing-text')
+      || fillPlaceholders(t('missingButton', 'Vali %s'), [getRowLabel(row)]);
 
     // Escape values read from data attributes before placing them in HTML attributes.
     const escAttr = (value) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-    const buildPreviewMarkup = (button, fallbackIcon) => {
+    const buildPreviewMarkup = (button) => {
       if (!button) {
         return '';
       }
@@ -788,10 +819,9 @@
       const type = button.getAttribute('data-swatch-type') || 'label';
       const image = escAttr(button.getAttribute('data-option-image') || '');
       const color = escAttr(button.getAttribute('data-option-color') || '');
-      const label = escAttr(button.getAttribute('data-option-label') || '');
 
       if (type === 'image' && image) {
-        return `<img src="${image}" alt="${label}">`;
+        return `<img src="${image}" alt="">`;
       }
 
       if (type === 'color' && color) {
@@ -804,448 +834,505 @@
         return sizeGlyph.outerHTML;
       }
 
-      return fallbackIcon ? fallbackIcon.innerHTML : '';
+      const icon = button.querySelector('.sawerna-single-product__selector-option-icon');
+      return icon ? icon.innerHTML : '';
     };
 
-    const updateOptionAvailability = () => {
-      if (!form) {
+    // Missing = required by WooCommerce (every variation attribute) or a required THWEPO field, in display order.
+    const isRowMissing = (row) => {
+      if (getRowValue(row)) {
+        return false;
+      }
+
+      if (isThwepoRow(row)) {
+        return row.getAttribute('data-required-choice') === '1';
+      }
+
+      return Boolean(getSelect(row.getAttribute('data-attribute-name') || ''));
+    };
+
+    const getMissingRow = () => rows.find(isRowMissing) || null;
+
+    const getVariationId = () => {
+      const field = form ? form.querySelector('input[name="variation_id"], input.variation_id') : null;
+      const id = field ? parseInt(field.value || '0', 10) : 0;
+      return id > 0 ? id : null;
+    };
+
+    const updateOptionAvailability = (row) => {
+      if (isThwepoRow(row)) {
         return;
       }
 
-      panelGroups.forEach((group) => {
-        const attributeName = group.getAttribute('data-attribute-name') || '';
-        const select = getSelect(attributeName);
-        if (!select) {
-          return;
+      const select = getSelect(row.getAttribute('data-attribute-name') || '');
+      if (!select) {
+        return;
+      }
+
+      // WooCommerce removes options that no variation combines with the other choices
+      // ("unattached") and disables options that exist but cannot be bought.
+      const present = new Map();
+      Array.from(select.options).forEach((option) => {
+        if (option.value) {
+          present.set(option.value, !option.disabled);
         }
+      });
 
-        const allowedValues = new Map();
-        Array.from(select.options).forEach((option) => {
-          const value = option.value || '';
-          if (!value) {
-            return;
-          }
-
-          allowedValues.set(value, !option.disabled);
-        });
-
-        Array.from(group.querySelectorAll('[data-selector-option="1"]')).forEach((button) => {
-          const value = button.getAttribute('data-option-value') || '';
-          const isEnabled = allowedValues.has(value) ? Boolean(allowedValues.get(value)) : true;
-
-          button.disabled = !isEnabled;
-          button.classList.toggle('is-disabled', !isEnabled);
-        });
+      row.querySelectorAll('[data-selector-option="1"]').forEach((button) => {
+        const value = button.getAttribute('data-option-value') || '';
+        const isPresent = present.has(value);
+        const isDisabled = isPresent && !present.get(value);
+        button.disabled = isDisabled;
+        button.classList.toggle('is-disabled', isDisabled);
+        // Not combinable with the other choices: still clickable, the other choices adapt.
+        button.classList.toggle('is-unavailable', !isPresent && present.size > 0);
       });
     };
 
-    const syncCurrentSummary = (group, selectedButton) => {
-      if (!group) {
+    const renderRow = (row) => {
+      const value = getRowValue(row);
+      const selected = getOptionButton(row, value);
+      const valueNode = row.querySelector('[data-selector-value="1"]');
+      const detailNode = row.querySelector('[data-selector-detail="1"]');
+      const previewNode = row.querySelector('[data-selector-preview="1"]');
+
+      updateOptionAvailability(row);
+
+      if (row.hasAttribute('data-single-value')) {
         return;
       }
 
-      const currentWrap = group.querySelector('.sawerna-single-product__selector-current');
-      const currentValue = group.querySelector('[data-selector-current-value="1"]');
-      const currentDetail = group.querySelector('[data-selector-current-detail="1"]');
-      const currentPreview = group.querySelector('[data-selector-current-preview="1"]');
-      const sourceButton = selectedButton || null;
-
-      if (currentWrap) {
-        currentWrap.hidden = !sourceButton;
+      row.classList.toggle('is-empty', !selected);
+      if (valueNode) {
+        valueNode.textContent = selected ? selected.getAttribute('data-option-label') || '' : '';
+      }
+      if (detailNode) {
+        detailNode.textContent = selected ? selected.getAttribute('data-option-detail') || '' : '';
+      }
+      if (previewNode) {
+        previewNode.innerHTML = selected ? buildPreviewMarkup(selected) : '';
       }
 
-      if (currentValue) {
-        currentValue.textContent = sourceButton ? sourceButton.getAttribute('data-option-label') || '' : '';
-      }
-
-      if (currentDetail) {
-        currentDetail.textContent = sourceButton ? sourceButton.getAttribute('data-option-detail') || '' : '';
-      }
-
-      if (currentPreview) {
-        const rowButton = rowButtons.find(
-          (row) => row.getAttribute('data-attribute-name') === group.getAttribute('data-attribute-name'),
-        );
-        const fallbackIcon = rowButton ? rowButton.querySelector('.sawerna-single-product__feature-icon') : null;
-        currentPreview.innerHTML = sourceButton ? buildPreviewMarkup(sourceButton, fallbackIcon) : '';
-      }
-    };
-
-    const syncApplyButtonState = () => {
-      if (!applyButton) {
-        return;
-      }
-
-      const hasPending = Boolean(activeAttributeKey && pendingSelections.get(activeAttributeKey));
-      applyButton.disabled = !hasPending;
-    };
-
-    const syncGroupSelectionState = (group, sourceButton) => {
-      if (!group) {
-        return;
-      }
-
-      const attributeName = group.getAttribute('data-attribute-name') || '';
-      Array.from(group.querySelectorAll('[data-selector-option="1"]')).forEach((button) => {
-        const isActive = button === sourceButton;
+      row.querySelectorAll('[data-selector-option="1"]').forEach((button) => {
+        const isActive = button === selected;
         button.classList.toggle('is-selected', isActive);
         button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       });
 
-      syncCurrentSummary(group, sourceButton);
-
-      const rowButton = rowButtons.find((row) => row.getAttribute('data-attribute-name') === attributeName);
-      if (rowButton && mobileSelectorQuery.matches) {
-        rowButton.classList.toggle('is-pending', Boolean(sourceButton));
+      if (selected) {
+        setHint(row, false);
       }
     };
 
-    const syncPendingSelectionUI = (attributeKey) => {
-      const group = getPanelGroupByKey(attributeKey);
-      if (!group) {
+    const setHint = (row, show) => {
+      const hint = row.querySelector('[data-selector-hint="1"]');
+      const panel = row.querySelector('[data-selector-panel-for]');
+      if (!hint) {
         return;
       }
 
-      const pendingValue = pendingSelections.get(attributeKey) || '';
-      const sourceButton = pendingValue ? getOptionButtonByKeyAndValue(attributeKey, pendingValue) : null;
-      syncGroupSelectionState(group, sourceButton);
-      syncApplyButtonState();
+      row.classList.toggle('has-hint', show);
+      if (show) {
+        hint.textContent = fillPlaceholders(t('missingHint', 'Palun vali %s, et toode ostukorvi lisada.'), [getRowLabel(row)]);
+        hint.hidden = false;
+        if (panel) {
+          panel.setAttribute('aria-describedby', hint.id);
+        }
+      } else {
+        hint.hidden = true;
+        hint.textContent = '';
+        if (panel) {
+          panel.removeAttribute('aria-describedby');
+        }
+      }
     };
 
-    const syncRowsFromSelects = () => {
-      rowButtons.forEach((rowButton) => {
-        const attributeName = rowButton.getAttribute('data-attribute-name') || '';
-        const attributeKey = rowButton.getAttribute('data-attribute-key') || '';
-        const select = getSelect(attributeName);
-        const valueNode = rowButton.querySelector('[data-selector-value="1"]');
-        const detailNode = rowButton.querySelector('[data-selector-detail="1"]');
-        const previewNode = rowButton.querySelector('[data-selector-preview="1"]');
-        const fallbackIcon = rowButton.querySelector('.sawerna-single-product__feature-icon');
-        const panelGroup = selectorsRoot.querySelector(`[data-selector-panel-for="${attributeKey}"]`);
+    const setRowOpen = (row, open) => {
+      const toggle = row.querySelector('[data-selector-toggle="1"]');
+      const panel = row.querySelector('[data-selector-panel-for]');
+      if (!toggle || !panel) {
+        return;
+      }
 
-        if (!select || !valueNode || !previewNode) {
+      panel.hidden = !open;
+      row.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+
+    const setStatus = (text) => {
+      if (!statusEl) {
+        return;
+      }
+
+      statusEl.textContent = text || '';
+      statusEl.hidden = !text;
+    };
+
+    const scrollToRow = (row) => {
+      row.scrollIntoView({ block: 'start', behavior: prefersReducedMotion.matches ? 'auto' : 'smooth' });
+    };
+
+    const focusRowOptions = (row) => {
+      const target = row.querySelector('[data-selector-option="1"].is-selected:not(:disabled)')
+        || row.querySelector('[data-selector-option="1"]:not(:disabled)')
+        || row.querySelector('[data-selector-toggle="1"]');
+      if (target) {
+        target.focus({ preventScroll: true });
+      }
+    };
+
+    // ---- Add to cart button text + selection contract -------------------------------------
+    const addToCartButton = form ? form.querySelector('.single_add_to_cart_button') : null;
+    const defaultButtonText = addToCartButton ? (addToCartButton.textContent || '').trim() : '';
+
+    const getState = () => {
+      const missing = getMissingRow();
+      const variationId = getVariationId();
+      const selections = {};
+
+      rows.forEach((row) => {
+        const key = row.getAttribute('data-attribute-key') || '';
+        const value = getRowValue(row);
+        if (!key || !value) {
           return;
         }
 
-        const selectedValue = select.value || '';
-        appliedSelections.set(attributeKey, selectedValue);
-        if (!pendingSelections.has(attributeKey) || !mobileSelectorQuery.matches) {
-          pendingSelections.set(attributeKey, selectedValue);
-        }
-        const selectedButton = getSelectedOptionButton(attributeName, selectedValue);
-        const sourceButton = selectedButton || null;
-
-        rowButton.classList.toggle('is-empty', !sourceButton);
-        valueNode.textContent = sourceButton ? sourceButton.getAttribute('data-option-label') || '' : '';
-        if (detailNode) {
-          detailNode.textContent = sourceButton ? sourceButton.getAttribute('data-option-detail') || '' : '';
-        }
-        previewNode.innerHTML = sourceButton ? buildPreviewMarkup(sourceButton, fallbackIcon) : '';
-
-        optionButtons.forEach((button) => {
-          if (button.getAttribute('data-attribute-name') !== attributeName) {
-            return;
-          }
-
-          const isActive = sourceButton === button;
-          button.classList.toggle('is-selected', isActive);
-          button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-        });
-
-        syncCurrentSummary(panelGroup, selectedButton);
+        const button = getOptionButton(row, value);
+        const valueNode = row.querySelector('[data-selector-value="1"]');
+        selections[key] = button
+          ? button.getAttribute('data-option-label') || value
+          : (valueNode && valueNode.textContent.trim()) || value;
       });
 
-      if (activeAttributeKey) {
-        syncPendingSelectionUI(activeAttributeKey);
-      }
+      // WooCommerce marks a found but unbuyable variation (e.g. out of stock) as unavailable.
+      const unavailable = Boolean(addToCartButton && addToCartButton.classList.contains('wc-variation-is-unavailable'));
+
+      return {
+        complete: !missing && !unavailable && (!form || Boolean(variationId)),
+        missingLabel: missing ? getRowLabel(missing) : null,
+        missingKey: missing ? missing.getAttribute('data-attribute-key') || null : null,
+        missingText: missing ? getMissingText(missing) : null,
+        variationId,
+        priceHtml: topPrice ? topPrice.innerHTML.trim() || null : null,
+        selections,
+      };
     };
 
-    const openDrawer = (attributeKey, trigger) => {
-      if (!drawer) {
+    const syncButtonText = (state) => {
+      if (!addToCartButton || !defaultButtonText) {
         return;
       }
 
-      if (closeTimer) {
-        window.clearTimeout(closeTimer);
-        closeTimer = null;
+      // The missing-choice text on the button can be switched off in the admin (missingHint).
+      // wp_localize_script() sends false as '' and true as '1'.
+      const hintSetting = window.sawernaSingleProduct ? window.sawernaSingleProduct.missingHint : undefined;
+      const hintEnabled = hintSetting === undefined || (hintSetting !== '' && hintSetting !== false && hintSetting !== '0');
+      const missingText = hintEnabled ? state.missingText : null;
+      const text = missingText || defaultButtonText;
+      if (addToCartButton.textContent.trim() !== text) {
+        addToCartButton.textContent = text;
       }
-
-      activeAttributeKey = attributeKey;
-      lastTrigger = trigger || null;
-
-      const activeGroup = getPanelGroupByKey(attributeKey);
-      if (activeGroup) {
-        const attributeName = activeGroup.getAttribute('data-attribute-name') || '';
-        const select = getSelect(attributeName);
-        pendingSelections.set(attributeKey, select ? (select.value || '') : '');
-      }
-
-      panelGroups.forEach((group) => {
-        const isActive = group.getAttribute('data-selector-panel-for') === attributeKey;
-        group.hidden = !isActive;
-        group.classList.toggle('is-active', isActive);
-
-        if (isActive && drawerTitle) {
-          drawerTitle.textContent = group.getAttribute('data-attribute-label') || '';
-        }
-      });
-
-      rowButtons.forEach((button) => {
-        const isActive = button === trigger;
-        button.classList.toggle('is-active', isActive);
-        button.setAttribute('aria-expanded', isActive ? 'true' : 'false');
-      });
-
-      drawer.hidden = false;
-      drawer.classList.add('is-mounted');
-      document.body.classList.add('sawerna-selector-drawer-open');
-      window.requestAnimationFrame(() => {
-        drawer.classList.add('is-open');
-      });
-      syncPendingSelectionUI(attributeKey);
+      addToCartButton.classList.toggle('is-selection-needed', Boolean(missingText));
     };
 
-    const closeDrawer = () => {
-      if (!drawer) {
+    let lastEmitted = '';
+    const emitTarget = form || purchaseForm;
+    const emitSelection = (force = false) => {
+      const state = getState();
+      syncButtonText(state);
+      if (state.complete) {
+        setStatus('');
+      }
+
+      const serialized = JSON.stringify(state);
+      if ((!force && serialized === lastEmitted) || !emitTarget) {
         return;
       }
 
-      drawer.classList.remove('is-open');
-      document.body.classList.remove('sawerna-selector-drawer-open');
-      rowButtons.forEach((button) => {
-        button.classList.remove('is-active');
-        button.setAttribute('aria-expanded', 'false');
-      });
-      panelGroups.forEach((group) => {
-        group.hidden = true;
-        group.classList.remove('is-active');
-      });
-
-      closeTimer = window.setTimeout(() => {
-        drawer.hidden = true;
-        drawer.classList.remove('is-mounted');
-
-        if (lastTrigger) {
-          lastTrigger.focus();
-        }
-
-        activeAttributeKey = '';
-        lastTrigger = null;
-        closeTimer = null;
-      }, 320);
+      lastEmitted = serialized;
+      emitTarget.dispatchEvent(new CustomEvent('sawerna:selection-change', { bubbles: true, detail: state }));
     };
 
-    rowButtons.forEach((button) => {
-      button.addEventListener('click', () => {
-        openDrawer(button.getAttribute('data-attribute-key') || '', button);
-      });
-    });
-
-    const syncThwepoRow = (attributeKey, selectedValue) => {
-      const rowBtn = rowButtons.find((r) => r.getAttribute('data-attribute-key') === attributeKey);
-      const optBtn = getOptionButtonByKeyAndValue(attributeKey, selectedValue);
-      const group = getPanelGroupByKey(attributeKey);
-
-      if (rowBtn) {
-        rowBtn.classList.remove('is-empty');
-        const valueNode = rowBtn.querySelector('[data-selector-value="1"]');
-        const previewNode = rowBtn.querySelector('[data-selector-preview="1"]');
-        const optLabel = optBtn ? (optBtn.getAttribute('data-option-label') || '') : '';
-        const imgSrc = optBtn ? (optBtn.getAttribute('data-option-image') || '') : '';
-        if (valueNode) valueNode.textContent = optLabel;
-        if (previewNode) {
-          previewNode.textContent = '';
-          if (imgSrc) {
-            const previewImg = document.createElement('img');
-            previewImg.src = imgSrc;
-            previewImg.alt = optLabel;
-            previewNode.appendChild(previewImg);
-          }
-        }
+    let renderTimer = null;
+    const renderAll = () => {
+      if (renderTimer) {
+        window.clearTimeout(renderTimer);
       }
 
-      syncGroupSelectionState(group, optBtn || null);
-      appliedSelections.set(attributeKey, selectedValue);
-      pendingSelections.set(attributeKey, selectedValue);
+      // Let WooCommerce and the price/badge handlers finish first.
+      renderTimer = window.setTimeout(() => {
+        renderTimer = null;
+        rows.forEach(renderRow);
+        emitSelection();
+      }, 0);
+    };
 
-      // Update displayed product price with selected THWEPO extra
-      const rawPrice = optBtn ? parseFloat(optBtn.getAttribute('data-option-price') || '0') : 0;
-      thwepoExtraPrices.set(attributeKey, isNaN(rawPrice) ? 0 : rawPrice);
+    const focusMissing = () => {
+      const missing = getMissingRow();
+      if (!missing) {
+        if (form && !getVariationId()) {
+          setStatus(t('unavailableHint', 'See valikute kombinatsioon pole saadaval. Palun vali teine variant.'));
+          if (statusEl) {
+            statusEl.scrollIntoView({ block: 'center', behavior: prefersReducedMotion.matches ? 'auto' : 'smooth' });
+          }
+        }
+        return;
+      }
+
+      guidanceActive = true;
+      setRowOpen(missing, true);
+      setHint(missing, true);
+      scrollToRow(missing);
+      focusRowOptions(missing);
+    };
+
+    // ---- Choosing an option -----------------------------------------------------------------
+    const setSelectValue = (select, value) => {
+      select.value = value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    const hasEnabledOption = (select, value) => Array.from(select.options).some((option) => option.value === value && !option.disabled);
+
+    const chooseVariationValue = (row, value) => {
+      const select = getSelect(row.getAttribute('data-attribute-name') || '');
+      if (!select) {
+        return;
+      }
+
+      if (hasEnabledOption(select, value)) {
+        setSelectValue(select, value);
+        return;
+      }
+
+      // The value does not combine with the other choices: clear them, apply this one,
+      // then restore every previous choice that still fits (or the first fitting option).
+      const others = rows
+        .filter((other) => other !== row && !isThwepoRow(other))
+        .map((other) => ({ row: other, select: getSelect(other.getAttribute('data-attribute-name') || '') }))
+        .filter((item) => item.select);
+      const previous = new Map(others.map((item) => [item.select, item.select.value]));
+
+      others.forEach((item) => {
+        item.select.value = '';
+      });
+      setSelectValue(select, value);
+
+      // Apply a value to another attribute only if the clicked value survives it.
+      const tryValue = (item, candidate) => {
+        setSelectValue(item.select, candidate);
+        if (select.value === value) {
+          return true;
+        }
+
+        setSelectValue(item.select, '');
+        if (select.value !== value) {
+          setSelectValue(select, value);
+        }
+        return false;
+      };
+
+      others.forEach((item) => {
+        const before = previous.get(item.select) || '';
+        if (before && hasEnabledOption(item.select, before) && tryValue(item, before)) {
+          return;
+        }
+
+        if (item.row.getAttribute('data-required-choice') === '1') {
+          return;
+        }
+
+        const candidates = Array.from(item.select.options).filter((option) => option.value && !option.disabled).map((option) => option.value);
+        candidates.some((candidate) => tryValue(item, candidate));
+      });
+    };
+
+    const chooseThwepoValue = (row, value) => {
+      const input = getThwepoInputs(row).find((candidate) => candidate.value === value);
+      if (!input) {
+        return;
+      }
+
+      input.checked = true;
+      // Use jQuery trigger so THWEPO's price calculation handlers fire reliably.
+      if (window.jQuery) {
+        window.jQuery(input).trigger('change');
+      } else {
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      const button = getOptionButton(row, value);
+      const rawPrice = button ? parseFloat(button.getAttribute('data-option-price') || '0') : 0;
+      thwepoExtraPrices.set(row.getAttribute('data-attribute-key') || '', isNaN(rawPrice) ? 0 : rawPrice);
       updateThwepoDisplayPrice();
     };
 
-    // THWEPO rows start unselected (is-empty) — user must pick an option before adding to cart.
-
-    optionButtons.forEach((button) => {
-      button.addEventListener('click', () => {
-        const attributeName = button.getAttribute('data-attribute-name') || '';
-        const attributeKey = button.getAttribute('data-attribute-key') || '';
-        const optionValue = button.getAttribute('data-option-value') || '';
-        const select = getSelect(attributeName);
-
-        if (button.disabled) {
-          return;
+    selectorsRoot.addEventListener('click', (event) => {
+      const toggle = event.target.closest('[data-selector-toggle="1"]');
+      if (toggle && selectorsRoot.contains(toggle)) {
+        const row = toggle.closest('[data-selector-row="1"]');
+        if (row) {
+          setRowOpen(row, toggle.getAttribute('aria-expanded') !== 'true');
         }
-
-        // ThemeHigh option — sync to hidden radio input instead of a WC select
-        if (button.getAttribute('data-thwepo-option') === '1') {
-          const groupName = button.getAttribute('data-thwepo-group') || '';
-          if (thwepoTable && groupName) {
-            const hiddenInput = thwepoTable.querySelector(`input[name="${groupName}"][value="${optionValue}"]`);
-            if (hiddenInput) {
-              hiddenInput.checked = true;
-              // Use jQuery trigger so THWEPO's price calculation handlers fire reliably
-              if (window.jQuery) {
-                window.jQuery(hiddenInput).trigger('change');
-              } else {
-                hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
-              }
-            }
-          }
-
-          if (mobileSelectorQuery.matches) {
-            pendingSelections.set(attributeKey, optionValue);
-            syncPendingSelectionUI(attributeKey);
-            return;
-          }
-
-          syncThwepoRow(attributeKey, optionValue);
-          window.setTimeout(closeDrawer, 30);
-          return;
-        }
-
-        if (!select) {
-          return;
-        }
-
-        if (mobileSelectorQuery.matches) {
-          pendingSelections.set(attributeKey, optionValue);
-          syncPendingSelectionUI(attributeKey);
-          return;
-        }
-
-        select.value = optionValue;
-        select.dispatchEvent(new Event('change', { bubbles: true }));
-        window.setTimeout(() => {
-          updateOptionAvailability();
-          syncRowsFromSelects();
-          closeDrawer();
-        }, 30);
-      });
-    });
-
-    if (applyButton) {
-      applyButton.addEventListener('click', () => {
-        if (!activeAttributeKey) {
-          return;
-        }
-
-        const group = getPanelGroupByKey(activeAttributeKey);
-        if (!group) {
-          return;
-        }
-
-        const attributeName = group.getAttribute('data-attribute-name') || '';
-        const select = getSelect(attributeName);
-        const pendingValue = pendingSelections.get(activeAttributeKey) || '';
-
-        if (!pendingValue) {
-          return;
-        }
-
-        // ThemeHigh group — sync to hidden radio
-        if (!select && activeAttributeKey.startsWith('thwepo_')) {
-          const groupName = activeAttributeKey.replace('thwepo_', '');
-          if (thwepoTable && groupName) {
-            const hiddenInput = thwepoTable.querySelector(`input[name="${groupName}"][value="${pendingValue}"]`);
-            if (hiddenInput) {
-              hiddenInput.checked = true;
-              if (window.jQuery) {
-                window.jQuery(hiddenInput).trigger('change');
-              } else {
-                hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
-              }
-            }
-          }
-
-          syncThwepoRow(activeAttributeKey, pendingValue);
-          window.setTimeout(closeDrawer, 30);
-          return;
-        }
-
-        if (!select) {
-          return;
-        }
-
-        select.value = pendingValue;
-        select.dispatchEvent(new Event('change', { bubbles: true }));
-        window.setTimeout(() => {
-          updateOptionAvailability();
-          syncRowsFromSelects();
-          closeDrawer();
-        }, 30);
-      });
-    }
-
-    closeButtons.forEach((button) => {
-      button.addEventListener('click', closeDrawer);
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if (!drawer || drawer.hidden) {
         return;
       }
 
-      if (event.key === 'Escape') {
-        closeDrawer();
+      const button = event.target.closest('[data-selector-option="1"]');
+      if (!button || button.disabled || !selectorsRoot.contains(button)) {
+        return;
       }
+
+      const row = button.closest('[data-selector-row="1"]');
+      const value = button.getAttribute('data-option-value') || '';
+      if (!row) {
+        return;
+      }
+
+      if (isThwepoRow(row)) {
+        chooseThwepoValue(row, value);
+      } else {
+        chooseVariationValue(row, value);
+      }
+
+      rows.forEach(renderRow);
+      setRowOpen(row, false);
+      const toggleButton = row.querySelector('[data-selector-toggle="1"]');
+      if (toggleButton) {
+        toggleButton.focus({ preventScroll: true });
+      }
+
+      const next = getMissingRow();
+      if (next && next !== row) {
+        setRowOpen(next, true);
+        if (guidanceActive) {
+          setHint(next, true);
+          scrollToRow(next);
+          focusRowOptions(next);
+        }
+      } else if (!next) {
+        guidanceActive = false;
+      }
+
+      renderAll();
     });
 
+    // Missing choice: no alert(), point the customer to the row instead. Capture phase runs
+    // before WooCommerce's delegated jQuery handler (which would show the alert).
     if (form) {
-      form.addEventListener('change', () => {
-        window.setTimeout(() => {
-          updateOptionAvailability();
-          syncRowsFromSelects();
-        }, 20);
-      });
+      let pendingAdd = false;
+      form.addEventListener('click', (event) => {
+        const button = event.target.closest('.single_add_to_cart_button');
+        if (!button || !form.contains(button)) {
+          return;
+        }
 
-      const resetLink = form.querySelector('.reset_variations');
-      if (resetLink) {
-        resetLink.addEventListener('click', () => {
-          window.setTimeout(() => {
-            updateOptionAvailability();
-            syncRowsFromSelects();
-          }, 20);
-        });
+        const state = getState();
+        if (state.complete && !button.classList.contains('disabled')) {
+          return;
+        }
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        if (!state.complete) {
+          focusMissing();
+          return;
+        }
+
+        // Variation found, but WooCommerce enables the button ~300 ms later: add once it does.
+        if (!pendingAdd && window.jQuery) {
+          pendingAdd = true;
+          window.jQuery(form).one('show_variation reset_data', (showEvent) => {
+            window.setTimeout(() => {
+              pendingAdd = false;
+              if (showEvent.type === 'show_variation' && getState().complete && !button.classList.contains('disabled')) {
+                button.click();
+              }
+            }, 0);
+          });
+        }
+      }, true);
+
+      form.addEventListener('submit', (event) => {
+        if (getState().complete) {
+          return;
+        }
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        focusMissing();
+      }, true);
+
+      form.addEventListener('change', renderAll);
+      if (window.jQuery) {
+        window.jQuery(form).on('woocommerce_update_variation_values found_variation reset_data hide_variation show_variation wc_variation_form', renderAll);
       }
     }
 
-    if (window.jQuery && form) {
-      window.jQuery(form).on('woocommerce_update_variation_values found_variation reset_data', () => {
-        updateOptionAvailability();
-        syncRowsFromSelects();
-      });
+    if (thwepoTable) {
+      thwepoTable.addEventListener('change', renderAll);
     }
 
-    if (typeof mobileSelectorQuery.addEventListener === 'function') {
-      mobileSelectorQuery.addEventListener('change', () => {
-        pendingSelections = new Map(appliedSelections);
-        syncRowsFromSelects();
-      });
-    } else if (typeof mobileSelectorQuery.addListener === 'function') {
-      mobileSelectorQuery.addListener(() => {
-        pendingSelections = new Map(appliedSelections);
-        syncRowsFromSelects();
-      });
-    }
+    // THWEPO swatch fields: keep the field's own default, otherwise preselect the first option.
+    rows.filter(isThwepoRow).forEach((row) => {
+      if (getRowValue(row)) {
+        const value = getRowValue(row);
+        const button = getOptionButton(row, value);
+        const rawPrice = button ? parseFloat(button.getAttribute('data-option-price') || '0') : 0;
+        thwepoExtraPrices.set(row.getAttribute('data-attribute-key') || '', isNaN(rawPrice) ? 0 : rawPrice);
+        return;
+      }
+
+      const first = row.querySelector('[data-selector-option="1"]:not(:disabled)');
+      if (first) {
+        chooseThwepoValue(row, first.getAttribute('data-option-value') || '');
+      }
+    });
+    updateThwepoDisplayPrice();
 
     // swatches.js may draw the size glyphs after this script ran; refresh the previews then.
-    document.addEventListener('sawerna:size-glyphs-ready', () => {
-      syncRowsFromSelects();
-    });
+    document.addEventListener('sawerna:size-glyphs-ready', renderAll);
 
-    updateOptionAvailability();
-    syncRowsFromSelects();
+    // Initial state: first missing row open, otherwise the first row.
+    rows.forEach(renderRow);
+    const initialRow = getMissingRow() || interactiveRows[0] || null;
+    if (initialRow && interactiveRows.includes(initialRow)) {
+      setRowOpen(initialRow, true);
+    }
+    selectorsRoot.classList.add('is-enhanced');
+    renderAll();
+    // WooCommerce initialises the form ~100 ms after DOM ready; send the settled state once more
+    // (forced) so listeners registered by later scripts get it too.
+    window.setTimeout(() => {
+      rows.forEach(renderRow);
+      emitSelection(true);
+    }, 400);
+
+    selectionApi = { focusMissing, getState };
+  }
+
+  // Products without option rows (simple products): same contract, always complete.
+  if (!selectionApi && purchaseForm) {
+    const getSimpleState = () => ({
+      complete: true,
+      missingLabel: null,
+      missingKey: null,
+      missingText: null,
+      variationId: null,
+      priceHtml: topPrice ? topPrice.innerHTML.trim() || null : null,
+      selections: {},
+    });
+    selectionApi = { focusMissing: () => {}, getState: getSimpleState };
+    const emitSimple = () => purchaseForm.dispatchEvent(new CustomEvent('sawerna:selection-change', { bubbles: true, detail: getSimpleState() }));
+    if (document.readyState === 'complete') {
+      window.setTimeout(emitSimple, 0);
+    } else {
+      document.addEventListener('DOMContentLoaded', () => window.setTimeout(emitSimple, 0), { once: true });
+    }
+  }
+
+  if (selectionApi) {
+    window.SawernaProductSelection = selectionApi;
   }
 
   const gallery = document.querySelector('[data-single-product-gallery="1"]');
@@ -1258,11 +1345,17 @@
     const galleryCount = gallery.querySelector('[data-gallery-count="1"]');
     const galleryCountText = gallery.querySelector('[data-gallery-count-text="1"]');
     const galleryProgress = gallery.querySelector('[data-gallery-progress="1"]');
-    const thumbs = Array.from(gallery.querySelectorAll('[data-gallery-thumb="1"]'));
+    let thumbs = Array.from(gallery.querySelectorAll('[data-gallery-thumb="1"]'));
     const lightbox = gallery.querySelector('[data-gallery-lightbox="1"]');
     const lightboxImage = lightbox ? lightbox.querySelector('[data-gallery-lightbox-image]') : null;
     const lightboxThumbTrack = lightbox ? lightbox.querySelector('.sawerna-single-product__lightbox-thumbs') : null;
-    const lightboxThumbs = lightbox ? Array.from(lightbox.querySelectorAll('[data-gallery-lightbox-thumb="1"]')) : [];
+    let lightboxThumbs = lightbox ? Array.from(lightbox.querySelectorAll('[data-gallery-lightbox-thumb="1"]')) : [];
+    // Variation galleries (variation.sawerna_gallery) rebuild the thumbnails; the product's own set is kept for reset.
+    const originalThumbsHtml = thumbsContainer ? thumbsContainer.innerHTML : '';
+    const lightboxThumbTrackEl = lightbox ? lightbox.querySelector('.sawerna-single-product__lightbox-thumbs') : null;
+    const originalLightboxThumbsHtml = lightboxThumbTrackEl ? lightboxThumbTrackEl.innerHTML : '';
+    const thumbImageSizes = '(max-width: 767px) 44px, 100px';
+    let galleryKey = 'product';
     const closeButton = lightbox ? lightbox.querySelector('[data-gallery-close="1"]') : null;
     const prevButton = lightbox ? lightbox.querySelector('[data-gallery-nav="prev"]') : null;
     const nextButton = lightbox ? lightbox.querySelector('[data-gallery-nav="next"]') : null;
@@ -1590,11 +1683,93 @@
       syncLightboxImage(nextIndex);
     };
 
-    thumbs.forEach((thumb, index) => {
-      thumb.addEventListener('click', () => {
-        syncImage(index);
+    if (thumbsContainer) {
+      thumbsContainer.addEventListener('click', (event) => {
+        const thumb = event.target.closest('[data-gallery-thumb="1"]');
+        const index = thumb ? thumbs.indexOf(thumb) : -1;
+        if (index >= 0) {
+          syncImage(index);
+        }
       });
-    });
+    }
+
+    const updateGalleryNav = () => {
+      const several = thumbs.length > 1;
+      [mainPrevButton, mainNextButton, galleryCount].forEach((element) => {
+        if (element) {
+          element.hidden = !several;
+        }
+      });
+    };
+
+    const buildGalleryButton = (item, className, dataName, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = className;
+      button.setAttribute(dataName, '1');
+      button.setAttribute('data-image-id', String(item.id || ''));
+      button.setAttribute('data-full-src', item.full_src || '');
+      button.setAttribute('data-full-srcset', item.full_srcset || '');
+      button.setAttribute('data-full-sizes', dataName === 'data-gallery-thumb' ? mainGallerySizes : '100vw');
+      button.setAttribute('data-alt', item.alt || '');
+      button.setAttribute('aria-pressed', index === 0 ? 'true' : 'false');
+      if (dataName === 'data-gallery-lightbox-thumb') {
+        button.setAttribute('data-lightbox-index', String(index));
+      }
+      if (index === 0) {
+        button.classList.add('is-active');
+      }
+      const img = document.createElement('img');
+      img.alt = '';
+      img.decoding = 'async';
+      img.loading = 'lazy';
+      if (dataName === 'data-gallery-thumb') {
+        img.src = item.thumb_src || item.full_src || '';
+        if (item.thumb_srcset) {
+          img.srcset = item.thumb_srcset;
+          if (thumbImageSizes) {
+            img.sizes = thumbImageSizes;
+          }
+        }
+      } else {
+        img.src = item.small_src || item.thumb_src || item.full_src || '';
+      }
+      button.appendChild(img);
+      return button;
+    };
+
+    // Replace the thumbnails with a variation's images (null = the product's own images).
+    const setGalleryItems = (items) => {
+      const key = items ? items.map((item) => item.id).join(',') : 'product';
+      if (key !== galleryKey) {
+        galleryKey = key;
+        if (thumbsContainer) {
+          if (items) {
+            thumbsContainer.replaceChildren(...items.map((item, index) => buildGalleryButton(item, 'sawerna-single-product__thumb', 'data-gallery-thumb', index)));
+          } else {
+            thumbsContainer.innerHTML = originalThumbsHtml;
+          }
+          thumbs = Array.from(thumbsContainer.querySelectorAll('[data-gallery-thumb="1"]'));
+        }
+        if (lightboxThumbTrackEl) {
+          if (temporaryLightboxThumb) {
+            temporaryLightboxThumb.remove();
+            temporaryLightboxThumb = null;
+          }
+          if (items) {
+            lightboxThumbTrackEl.replaceChildren(...items.map((item, index) => buildGalleryButton(item, 'sawerna-single-product__lightbox-thumb', 'data-gallery-lightbox-thumb', index)));
+          } else {
+            lightboxThumbTrackEl.innerHTML = originalLightboxThumbsHtml;
+          }
+          lightboxThumbs = Array.from(lightboxThumbTrackEl.querySelectorAll('[data-gallery-lightbox-thumb="1"]'));
+        }
+        updateGalleryNav();
+        gallery.dispatchEvent(new CustomEvent('sawerna:gallery-change', { bubbles: true, detail: { key } }));
+      }
+      temporaryVariationImage = null;
+      syncImage(0);
+      syncThumbWindow(0, true);
+    };
 
     if (main) {
       main.addEventListener('click', openLightbox);
@@ -1626,19 +1801,17 @@
       nextButton.addEventListener('click', () => navigateLightbox(1));
     }
 
-    lightboxThumbs.forEach((thumb) => {
-      thumb.addEventListener('click', () => {
-        const index = parseInt(thumb.getAttribute('data-lightbox-index') || '0', 10);
-        const offsetIndex = temporaryVariationImage ? index + 1 : index;
-        syncLightboxImage(offsetIndex);
-      });
-    });
-
     if (lightboxThumbTrack) {
       lightboxThumbTrack.addEventListener('click', (event) => {
         const tempThumb = event.target.closest('[data-gallery-lightbox-temp="1"]');
         if (tempThumb) {
           syncLightboxImage(0);
+          return;
+        }
+        const thumb = event.target.closest('[data-gallery-lightbox-thumb="1"]');
+        if (thumb) {
+          const index = lightboxThumbs.indexOf(thumb);
+          syncLightboxImage(temporaryVariationImage ? index + 1 : index);
         }
       });
     }
@@ -1685,6 +1858,16 @@
 
     if (window.jQuery && variationForm) {
       window.jQuery(variationForm).on('found_variation', (event, variation) => {
+        // Variation with its own image or gallery: rebuild the slides (variation image first, large size).
+        if (variation && Array.isArray(variation.sawerna_gallery) && variation.sawerna_gallery.length) {
+          setGalleryItems(variation.sawerna_gallery);
+          return;
+        }
+
+        if (galleryKey !== 'product') {
+          setGalleryItems(null);
+        }
+
         const matchedIndex = findThumbIndexByVariation(variation);
 
         if (matchedIndex >= 0) {
@@ -1698,6 +1881,9 @@
       });
 
       window.jQuery(variationForm).on('reset_data', () => {
+        if (galleryKey !== 'product') {
+          setGalleryItems(null);
+        }
         syncImage(defaultIndex);
       });
     }

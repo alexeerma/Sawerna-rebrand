@@ -1,0 +1,1618 @@
+/**
+ * Product page design after the client prototype (plans/poevaade/eelvaade/{brand,product,store}.css).
+ * Loaded only when "Uus kujundus" is on (body.sawerna-pp-design). Builds on single-product.css and
+ * single-product-extras.css; markup and JS hooks stay the same.
+ *
+ * Colours: prototype tokens.css (#000, #95955F, #D3AC2C, #E1E1E1); Inter as in the theme.
+ */
+
+.sawerna-pp-design {
+  --pp-ink: #111;
+  --pp-muted: #595959;
+  --pp-edge: #e1e1e1;
+  --pp-edge-soft: #eaeaea;
+  --pp-green: #95955f;
+  --pp-stock-ink: #3b5c3c;
+  --pp-stock-dot: #648351;
+  --pp-hint-bg: #f6f4ec;
+  --pp-focus: #333;
+}
+
+/* ---------- Layout ---------- */
+
+.sawerna-pp-design .sawerna-single-product__container {
+  max-width: 1232px;
+  padding-top: 8px;
+}
+
+.sawerna-pp-design .sawerna-single-product__hero {
+  grid-template-columns: minmax(0, 1.35fr) minmax(360px, 1fr);
+  gap: clamp(32px, 4.4vw, 70px);
+}
+
+.sawerna-pp-design .sawerna-single-product__gallery {
+  width: 100%;
+  position: sticky;
+  top: 24px;
+}
+
+.sawerna-pp-design .sawerna-single-product__summary:focus {
+  outline: none;
+}
+
+/* ---------- Gallery ---------- */
+
+.sawerna-pp-design .sawerna-single-product__main-image {
+  width: 100%;
+  aspect-ratio: 1.04;
+  border: 1px solid var(--pp-edge);
+  background: #fff;
+}
+
+.sawerna-pp-design .sawerna-single-product__main-image:focus-visible {
+  outline: 2px solid var(--pp-focus);
+  outline-offset: 3px;
+}
+
+.sawerna-pp-design .sawerna-single-product__main-image img {
+  padding: 4%;
+  box-sizing: border-box;
+}
+
+.sawerna-pp-design .sawerna-single-product__main-arrow {
+  width: 44px;
+  height: 44px;
+  background: #fff;
+  box-shadow: none;
+}
+
+.sawerna-pp-design .sawerna-single-product__main-arrow:hover,
+.sawerna-pp-design .sawerna-single-product__main-arrow:focus-visible {
+  background: #fff;
+  transform: translateY(-50%);
+  outline: 1px solid var(--pp-ink);
+}
+
+.sawerna-pp-design .sawerna-single-product__main-arrow--prev {
+  left: 12px;
+}
+
+.sawerna-pp-design .sawerna-single-product__main-arrow--next {
+  right: 12px;
+}
+
+.sawerna-pp-design .sawerna-single-product__gallery-count {
+  display: none;
+}
+
+.sawerna-pp-gallery-note {
+  margin: 8px 0 0;
+  color: var(--pp-ink);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.sawerna-pp-gallery-note[hidden] {
+  display: none;
+}
+
+.sawerna-pp-design .sawerna-single-product__thumbs {
+  gap: 10px;
+  margin-top: 14px;
+  padding: 2px;
+}
+
+.sawerna-pp-design .sawerna-single-product__thumb {
+  flex: 0 0 72px;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 1px solid var(--pp-edge);
+  border-radius: 0;
+  background: #fff;
+}
+
+.sawerna-pp-design .sawerna-single-product__thumb[hidden] {
+  display: none;
+}
+
+.sawerna-pp-design .sawerna-single-product__thumb:after {
+  display: none;
+}
+
+.sawerna-pp-design .sawerna-single-product__thumb.is-active {
+  border: 2px solid var(--pp-ink);
+}
+
+.sawerna-pp-design .sawerna-single-product__thumb img {
+  object-fit: contain;
+}
+
+/* ---------- Title area ---------- */
+
+.sawerna-pp-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sawerna-pp-design .sawerna-pp-title-row .sawerna-single-product__title {
+  margin: 0;
+  font-size: clamp(26px, 2.4vw, 34px);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.sawerna-pp-title-row__like {
+  flex: 0 0 auto;
+  margin: -4px -8px 0 0;
+}
+
+.sawerna-pp-title-row__like .sawerna-wishlist-button {
+  position: static;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.sawerna-pp-title-row__like .sawerna-wishlist-button svg {
+  width: 21px;
+  height: 21px;
+}
+
+.sawerna-pp-dimension {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--pp-ink);
+}
+
+.sawerna-pp-short {
+  margin: 18px 0 0;
+}
+
+.sawerna-pp-short__text p {
+  max-width: 48ch;
+  margin: 0 0 6px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.sawerna-pp-short__more,
+.sawerna-pp-story__back-link,
+.sawerna-pp-story__link,
+.sawerna-pp-related-all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pp-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.sawerna-pp-short__more:hover,
+.sawerna-pp-story__back-link:hover,
+.sawerna-pp-story__link:hover,
+.sawerna-pp-related-all:hover {
+  color: var(--pp-green);
+}
+
+.sawerna-pp-design .sawerna-single-product__summary.has-story .sawerna-single-product__sku {
+  display: none;
+}
+
+.sawerna-pp-design .sawerna-single-product__sku {
+  color: var(--pp-muted);
+  font-size: 13px;
+}
+
+/* ---------- Option rows ---------- */
+
+.sawerna-pp-design .sawerna-single-product__selectors {
+  margin-top: 16px;
+  border-top: 1px solid var(--pp-edge);
+}
+
+.sawerna-pp-colors + .sawerna-single-product__selectors,
+.sawerna-pp-design .sawerna-pp-colors + * .sawerna-single-product__features {
+  border-top: 0;
+}
+
+.sawerna-pp-design .sawerna-single-product__features {
+  margin: 0;
+}
+
+.sawerna-pp-design .sawerna-single-product__option-row {
+  border-bottom: 1px solid var(--pp-edge-soft);
+}
+
+.sawerna-pp-design .sawerna-single-product__feature-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 9px 0;
+  border: 0;
+  background: transparent;
+  color: var(--pp-ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+
+.sawerna-pp-design .sawerna-single-product__feature-header,
+.sawerna-pp-design .sawerna-single-product__feature-body,
+.sawerna-pp-design .sawerna-single-product__feature-content {
+  display: contents;
+}
+
+.sawerna-pp-design .sawerna-single-product__feature-title-wrap {
+  order: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sawerna-pp-design .sawerna-single-product__feature-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.sawerna-pp-design .sawerna-single-product__feature-icon {
+  order: 2;
+  display: none;
+  width: 40px;
+  height: 32px;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.sawerna-pp-design .sawerna-single-product__feature-icon:has(img) {
+  display: block;
+}
+
+.sawerna-pp-design .sawerna-single-product__feature-icon img {
+  object-fit: contain;
+}
+
+.sawerna-pp-design .sawerna-single-product__feature-value {
+  order: 3;
+  margin-left: 0;
+  color: #545454;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: right;
+}
+
+.sawerna-pp-design .sawerna-single-product__feature-icon:has(img) ~ .sawerna-single-product__feature-value,
+.sawerna-pp-design .sawerna-single-product__feature-body:has(.sawerna-single-product__feature-icon img) .sawerna-single-product__feature-value {
+  margin-left: 0;
+}
+
+.sawerna-pp-design .sawerna-single-product__feature-detail {
+  order: 4;
+  color: #545454;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.sawerna-pp-design .sawerna-single-product__feature-detail::before {
+  content: "· ";
+}
+
+.sawerna-pp-design .sawerna-single-product__feature-arrow {
+  order: 5;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  border-radius: 0;
+  background: none;
+}
+
+.sawerna-pp-design .sawerna-single-product__feature-row--selector:hover .sawerna-single-product__feature-arrow,
+.sawerna-pp-design .sawerna-single-product__feature-row--selector:focus-visible .sawerna-single-product__feature-arrow,
+.sawerna-pp-design .sawerna-single-product__feature-row--selector.is-active .sawerna-single-product__feature-arrow {
+  background: none;
+  transform: none;
+}
+
+.sawerna-pp-design .sawerna-single-product__feature-arrow img {
+  display: none;
+}
+
+.sawerna-pp-design .sawerna-single-product__feature-arrow::before {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: 3px auto 0;
+  border-right: 1.5px solid #333;
+  border-bottom: 1.5px solid #333;
+  transform: rotate(45deg);
+  transition: transform 0.18s ease, margin 0.18s ease;
+}
+
+.sawerna-pp-design .sawerna-single-product__option-row.is-open .sawerna-single-product__feature-arrow::before {
+  margin-top: 7px;
+  transform: rotate(-135deg);
+}
+
+.sawerna-pp-design .sawerna-single-product__option-row.is-open .sawerna-single-product__feature-icon {
+  display: none;
+}
+
+.sawerna-pp-design .sawerna-single-product__feature-row--selector:hover .sawerna-single-product__feature-value {
+  color: var(--pp-ink);
+}
+
+.sawerna-pp-design .sawerna-single-product__feature-row--selector:focus-visible {
+  outline: 2px solid var(--pp-focus);
+  outline-offset: 3px;
+}
+
+.sawerna-pp-design .sawerna-single-product__option-row.is-empty .sawerna-single-product__feature-body {
+  margin: 0;
+}
+
+/* Open row: tiles with a thin line under the active one. */
+.sawerna-pp-design .sawerna-single-product__option-panel {
+  padding: 0 0 16px;
+}
+
+.sawerna-pp-design .sawerna-single-product__option-hint {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  background: var(--pp-hint-bg);
+  color: #24231b;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.sawerna-pp-design .sawerna-single-product__option-hint[hidden] {
+  display: none;
+}
+
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-options.sawerna-single-product__selector-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 14px 12px;
+  width: 100%;
+}
+
+.sawerna-pp-design .sawerna-single-product__selector-options--image,
+.sawerna-pp-design .has-option-photos .sawerna-single-product__selector-options {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 0 7px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--pp-muted);
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(100%, 84px);
+  height: 1px;
+  background: transparent;
+  transform: translateX(-50%);
+}
+
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option]:hover,
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option]:focus-visible,
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option].is-selected,
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option][aria-pressed="true"] {
+  border: 0;
+  box-shadow: none;
+  color: var(--pp-ink);
+}
+
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option][aria-pressed="true"]::after {
+  background: currentColor;
+}
+
+@media (hover: hover) {
+  .sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option][aria-pressed="false"]:hover::after {
+    background: #aaa;
+  }
+}
+
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option]:focus-visible {
+  outline: 2px solid var(--pp-focus);
+  outline-offset: 3px;
+}
+
+.sawerna-pp-design .sawerna-single-product__option-row.is-empty .sawerna-single-product__selector-option[data-selector-option] {
+  color: var(--pp-ink);
+  font-weight: 500;
+}
+
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option].is-unavailable {
+  color: #8a8a8a;
+}
+
+.sawerna-pp-design .sawerna-single-product__selector-option-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  background: transparent;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+/* Text-only options (sizes, firmness): no media box, no size glyph. */
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option] .sawerna-single-product__selector-option-media.has-size-glyph {
+  display: none;
+}
+
+.sawerna-pp-design .sawerna-single-product__selector-option-media:not(:has(img)):not(:has(.sawerna-single-product__selector-option-color)) {
+  display: none;
+}
+
+.sawerna-pp-design .sawerna-single-product__selector-option-media img {
+  width: 100%;
+  height: 41px;
+  object-fit: cover;
+}
+
+.sawerna-pp-design .sawerna-single-product__selector-option-color {
+  display: block;
+  width: 100%;
+  height: 41px;
+}
+
+/* Product photo of the matching variation (single-product-design.js). */
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option].has-photo .sawerna-single-product__selector-option-media > :not(.sawerna-pp-option-photo) {
+  display: none;
+}
+
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option].has-photo .sawerna-single-product__selector-option-media img.sawerna-pp-option-photo {
+  height: clamp(64px, 7vw, 96px);
+  object-fit: contain;
+}
+
+.sawerna-pp-design .sawerna-single-product__selector-option-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+}
+
+.sawerna-pp-design .sawerna-single-product__selector-option-label {
+  color: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option][aria-pressed="true"] .sawerna-single-product__selector-option-label {
+  font-weight: 500;
+}
+
+.sawerna-pp-design .sawerna-single-product__selector-option-detail {
+  color: #5f5f5f;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.sawerna-pp-design .sawerna-single-product__option-status:not([hidden]) {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+
+/* ---------- Colour products row ---------- */
+
+.sawerna-pp-colors {
+  margin-top: 16px;
+  padding-bottom: 16px;
+  border-top: 1px solid var(--pp-edge);
+  border-bottom: 1px solid var(--pp-edge-soft);
+}
+
+.sawerna-pp-colors + .sawerna-single-product__selectors {
+  margin-top: 0;
+}
+
+.sawerna-pp-colors__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 9px 0;
+  font-size: 15px;
+}
+
+.sawerna-pp-colors__title {
+  font-weight: 500;
+}
+
+.sawerna-pp-colors__current {
+  color: #545454;
+  font-size: 14px;
+  text-align: right;
+}
+
+.sawerna-pp-colors__tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--sawerna-tiles, 3), minmax(0, 146px));
+  gap: 14px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sawerna-pp-colors__tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 7px;
+  color: var(--pp-muted);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+}
+
+.sawerna-pp-colors__tile::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(100%, 84px);
+  height: 1px;
+  background: transparent;
+  transform: translateX(-50%);
+}
+
+.sawerna-pp-colors__tile[aria-current="page"],
+.sawerna-pp-colors__tile:hover {
+  color: var(--pp-ink);
+}
+
+.sawerna-pp-colors__tile[aria-current="page"]::after {
+  background: currentColor;
+}
+
+.sawerna-pp-colors__tile:focus-visible {
+  outline: 2px solid var(--pp-focus);
+  outline-offset: 3px;
+}
+
+.sawerna-pp-colors__media {
+  display: block;
+  width: 100%;
+  height: clamp(64px, 7vw, 101px);
+}
+
+.sawerna-pp-colors__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sawerna-pp-colors__name {
+  margin-top: 4px;
+}
+
+.sawerna-pp-colors__tile[aria-current="page"] .sawerna-pp-colors__name {
+  font-weight: 500;
+}
+
+.sawerna-pp-colors__code {
+  font-size: 13px;
+  color: #5f5f5f;
+}
+
+/* ---------- Fabric help (link style) ---------- */
+
+.sawerna-pp-design .sawerna-pp-fabric-help {
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 6px 0;
+  background: none;
+}
+
+.sawerna-pp-design .sawerna-pp-fabric-help__media {
+  display: none;
+}
+
+.sawerna-pp-design .sawerna-pp-fabric-help__button {
+  font-size: 14px;
+  font-weight: 400;
+  text-decoration-color: #9c9c9c;
+  text-underline-offset: 3px;
+}
+
+.sawerna-pp-design .sawerna-pp-fabric-help__text {
+  color: var(--pp-muted);
+  font-size: 14px;
+}
+
+/* ---------- Price, availability, services ---------- */
+
+.sawerna-pp-design .sawerna-single-product__price-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 20px 0 0;
+}
+
+.sawerna-pp-design .sawerna-single-product__price-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.sawerna-pp-design .sawerna-single-product__price,
+.sawerna-pp-design .sawerna-single-product__price .price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.sawerna-pp-design .sawerna-single-product__price ins {
+  order: 1;
+  text-decoration: none;
+}
+
+.sawerna-pp-design .sawerna-single-product__price del {
+  order: 2;
+  color: var(--pp-muted);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.sawerna-pp-design .sawerna-single-product__price del .woocommerce-Price-amount,
+.sawerna-pp-design .sawerna-single-product__price del bdi {
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.sawerna-pp-design .sawerna-pp-sale-badge {
+  padding: 3px 7px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 0;
+}
+
+.sawerna-pp-availability {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 0 auto;
+  color: var(--pp-ink);
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: right;
+}
+
+.sawerna-pp-availability__dot {
+  display: none;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pp-stock-dot);
+}
+
+.sawerna-pp-availability.is-instock {
+  color: var(--pp-stock-ink);
+  font-weight: 500;
+}
+
+.sawerna-pp-availability.is-instock .sawerna-pp-availability__dot {
+  display: block;
+}
+
+.sawerna-pp-availability.is-outofstock {
+  color: var(--pp-muted);
+}
+
+.sawerna-pp-service {
+  margin: 10px 0 0;
+}
+
+.sawerna-pp-service__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--pp-ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+div.sawerna-pp-service__row {
+  cursor: default;
+}
+
+a.sawerna-pp-service__row:hover .sawerna-pp-service__text,
+button.sawerna-pp-service__row:hover .sawerna-pp-service__text {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.sawerna-pp-service__row:focus-visible {
+  outline: 2px solid var(--pp-focus);
+  outline-offset: 2px;
+}
+
+.sawerna-pp-service__icon {
+  flex: none;
+}
+
+.sawerna-pp-service__text {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  min-width: 0;
+}
+
+.sawerna-pp-service__muted {
+  color: var(--pp-muted);
+}
+
+.sawerna-pp-service__chevron {
+  flex: none;
+  margin-left: auto;
+}
+
+/* ---------- Buy button ---------- */
+
+.sawerna-pp-design .sawerna-single-product__purchase {
+  margin-top: 16px;
+}
+
+.sawerna-pp-design .sawerna-single-product__purchase form.cart,
+.sawerna-pp-design .sawerna-single-product__purchase .woocommerce-variation-add-to-cart {
+  gap: 10px;
+}
+
+.sawerna-pp-design .sawerna-single-product__purchase .quantity input.qty,
+.sawerna-pp-design .sawerna-single-product__purchase .quantity .minus,
+.sawerna-pp-design .sawerna-single-product__purchase .quantity .plus {
+  height: 56px;
+  background: #fff;
+  border-color: var(--pp-edge);
+  color: var(--pp-ink);
+}
+
+.sawerna-pp-design .sawerna-single-product__purchase .quantity input.qty {
+  width: 44px;
+  font-size: 16px;
+}
+
+.sawerna-pp-design .sawerna-single-product__purchase .quantity .minus,
+.sawerna-pp-design .sawerna-single-product__purchase .quantity .plus {
+  width: 34px;
+}
+
+.sawerna-pp-design .sawerna-single-product__purchase button.single_add_to_cart_button {
+  flex: 1 1 200px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 12px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-transform: none;
+  white-space: normal;
+}
+
+.sawerna-pp-design .sawerna-single-product__purchase button.single_add_to_cart_button:focus-visible {
+  outline: 2px solid var(--pp-ink);
+  outline-offset: 3px;
+}
+
+.sawerna-pp-design .sawerna-pp-contact__trigger {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin: 6px 0 4px;
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.sawerna-pp-design .sawerna-pp-contact__trigger:hover span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Collapsible rows in the buy column ---------- */
+
+.sawerna-pp-design .sawerna-pp-summary-details {
+  margin-top: 16px;
+  border-top: 1px solid var(--pp-edge);
+}
+
+.sawerna-pp-summary-details__jump {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--pp-edge);
+  color: var(--pp-ink);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.sawerna-pp-design .sawerna-pp-summary-details .sawerna-pp-details__item {
+  border-bottom: 1px solid var(--pp-edge);
+}
+
+.sawerna-pp-design .sawerna-pp-summary-details .sawerna-pp-details__summary {
+  padding: 18px 0;
+  color: var(--pp-ink);
+  font-size: 16px;
+}
+
+.sawerna-pp-summary-details__jump:hover span,
+.sawerna-pp-design .sawerna-pp-summary-details .sawerna-pp-details__summary:hover span {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.sawerna-pp-summary-details__jump:focus-visible {
+  outline: 2px solid var(--pp-focus);
+  outline-offset: 2px;
+}
+
+.sawerna-pp-design .sawerna-pp-summary-details .sawerna-pp-details__item > .sawerna-pp-details__content {
+  padding: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.sawerna-pp-summary-details__rooms {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.sawerna-pp-summary-details__rooms li span {
+  display: block;
+  color: var(--pp-muted);
+}
+
+.sawerna-pp-design .sawerna-single-product__pdf,
+.sawerna-pp-design .sawerna-single-product__meta {
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+/* ---------- Long description story + fact sheet ---------- */
+
+.sawerna-pp-story {
+  margin-top: 72px;
+  scroll-margin-top: 24px;
+}
+
+.sawerna-pp-story:focus,
+.sawerna-pp-facts:focus {
+  outline: none;
+}
+
+.sawerna-pp-story__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 40px;
+  padding: 18px 0;
+  border-block: 1px solid var(--pp-edge);
+}
+
+.sawerna-pp-story__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.sawerna-pp-story__back-link {
+  min-height: 44px;
+}
+
+.sawerna-pp-story__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  gap: clamp(36px, 8vw, 130px);
+  align-items: start;
+}
+
+.sawerna-pp-story__layout.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sawerna-pp-story__copy {
+  max-width: 72ch;
+  overflow-wrap: break-word;
+}
+
+.sawerna-pp-story__product {
+  margin: 0 0 20px;
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+}
+
+.sawerna-pp-design .sawerna-pp-story__copy > .sawerna-pp-details__content {
+  max-width: none;
+  color: var(--pp-ink);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.sawerna-pp-story__copy .sawerna-pp-details__content h2 {
+  margin: 40px 0 20px;
+  font-size: clamp(22px, 2.2vw, 28px);
+  line-height: 1.28;
+}
+
+.sawerna-pp-story__copy .sawerna-pp-details__content h3,
+.sawerna-pp-story__copy .sawerna-pp-details__content h4 {
+  margin: 32px 0 12px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.32;
+}
+
+.sawerna-pp-story__copy .sawerna-pp-details__content > :first-child {
+  margin-top: 0;
+}
+
+.sawerna-pp-story__copy .sawerna-pp-details__content p,
+.sawerna-pp-story__copy .sawerna-pp-details__content ul,
+.sawerna-pp-story__copy .sawerna-pp-details__content ol {
+  margin: 0 0 17px;
+}
+
+.sawerna-pp-story__copy .sawerna-pp-details__content ul,
+.sawerna-pp-story__copy .sawerna-pp-details__content ol {
+  padding-left: 22px;
+}
+
+.sawerna-pp-story__copy .sawerna-pp-details__content li + li {
+  margin-top: 8px;
+}
+
+.sawerna-pp-story__copy .sawerna-pp-details__content img {
+  max-width: 100%;
+  height: auto;
+}
+
+.sawerna-pp-facts {
+  padding: 24px 0 16px;
+  border-block: 1px solid var(--pp-edge);
+  scroll-margin-top: 24px;
+}
+
+.sawerna-pp-facts__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.sawerna-pp-facts__list {
+  margin: 16px 0;
+}
+
+.sawerna-pp-facts__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--pp-edge);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.sawerna-pp-facts__row[hidden] {
+  display: none;
+}
+
+.sawerna-pp-facts__row dt {
+  color: var(--pp-ink);
+  font-weight: 400;
+}
+
+.sawerna-pp-facts__row dd {
+  margin: 0;
+  font-weight: 500;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.sawerna-pp-story__link {
+  min-height: 44px;
+}
+
+.sawerna-pp-story__image {
+  margin: 32px 0 0;
+  aspect-ratio: 1.18;
+}
+
+.sawerna-pp-story__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sawerna-pp-story__back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 28px;
+  padding: 0 22px;
+  border: 1px solid var(--pp-ink);
+  color: var(--pp-ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.sawerna-pp-story__back:hover {
+  background: var(--pp-ink);
+  color: #fff;
+}
+
+.sawerna-pp-story__back:focus-visible,
+.sawerna-pp-story__back-link:focus-visible,
+.sawerna-pp-short__more:focus-visible,
+.sawerna-pp-story__link:focus-visible {
+  outline: 2px solid var(--pp-focus);
+  outline-offset: 3px;
+}
+
+/* ---------- Related ---------- */
+
+.sawerna-pp-design .sawerna-single-product__related-header {
+  flex-wrap: wrap;
+}
+
+.sawerna-pp-design .sawerna-single-product__related-title {
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.sawerna-pp-related-all {
+  margin-left: auto;
+}
+
+.sawerna-pp-related-all + .sawerna-single-product__related-nav {
+  margin-left: 12px;
+}
+
+/* ---------- Tablet / phone ---------- */
+
+@media (max-width: 1024px) {
+  .sawerna-pp-design .sawerna-single-product__hero {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr);
+    gap: 32px;
+  }
+
+  .sawerna-pp-story__layout {
+    grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+    gap: 34px;
+  }
+}
+
+@media (max-width: 760px) {
+  .sawerna-pp-design .sawerna-single-product__hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .sawerna-pp-design .sawerna-single-product__gallery {
+    position: static;
+  }
+
+  .sawerna-pp-design .sawerna-single-product__main-image {
+    aspect-ratio: 1.26;
+  }
+
+  .sawerna-pp-gallery-note {
+    margin-top: 5px;
+    font-size: 12px;
+  }
+
+  .sawerna-pp-design .sawerna-single-product__thumbs {
+    gap: 8px;
+    margin-top: 7px;
+  }
+
+  .sawerna-pp-design .sawerna-single-product__thumb {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .sawerna-pp-design .sawerna-pp-title-row {
+    align-items: center;
+  }
+
+  .sawerna-pp-design .sawerna-pp-title-row .sawerna-single-product__title {
+    font-size: clamp(20px, 5.4vw, 24px);
+    line-height: 1.25;
+  }
+
+  .sawerna-pp-dimension {
+    margin-top: 2px;
+    font-size: 14px;
+  }
+
+  .sawerna-pp-short {
+    margin: 4px 0 0;
+  }
+
+  .sawerna-pp-short__text {
+    display: none;
+  }
+
+  .sawerna-pp-short__more {
+    min-height: 38px;
+  }
+
+  .sawerna-pp-design .sawerna-single-product__selectors,
+  .sawerna-pp-colors {
+    margin-top: 8px;
+  }
+
+  .sawerna-pp-design .sawerna-single-product__feature-row,
+  .sawerna-pp-colors__head {
+    min-height: 52px;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .sawerna-pp-design .sawerna-single-product__feature-title {
+    font-size: 14px;
+  }
+
+  .sawerna-pp-design .sawerna-single-product__feature-value,
+  .sawerna-pp-design .sawerna-single-product__feature-detail,
+  .sawerna-pp-colors__current {
+    font-size: 13px;
+  }
+
+  .sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-options.sawerna-single-product__selector-options {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 104px), 1fr));
+    gap: 12px 8px;
+  }
+
+  .sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option] {
+    font-size: 13px;
+    scroll-margin: 165px 0 92px;
+  }
+
+  .sawerna-pp-colors__tiles {
+    grid-template-columns: repeat(var(--sawerna-tiles, 3), minmax(0, 1fr));
+    gap: 12px 8px;
+  }
+
+  .sawerna-pp-design .sawerna-single-product__price {
+    font-size: 24px;
+  }
+
+  .sawerna-pp-design .sawerna-single-product__purchase button.single_add_to_cart_button {
+    min-height: 50px;
+  }
+
+  .sawerna-pp-design .sawerna-pp-contact__trigger {
+    justify-content: flex-start;
+  }
+
+  .sawerna-pp-story {
+    margin-top: 36px;
+  }
+
+  .sawerna-pp-story__nav {
+    margin-bottom: 24px;
+    padding: 8px 0;
+  }
+
+  .sawerna-pp-story__title {
+    font-size: 18px;
+  }
+
+  .sawerna-pp-story__back-link {
+    font-size: 13px;
+  }
+
+  .sawerna-pp-story__layout {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .sawerna-pp-story__product {
+    font-size: 24px;
+  }
+
+  .sawerna-pp-story__copy .sawerna-pp-details__content h3,
+  .sawerna-pp-story__copy .sawerna-pp-details__content h4 {
+    margin-top: 24px;
+    font-size: 19px;
+  }
+
+  .sawerna-pp-story__aside {
+    width: 100%;
+  }
+
+  .sawerna-pp-story__image {
+    display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .sawerna-pp-design .sawerna-single-product__feature-icon:has(img) {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .sawerna-pp-story__nav {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sawerna-pp-design .sawerna-single-product__feature-arrow::before {
+    transition: none;
+  }
+}
+
+/* The prototype marks the active tile with the line under the tile only. */
+.sawerna-pp-design .sawerna-single-product__option-panel .sawerna-single-product__selector-option .sawerna-single-product__selector-option-label {
+  text-decoration: none;
+}
+
+/* ---------- Round 2: closer to the prototype (brand.css / product.css / store.css values) ---------- */
+
+/* Breadcrumb: chevrons, 0.845rem, ink, 20px/26px spacing (product.css .productPage .crumb). */
+.sawerna-pp-design .sawerna-shop__breadcrumb-row {
+  border-top: 0;
+  padding: 0;
+}
+
+.sawerna-pp-design .sawerna-shop__breadcrumb-container {
+  max-width: 1232px;
+}
+
+.sawerna-pp-design .sawerna-shop .woocommerce-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 20px 0 26px;
+  color: var(--pp-ink);
+  font-size: 0.845rem;
+  line-height: 1.4;
+}
+
+.sawerna-pp-design .sawerna-shop .woocommerce-breadcrumb a {
+  color: var(--pp-ink);
+}
+
+.sawerna-pp-design .sawerna-shop .woocommerce-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.sawerna-pp-crumb-sep {
+  display: inline-flex;
+  opacity: 0.7;
+}
+
+.sawerna-pp-design .sawerna-single-product__container {
+  padding-top: 0;
+}
+
+/* Unselected row: grey placeholder on the right ("Vali diivani nurk"). */
+.sawerna-pp-design .sawerna-single-product__feature-value:empty {
+  display: inline;
+}
+
+.sawerna-pp-design .sawerna-single-product__feature-value:empty::before {
+  content: attr(data-placeholder);
+}
+
+/* Text-only tiles (corner, size, firmness): neutral text, line under the active one. */
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option],
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option] .sawerna-single-product__selector-option-label,
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option] .sawerna-single-product__selector-option-detail {
+  color: #595959;
+}
+
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option][aria-pressed="true"],
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option][aria-pressed="true"] .sawerna-single-product__selector-option-label,
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option]:hover .sawerna-single-product__selector-option-label,
+.sawerna-pp-design .sawerna-single-product__option-row.is-empty .sawerna-single-product__selector-option[data-selector-option] .sawerna-single-product__selector-option-label {
+  color: var(--pp-ink);
+}
+
+.sawerna-pp-design .sawerna-single-product__option-row.is-empty .sawerna-single-product__selector-option[data-selector-option] .sawerna-single-product__selector-option-label {
+  font-weight: 500;
+}
+
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-option[data-selector-option] {
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 0 7px;
+}
+
+/* Fact sheet heading: var(--item) 20px/28px, weight 600. */
+.sawerna-pp-facts__title {
+  font-size: 20px;
+  line-height: 28px;
+}
+
+/* Story starts with the product name (h2 in the text column). */
+.sawerna-pp-story__product {
+  margin: 0 0 20px;
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.032em;
+}
+
+/* Price: var(--pricetype) 700 28px/34px; old price 15px; "alates" in body size. */
+.sawerna-pp-design .sawerna-single-product__price {
+  line-height: 34px;
+}
+
+.sawerna-pp-price-from {
+  font-size: 28px;
+}
+
+.sawerna-pp-design .sawerna-single-product__price-grid {
+  flex-wrap: nowrap;
+}
+
+.sawerna-pp-design .sawerna-single-product__price-col--price {
+  min-width: 0;
+}
+
+.sawerna-pp-availability {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* No quantity stepper unless enabled (the qty input stays in the form, value 1). */
+.sawerna-pp-no-qty .sawerna-single-product__purchase .quantity {
+  display: none;
+}
+
+.sawerna-pp-design .sawerna-single-product__purchase button.single_add_to_cart_button {
+  width: 100%;
+}
+
+/* Instalments: one compact line. */
+.sawerna-pp-design .sawerna-pp-service .sawerna-pp-service__muted {
+  display: none;
+}
+
+.sawerna-pp-service__row {
+  font-size: 15px;
+}
+
+/* "Küsi toote kohta": phone icon on desktop, speech bubble on the phone (Valikud.md). */
+.sawerna-pp-design .sawerna-pp-contact__trigger {
+  gap: 10px;
+  font-size: 1rem;
+}
+
+.sawerna-pp-design .sawerna-pp-contact__trigger .sawerna-pp-icon--phone {
+  display: inline-block;
+}
+
+.sawerna-pp-design .sawerna-pp-contact__trigger .sawerna-pp-icon--bubble {
+  display: none;
+}
+
+/* Collapsible rows: "+" that turns into "×" when open (store.css details[open] svg rotate 45deg). */
+.sawerna-pp-design .sawerna-pp-summary-details .sawerna-single-product__accordion-icon {
+  position: relative;
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  background: none;
+  transition: transform 0.18s ease;
+}
+
+.sawerna-pp-design .sawerna-pp-summary-details .sawerna-single-product__accordion-icon::before,
+.sawerna-pp-design .sawerna-pp-summary-details .sawerna-single-product__accordion-icon::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 14px;
+  height: 1.5px;
+  background: #333;
+  transform: translateY(-50%);
+}
+
+.sawerna-pp-design .sawerna-pp-summary-details .sawerna-single-product__accordion-icon::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+
+.sawerna-pp-design .sawerna-pp-summary-details .sawerna-pp-details__item[open] .sawerna-single-product__accordion-icon {
+  transform: rotate(45deg);
+}
+
+.sawerna-pp-design .sawerna-pp-summary-details .sawerna-pp-details__summary,
+.sawerna-pp-summary-details__jump {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+@media (max-width: 760px) {
+  .sawerna-shop .woocommerce-breadcrumb {
+    gap: 6px;
+  }
+
+  .sawerna-pp-design .sawerna-shop .woocommerce-breadcrumb {
+    padding: 10px 0;
+    font-size: 12px;
+  }
+
+  .sawerna-pp-design .sawerna-single-product__price,
+  .sawerna-pp-price-from {
+    font-size: 26px;
+  }
+
+  .sawerna-pp-design .sawerna-single-product__price-grid {
+    gap: 8px;
+  }
+
+  .sawerna-pp-availability {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  /* Phone order (prototype): price → button → "Küsi toote kohta" → services → rows. */
+  .sawerna-pp-design .sawerna-single-product__summary {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sawerna-pp-design .sawerna-single-product__summary > * {
+    min-width: 0;
+  }
+
+  .sawerna-pp-design .sawerna-single-product__summary > .sawerna-pp-contact {
+    order: 1;
+  }
+
+  .sawerna-pp-design .sawerna-single-product__summary > .sawerna-pp-service {
+    order: 2;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--pp-edge);
+  }
+
+  .sawerna-pp-design .sawerna-single-product__summary > .sawerna-single-product__pdf,
+  .sawerna-pp-design .sawerna-single-product__summary > .sawerna-pp-summary-details,
+  .sawerna-pp-design .sawerna-single-product__summary > .sawerna-single-product__meta {
+    order: 3;
+  }
+
+  .sawerna-pp-design .sawerna-pp-contact__trigger .sawerna-pp-icon--phone {
+    display: none;
+  }
+
+  .sawerna-pp-design .sawerna-pp-contact__trigger .sawerna-pp-icon--bubble {
+    display: inline-block;
+  }
+}
+
+/* Zoom button (opens the existing lightbox; the lightbox is desktop only). */
+.sawerna-pp-zoom {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--pp-ink);
+  cursor: zoom-in;
+}
+
+.sawerna-pp-zoom:focus-visible {
+  outline: 2px solid var(--pp-focus);
+  outline-offset: 2px;
+}
+
+/* Headings in ink (the theme's heading colour is a softer grey). */
+.sawerna-pp-story__title,
+.sawerna-pp-story__product,
+.sawerna-pp-facts__title,
+.sawerna-pp-design .sawerna-single-product__related-title,
+.sawerna-pp-story__copy .sawerna-pp-details__content :is(h2, h3, h4) {
+  color: var(--pp-ink);
+}
+
+@media (max-width: 767px) {
+  .sawerna-pp-zoom {
+    display: none;
+  }
+}

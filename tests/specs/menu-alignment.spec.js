@@ -56,7 +56,7 @@ test('Elementor widgets pass fill to the shortcode', async ({ request }) => {
 	}
 });
 
-// Live Diivanid mega menu with a two-column block: products 2x2 grid + image-text.
+// Classic mega menu dropdown with a two-column block: products 2x2 grid + image-text.
 const twoColumns = (id, fill) =>
 	'<!-- wp:columns {"className":"sawerna-menu-columns"} --><div class="wp-block-columns sawerna-menu-columns">' +
 	'<!-- wp:column --><div class="wp-block-column"><!-- wp:sawerna/products {"source":"menu","layout":"grid"} /--></div><!-- /wp:column -->' +
@@ -67,7 +67,8 @@ const openMenuColumns = async (page, context, request, fill) => {
 	const id = await firstMediaId(request);
 	await context.addCookies([{ name: 'sawerna_menu_preview', value: encodeURIComponent(twoColumns(id, fill)), url: test.info().project.use.baseURL }]);
 	await page.goto('/');
-	const item = page.locator('.sawerna-mega-menu > li').filter({ has: page.locator('> a', { hasText: 'Diivanid' }) });
+	// First classic (non-"Kategooriad piltidega") item with an HTML block dropdown.
+	const item = page.locator('.sawerna-header__mega-menu-nav .sawerna-mega-menu > li.sawerna-mega-menu__item--has-html-block:has(> a)').first();
 	await item.locator('> a').hover();
 	const columns = item.locator('.sawerna-html-block-dropdown .wp-block-column');
 	await expect(columns).toHaveCount(2);

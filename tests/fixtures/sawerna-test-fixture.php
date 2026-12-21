@@ -12,6 +12,7 @@
  *   widget     Render one Sawerna Elementor widget with its default settings. Param: type.
  *   blocks     Render serialized block markup server-side. Param: markup.
  *   templates  JSON: every "Loo mallist" template with both variants rendered. Param: image (attachment ID).
+ * Cookie sawerna_menu_meta=<JSON> overrides mega menu item fields (see below).
  * Cookie sawerna_layout_preview=<layout> switches every menu products block to that layout + category="menu".
  *
  * @package Sawerna
@@ -40,7 +41,8 @@ if ( ! empty( $_COOKIE['sawerna_layout_preview'] ) ) {
 
 /*
  * Newsletter test support. Cookies come from the Playwright browser, so they also apply to its AJAX requests.
- * sawerna_test_nl     JSON settings merged over saved newsletter settings (plus "api_key", "webhook_secret").
+ * sawerna_test_nl     JSON settings merged over saved newsletter settings (plus "api_key", "webhook_secret",
+ *                     "turnstile_secret_key", "turnstile_verify_url").
  * sawerna_mock_http   HTTP status to return for every outgoing request; requests are logged instead of sent.
  */
 if ( ! empty( $_COOKIE['sawerna_test_nl'] ) ) {
@@ -49,9 +51,16 @@ if ( ! empty( $_COOKIE['sawerna_test_nl'] ) ) {
 	$sawerna_test_nl = json_decode( wp_unslash( $_COOKIE['sawerna_test_nl'] ), true );
 	if ( is_array( $sawerna_test_nl ) ) {
 		$secrets = array(
-			'api_key'        => 'sawerna_newsletter_api_key',
-			'webhook_secret' => 'sawerna_newsletter_webhook_secret',
+			'api_key'              => 'sawerna_newsletter_api_key',
+			'webhook_secret'       => 'sawerna_newsletter_webhook_secret',
+			'turnstile_secret_key' => 'sawerna_turnstile_secret_key',
 		);
+		// "turnstile_verify_url": point Turnstile siteverify elsewhere (an unreachable host simulates an outage).
+		if ( isset( $sawerna_test_nl['turnstile_verify_url'] ) ) {
+			$sawerna_test_verify_url = (string) $sawerna_test_nl['turnstile_verify_url'];
+			add_filter( 'sawerna_turnstile_verify_url', fn() => $sawerna_test_verify_url );
+			unset( $sawerna_test_nl['turnstile_verify_url'] );
+		}
 		foreach ( $secrets as $key => $option ) {
 			if ( isset( $sawerna_test_nl[ $key ] ) ) {
 				$value = (string) $sawerna_test_nl[ $key ];
@@ -96,11 +105,51 @@ if ( ! empty( $_COOKIE['sawerna_mock_http'] ) ) {
 	);
 }
 
+// Cookie sawerna_test_minicart=old|new: force the mini cart design toggle (mini_cart_design) for this request, no DB write.
+if ( ! empty( $_COOKIE['sawerna_test_minicart'] ) ) {
+	$sawerna_test_minicart = 'old' !== sanitize_key( wp_unslash( $_COOKIE['sawerna_test_minicart'] ) );
+	add_filter(
+		'sawerna_shop_page_feature_enabled',
+		function ( $enabled, $feature ) use ( $sawerna_test_minicart ) {
+			return 'mini_cart_design' === $feature ? $sawerna_test_minicart : $enabled;
+		},
+		10,
+		2
+	);
+}
+
 // Cookie sawerna_menu_preview=<url-encoded block markup>: every HTML block renders this markup instead (menu screenshots).
 if ( ! empty( $_COOKIE['sawerna_menu_preview'] ) ) {
 	$sawerna_preview_markup = (string) wp_unslash( $_COOKIE['sawerna_menu_preview'] );
 	add_filter( 'sawerna_shortcode_cache_enabled', '__return_false' );
 	add_filter( 'sawerna_html_block_content', fn() => do_shortcode( do_blocks( $sawerna_preview_markup ) ) );
+}
+
+// Cookie sawerna_menu_meta=<JSON {"<menu item id>": {"<field>": "<value>"}}>: overrides mega menu item
+// fields (sawerna_mega_menu_meta_keys(), e.g. layout, no_footer, all_label, footer_links = array of
+// {label, url, icon}) for this request only.
+if ( ! empty( $_COOKIE['sawerna_menu_meta'] ) ) {
+	$sawerna_menu_meta = json_decode( (string) wp_unslash( $_COOKIE['sawerna_menu_meta'] ), true );
+	if ( is_array( $sawerna_menu_meta ) ) {
+		add_filter( 'sawerna_shortcode_cache_enabled', '__return_false' );
+		add_filter(
+			'get_post_metadata',
+			function ( $value, $object_id, $meta_key, $single ) use ( $sawerna_menu_meta ) {
+				if ( ! isset( $sawerna_menu_meta[ $object_id ] ) || 0 !== strpos( (string) $meta_key, '_sawerna_menu_' ) ) {
+					return $value;
+				}
+				$field = substr( $meta_key, strlen( '_sawerna_menu_' ) );
+				if ( ! array_key_exists( $field, $sawerna_menu_meta[ $object_id ] ) ) {
+					return $value;
+				}
+				$override = $sawerna_menu_meta[ $object_id ][ $field ];
+				$override = is_array( $override ) ? $override : (string) $override; // footer_links is an array.
+				return array( $override ); // get_metadata() returns [0] when $single.
+			},
+			10,
+			4
+		);
+	}
 }
 
 add_action(
@@ -327,3 +376,53 @@ add_action(
 		}
 	}
 );
+
+/*
+ * Product page design data hooks (product-design.spec.js).
+ * Cookie sawerna_test_pp = {"colors":[ids],"note":"text","delivery":"text"} fills data the local catalogue lacks.
+ */
+if ( ! empty( $_COOKIE['sawerna_test_pp'] ) ) {
+	$sawerna_test_pp = json_decode( wp_unslash( $_COOKIE['sawerna_test_pp'] ), true );
+	if ( is_array( $sawerna_test_pp ) ) {
+		if ( ! empty( $sawerna_test_pp['colors'] ) ) {
+			add_filter(
+				'sawerna_product_page_color_product_ids',
+				function () use ( $sawerna_test_pp ) {
+					return array_map( 'absint', (array) $sawerna_test_pp['colors'] );
+				}
+			);
+		}
+		if ( isset( $sawerna_test_pp['note'] ) ) {
+			add_filter(
+				'sawerna_product_page_gallery_note',
+				function () use ( $sawerna_test_pp ) {
+					return sanitize_text_field( (string) $sawerna_test_pp['note'] );
+				}
+			);
+		}
+		if ( ! empty( $sawerna_test_pp['vgallery'] ) ) {
+			// Pretend every variation has "Variandi galerii" = these attachment IDs.
+			add_filter(
+				'sawerna_product_page_variation_gallery',
+				function ( $items ) use ( $sawerna_test_pp ) {
+					$items = is_array( $items ) ? $items : array();
+					if ( ! function_exists( 'sawerna_product_page_gallery_item' ) ) {
+						return $items;
+					}
+					$first = array_slice( $items, 0, 1 );
+					$extra = array_filter( array_map( 'sawerna_product_page_gallery_item', array_map( 'absint', (array) $sawerna_test_pp['vgallery'] ) ) );
+					return array_merge( $first, array_values( $extra ) );
+				}
+			);
+		}
+		if ( isset( $sawerna_test_pp['delivery'] ) ) {
+			$sawerna_test_pp_delivery = function ( $options ) use ( $sawerna_test_pp ) {
+				$options                      = is_array( $options ) ? $options : array();
+				$options['delivery_row_text'] = sanitize_text_field( (string) $sawerna_test_pp['delivery'] );
+				return $options;
+			};
+			add_filter( 'option_sawerna_product_page_options', $sawerna_test_pp_delivery );
+			add_filter( 'default_option_sawerna_product_page_options', $sawerna_test_pp_delivery );
+		}
+	}
+}
