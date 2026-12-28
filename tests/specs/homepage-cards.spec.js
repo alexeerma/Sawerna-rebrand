@@ -1,8 +1,17 @@
 // Homepage product sliders with the new product card ("Lehe valikud → Pood → Uus tootekaart avalehe slaiderites").
 // Every slider shows the card; rows line up across slides (the track is one CSS grid); colour thumbnails swap
-// the card without moving the slider or navigating; arrows still work. Runs at 1440, 1280, 768 and 390.
+// the card without moving the slider or navigating; arrows still work. Runs at 1440, 1280, 768 and 390, for both
+// homepage designs ("Lehe valikud → Avaleht → Uus avalehe kujundus", fixture cookie sawerna_test_home=old|new, no DB
+// write). The new design shows the product sliders only when switched on in its section list, so the new-design run
+// injects settings with all four sliders on (cookie sawerna_test_home_design) and also checks the "Sawerna valik" grid.
 const { test, expect } = require('@playwright/test');
 const { watchErrors } = require('./helpers');
+const installFixture = require('../global-setup');
+
+// The fixture mu-plugin is shared with other spec runs, whose teardown may remove it mid-run: put it back if missing.
+test.beforeEach(async () => {
+	if (!require('fs').existsSync(installFixture.target)) await installFixture();
+});
 
 const WIDTHS = [
 	{ width: 1440, height: 900 },
@@ -30,13 +39,67 @@ async function trackX(slider) {
 	return slider.locator('[data-home-products-track="1"]').evaluate((t) => new DOMMatrixReadOnly(getComputedStyle(t).transform).m41);
 }
 
+const BASE = process.env.BASE_URL || 'https://sawernau.local';
+
+// New design settings for this run: the four product sliders switched on (products come from the stored homepage options).
+const NEW_DESIGN = {
+	enabled: 1,
+	order: ['categories', 'picks', 'new_products', 'sale', 'best_sellers', 'factory_products', 'factory', 'shops'],
+	visible: { categories: 1, picks: 1, new_products: 1, sale: 1, best_sellers: 1, factory_products: 1, factory: 1, shops: 1 },
+	blog: 1,
+	categories: { heading: 'Tootekategooriad', limit: 6 },
+	picks: { heading: 'Sawerna valik' },
+	sliders: {
+		new_products: { heading: 'Uued tooted Sawernas', link_text: 'Näita rohkem' },
+		sale: { heading: 'Sooduskampaania', link_text: 'Näita kõiki' },
+		best_sellers: { heading: 'Klientide poolt enim ostetud', link_text: 'Näita rohkem' },
+		factory_products: { heading: 'Sawerna oma tehase tooted', link_text: 'Näita rohkem' },
+	},
+};
+
+for (const mode of ['old', 'new'])
 for (const vp of WIDTHS) {
-	test.describe(`homepage sliders @${vp.width}`, () => {
+	test.describe(`homepage sliders (${mode} design) @${vp.width}`, () => {
 		test.use({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.width <= 400, hasTouch: vp.width <= 400 });
 
-		test.beforeEach(async ({}, testInfo) => {
+		test.beforeEach(async ({ context }, testInfo) => {
 			test.skip(testInfo.project.name !== 'desktop', 'widths are set per describe');
+			const cookies = [{ name: 'sawerna_test_home', value: mode, url: BASE }];
+			if (mode === 'new') cookies.push({ name: 'sawerna_test_home_design', value: encodeURIComponent(JSON.stringify(NEW_DESIGN)), url: BASE });
+			await context.addCookies(cookies);
 		});
+
+		if (mode === 'new') {
+			test('new design: sliders sit in the new markup, "Sawerna valik" grid rows line up', async ({ page }) => {
+				const errors = watchErrors(page);
+				await page.goto('/', { waitUntil: 'load' });
+				await expect(page.locator('main.sawerna-hp')).toHaveCount(1);
+				await expect(page.locator('.sawerna-hp-slider [data-home-products-slider="1"]')).toHaveCount(4);
+				await expect(page.locator('.sawerna-homepage, .sawerna-home-hero')).toHaveCount(0);
+
+				const grid = page.locator('.sawerna-hp-picks');
+				const cards = grid.locator('> [data-card-b]');
+				expect(await cards.count()).toBeGreaterThan(1);
+				await grid.scrollIntoViewIfNeeded();
+				for (const sel of ['.sawerna-card__title', '.sawerna-card__price', '.sawerna-card__availability']) {
+					// Cards in the same grid row: tops of each card line equal.
+					const rows = await grid.evaluate((root, s) => {
+						const byRow = {};
+						for (const card of root.children) {
+							const el = card.querySelector(s);
+							if (!el) continue;
+							const row = Math.round(card.getBoundingClientRect().top);
+							(byRow[row] = byRow[row] || []).push(Math.round(el.getBoundingClientRect().top));
+						}
+						return Object.values(byRow).filter((tops) => tops.length > 1);
+					}, sel);
+					expect(rows.length, `rows with several cards (${sel})`).toBeGreaterThan(0);
+					for (const tops of rows) expect(Math.max(...tops) - Math.min(...tops), `${sel} aligned`).toBeLessThanOrEqual(1);
+				}
+				await expect(grid.locator('.sawerna-card.has-hover-image')).toHaveCount(0);
+				expect(errors, errors.join('\n')).toEqual([]);
+			});
+		}
 
 		test('every slider uses the new card, rows line up, no overflow, no errors', async ({ page }) => {
 			const errors = watchErrors(page);

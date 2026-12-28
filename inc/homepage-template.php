@@ -9,6 +9,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// New design fields inside "Lehe valikud → Avaleht" (admin only).
+if ( is_admin() ) {
+	require_once get_template_directory() . '/inc/homepage-design-admin.php';
+}
+
 /**
  * Get homepage template slug.
  *
@@ -145,11 +150,15 @@ function sawerna_homepage_media_attachment_id_by_upload_path( $relative_path ) {
  */
 function sawerna_homepage_wide_slide_defaults() {
 	return array(
-		'image_id'    => 0,
-		'title'       => '',
-		'text'        => '',
-		'button_text' => '',
-		'button_url'  => '',
+		'image_id'        => 0,
+		'title'           => '',
+		'text'            => '',
+		'button_text'     => '',
+		'button_url'      => '',
+		// New design only (full width hero): phone image, text tone and vertical image focus.
+		'mobile_image_id' => 0,
+		'tone'            => 'dark',
+		'focus'           => 50,
 	);
 }
 
@@ -345,17 +354,22 @@ function sawerna_sanitize_homepage_wide_slides( $slides ) {
 			continue;
 		}
 
-		$item = wp_parse_args( $slide, sawerna_homepage_wide_slide_defaults() );
-		$item = array(
-			'image_id'    => absint( $item['image_id'] ),
-			'title'       => sanitize_text_field( $item['title'] ),
-			'text'        => sanitize_textarea_field( $item['text'] ),
-			'button_text' => sanitize_text_field( $item['button_text'] ),
-			'button_url'  => esc_url_raw( $item['button_url'] ),
+		$item  = wp_parse_args( $slide, sawerna_homepage_wide_slide_defaults() );
+		$tones = array( 'dark', 'dark-strong', 'light' );
+		$item  = array(
+			'image_id'        => absint( $item['image_id'] ),
+			// Line breaks are kept for the new design's two-line headings; the old design prints them as spaces.
+			'title'           => sanitize_textarea_field( $item['title'] ),
+			'text'            => sanitize_textarea_field( $item['text'] ),
+			'button_text'     => sanitize_text_field( $item['button_text'] ),
+			'button_url'      => esc_url_raw( $item['button_url'] ),
+			'mobile_image_id' => is_scalar( $item['mobile_image_id'] ) ? absint( $item['mobile_image_id'] ) : 0,
+			'tone'            => is_scalar( $item['tone'] ) && in_array( (string) $item['tone'], $tones, true ) ? (string) $item['tone'] : 'dark',
+			'focus'           => is_scalar( $item['focus'] ) ? min( 100, max( 0, (int) $item['focus'] ) ) : 50,
 		);
 
 		$has_content = false;
-		foreach ( $item as $value ) {
+		foreach ( array_diff_key( $item, array_flip( array( 'tone', 'focus' ) ) ) as $value ) {
 			if ( is_int( $value ) && $value > 0 ) {
 				$has_content = true;
 				break;
@@ -612,6 +626,14 @@ function sawerna_enqueue_homepage_assets() {
 	$css_path      = get_template_directory() . '/assets/css/homepage.css';
 	$js_path       = get_template_directory() . '/js/homepage.js';
 
+	// New design ("Uus avalehe kujundus"): its own CSS/JS; the old files only when one of the old product sliders is shown.
+	if ( sawerna_homepage_new_design() ) {
+		sawerna_homepage_enqueue_design_assets( $theme_version );
+		if ( ! function_exists( 'sawerna_home_design_has_legacy_sliders' ) || ! sawerna_home_design_has_legacy_sliders() ) {
+			return;
+		}
+	}
+
 	if ( file_exists( $css_path ) ) {
 		$css_version = defined( 'WP_DEBUG' ) && WP_DEBUG ? filemtime( $css_path ) : $theme_version;
 		wp_enqueue_style( 'sawerna-homepage', get_template_directory_uri() . '/assets/css/homepage.css', array( 'sawerna-style' ), $css_version );
@@ -624,6 +646,37 @@ function sawerna_enqueue_homepage_assets() {
 	}
 }
 add_action( 'wp_enqueue_scripts', 'sawerna_enqueue_homepage_assets' );
+
+/**
+ * Whether the homepage renders the new design (toggle "Uus avalehe kujundus" in sawerna-core, default on).
+ *
+ * @return bool
+ */
+function sawerna_homepage_new_design() {
+	return function_exists( 'sawerna_home_design_enabled' ) && sawerna_home_design_enabled();
+}
+
+/**
+ * Enqueue the new homepage design's CSS and JS.
+ *
+ * @param string|int $theme_version Fallback asset version.
+ * @return void
+ */
+function sawerna_homepage_enqueue_design_assets( $theme_version ) {
+	$css_path = get_template_directory() . '/assets/css/home-design.css';
+	$js_path  = get_template_directory() . '/js/home-design.js';
+
+	if ( file_exists( $css_path ) ) {
+		$css_version = defined( 'WP_DEBUG' ) && WP_DEBUG ? filemtime( $css_path ) : $theme_version;
+		wp_enqueue_style( 'sawerna-home-design', get_template_directory_uri() . '/assets/css/home-design.css', array( 'sawerna-style' ), $css_version );
+	}
+
+	if ( file_exists( $js_path ) ) {
+		$js_version = defined( 'WP_DEBUG' ) && WP_DEBUG ? filemtime( $js_path ) : $theme_version;
+		wp_enqueue_script( 'sawerna-home-design', get_template_directory_uri() . '/js/home-design.js', array(), $js_version, true );
+		wp_script_add_data( 'sawerna-home-design', 'defer', true );
+	}
+}
 
 /**
  * Register homepage meta box.
@@ -1367,6 +1420,13 @@ function sawerna_homepage_options_admin_assets( $hook_suffix ) {
 		$js_version = defined( 'WP_DEBUG' ) && WP_DEBUG ? filemtime( $catpicker_js_path ) : $theme_version;
 		wp_enqueue_script( 'sawerna-admin-homepage-categories', get_template_directory_uri() . '/assets/js/homepage-admin-categories.js', array( 'jquery', 'jquery-ui-sortable' ), $js_version, true );
 	}
+
+	// New design fields: section order, moving slides and tiles (adding/removing and images use admin-homepage.js).
+	$design_js_path = get_template_directory() . '/assets/js/home-design-admin.js';
+	if ( file_exists( $design_js_path ) ) {
+		$js_version = defined( 'WP_DEBUG' ) && WP_DEBUG ? filemtime( $design_js_path ) : $theme_version;
+		wp_enqueue_script( 'sawerna-admin-home-design', get_template_directory_uri() . '/assets/js/home-design-admin.js', array( 'jquery' ), $js_version, true );
+	}
 }
 add_action( 'admin_enqueue_scripts', 'sawerna_homepage_options_admin_assets' );
 
@@ -1426,6 +1486,11 @@ function sawerna_homepage_handle_admin_save() {
 	sawerna_homepage_register_wpml_option_strings( $options );
 	update_option( 'sawerna_homepage_options', $options );
 
+	// New design settings: registered setting in sawerna-core, sanitized by its sanitize_callback.
+	if ( isset( $_POST['sawerna_home_design'] ) && function_exists( 'sawerna_home_design_save' ) ) {
+		sawerna_home_design_save( wp_unslash( $_POST['sawerna_home_design'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized by sawerna_home_design_sanitize() (register_setting).
+	}
+
 	$redirect_args = array(
 		'page'    => 'sawerna-page-options',
 		'updated' => '1',
@@ -1481,14 +1546,22 @@ function sawerna_homepage_render_wide_hero_slide_fields( array $slide, $index ) 
 	<div class="sawerna-home-admin__slide" data-home-slide-item="1">
 		<div class="sawerna-home-admin__slide-head">
 			<h4><?php esc_html_e( 'Lai slaid', 'sawerna' ); ?></h4>
-			<button type="button" class="button-link-delete" data-home-slide-remove="1"><?php esc_html_e( 'Eemalda slaid', 'sawerna' ); ?></button>
+			<span>
+				<button type="button" class="button-link" data-home-item-up="1" aria-label="<?php esc_attr_e( 'Liiguta slaid ettepoole', 'sawerna' ); ?>">&uarr;</button>
+				<button type="button" class="button-link" data-home-item-down="1" aria-label="<?php esc_attr_e( 'Liiguta slaid tahapoole', 'sawerna' ); ?>">&darr;</button>
+				<button type="button" class="button-link-delete" data-home-slide-remove="1"><?php esc_html_e( 'Eemalda slaid', 'sawerna' ); ?></button>
+			</span>
 		</div>
 
 		<div class="sawerna-home-admin__card">
 			<?php sawerna_homepage_render_image_field( "hero_wide_slides[{$index}][image_id]", (int) $slide['image_id'], __( 'Taustapilt', 'sawerna' ) ); ?>
+			<div<?php echo sawerna_home_design_admin_attrs( '1', '0' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>>
+				<?php sawerna_homepage_render_image_field( "hero_wide_slides[{$index}][mobile_image_id]", (int) $slide['mobile_image_id'], __( 'Telefoni pilt (uus kujundus, kuni 700 px laiusel; valikuline)', 'sawerna' ) ); ?>
+			</div>
 			<p class="sawerna-home-admin__field">
 				<label for="sawerna-home-wide-title-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Pealkiri', 'sawerna' ); ?></label>
-				<input id="sawerna-home-wide-title-<?php echo esc_attr( (string) $index ); ?>" type="text" class="widefat" name="hero_wide_slides[<?php echo esc_attr( (string) $index ); ?>][title]" value="<?php echo esc_attr( (string) $slide['title'] ); ?>">
+				<textarea id="sawerna-home-wide-title-<?php echo esc_attr( (string) $index ); ?>" class="widefat" rows="2" name="hero_wide_slides[<?php echo esc_attr( (string) $index ); ?>][title]"><?php echo esc_textarea( (string) $slide['title'] ); ?></textarea>
+				<span class="sawerna-home-options__hint"<?php echo sawerna_home_design_admin_attrs( '1', '0' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>><?php esc_html_e( 'Uus rida = reavahetus arvutivaates (telefonis üks lõik). Esimese slaidi pealkiri on lehe H1.', 'sawerna' ); ?></span>
 			</p>
 			<p class="sawerna-home-admin__field">
 				<label for="sawerna-home-wide-text-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Tekst', 'sawerna' ); ?></label>
@@ -1502,6 +1575,24 @@ function sawerna_homepage_render_wide_hero_slide_fields( array $slide, $index ) 
 				<label for="sawerna-home-wide-button-url-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Nupu URL', 'sawerna' ); ?></label>
 				<input id="sawerna-home-wide-button-url-<?php echo esc_attr( (string) $index ); ?>" type="url" class="widefat" name="hero_wide_slides[<?php echo esc_attr( (string) $index ); ?>][button_url]" value="<?php echo esc_attr( (string) $slide['button_url'] ); ?>">
 			</p>
+			<div class="sawerna-home-admin__columns"<?php echo sawerna_home_design_admin_attrs( '1', '0' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>>
+				<p class="sawerna-home-admin__field">
+					<label for="sawerna-home-wide-tone-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Teksti toon (uus kujundus)', 'sawerna' ); ?></label>
+					<select id="sawerna-home-wide-tone-<?php echo esc_attr( (string) $index ); ?>" class="widefat" name="hero_wide_slides[<?php echo esc_attr( (string) $index ); ?>][tone]">
+						<?php
+						$tones = function_exists( 'sawerna_home_design_slide_tones' ) ? sawerna_home_design_slide_tones() : array( 'dark' => __( 'Hele tekst tumedal pildil', 'sawerna' ) );
+						foreach ( $tones as $tone_key => $tone_label ) :
+							?>
+							<option value="<?php echo esc_attr( $tone_key ); ?>" <?php selected( (string) $slide['tone'], $tone_key ); ?>><?php echo esc_html( $tone_label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</p>
+				<p class="sawerna-home-admin__field">
+					<label for="sawerna-home-wide-focus-<?php echo esc_attr( (string) $index ); ?>"><?php esc_html_e( 'Pildi fookus ülevalt alla, % (uus kujundus)', 'sawerna' ); ?></label>
+					<input id="sawerna-home-wide-focus-<?php echo esc_attr( (string) $index ); ?>" type="number" min="0" max="100" step="1" class="small-text" name="hero_wide_slides[<?php echo esc_attr( (string) $index ); ?>][focus]" value="<?php echo esc_attr( (string) (int) $slide['focus'] ); ?>">
+					<span class="sawerna-home-options__hint"><?php esc_html_e( '50 = keskel, 0 = ülaserv, 100 = alaserv.', 'sawerna' ); ?></span>
+				</p>
+			</div>
 		</div>
 	</div>
 	<?php
@@ -1618,9 +1709,15 @@ function sawerna_homepage_render_admin_page() {
 			<?php wp_nonce_field( 'sawerna_homepage_options_save', 'sawerna_homepage_options_nonce' ); ?>
 
 			<div class="sawerna-home-options__grid">
+				<?php
+				if ( function_exists( 'sawerna_home_design_admin_render_settings' ) ) {
+					sawerna_home_design_admin_render_settings();
+				}
+				?>
 				<section class="sawerna-home-options__card">
 					<h2><?php esc_html_e( 'Avalehe slaider', 'sawerna' ); ?></h2>
-					<p class="sawerna-home-admin__intro"><?php esc_html_e( 'Avalehe päis kasutab kahte eraldi slaiderit: vasakul lai 2/3 veeru slaider ja paremal kitsas 1/3 veeru slaider.', 'sawerna' ); ?></p>
+					<p class="sawerna-home-admin__intro"<?php echo sawerna_home_design_admin_attrs( '1', '0' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>><?php esc_html_e( 'Täislaiuses slaider: slaidid järjest, esimene slaid laadib kõige kiiremini ja selle pealkiri on lehe H1.', 'sawerna' ); ?></p>
+					<p class="sawerna-home-admin__intro"<?php echo sawerna_home_design_admin_attrs( '0', '1' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>><?php esc_html_e( 'Avalehe päis kasutab kahte eraldi slaiderit: vasakul lai 2/3 veeru slaider ja paremal kitsas 1/3 veeru slaider.', 'sawerna' ); ?></p>
 
 					<div class="sawerna-home-admin__columns">
 						<div>
@@ -1635,8 +1732,8 @@ function sawerna_homepage_render_admin_page() {
 							</p>
 						</div>
 
-						<div>
-							<h3><?php esc_html_e( 'Kitsas slaider', 'sawerna' ); ?></h3>
+						<div<?php echo sawerna_home_design_admin_attrs( '0', '1' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>>
+							<h3><?php esc_html_e( 'Kitsas slaider (ainult senine kujundus)', 'sawerna' ); ?></h3>
 							<div id="sawerna-home-narrow-slides-root" class="sawerna-home-admin__slides" data-home-slides-root="1">
 								<?php foreach ( $options['hero_narrow_slides'] as $index => $slide ) : ?>
 									<?php sawerna_homepage_render_narrow_hero_slide_fields( $slide, $index ); ?>
@@ -1657,13 +1754,19 @@ function sawerna_homepage_render_admin_page() {
 					</template>
 				</section>
 
-				<section class="sawerna-home-options__card">
+				<?php
+				if ( function_exists( 'sawerna_home_design_admin_render_sections' ) ) {
+					sawerna_home_design_admin_render_sections();
+				}
+				?>
+
+				<section class="sawerna-home-options__card"<?php echo sawerna_home_design_admin_attrs( 'new:categories+tiles-empty', 'old:categories' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>>
 					<h2><?php esc_html_e( 'Avalehe kategooriad', 'sawerna' ); ?></h2>
-					<p class="sawerna-home-options__field">
+					<p class="sawerna-home-options__field"<?php echo sawerna_home_design_admin_attrs( '0', '1' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>>
 						<label for="category_heading"><?php esc_html_e( 'Sektsiooni pealkiri', 'sawerna' ); ?></label>
 						<input id="category_heading" class="regular-text widefat" type="text" name="category_heading" value="<?php echo esc_attr( (string) $options['category_heading'] ); ?>">
 					</p>
-					<div class="sawerna-home-admin__columns">
+					<div class="sawerna-home-admin__columns"<?php echo sawerna_home_design_admin_attrs( '0', '1' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>>
 						<p class="sawerna-home-options__field">
 							<label for="category_more_label"><?php esc_html_e( '„Näita rohkem“ silt', 'sawerna' ); ?></label>
 							<input id="category_more_label" class="regular-text widefat" type="text" name="category_more_label" value="<?php echo esc_attr( (string) $options['category_more_label'] ); ?>">
@@ -1680,7 +1783,7 @@ function sawerna_homepage_render_admin_page() {
 					</div>
 				</section>
 
-				<section class="sawerna-home-options__card">
+				<section class="sawerna-home-options__card"<?php echo sawerna_home_design_admin_attrs( 'new:new_products new:sale new:best_sellers new:factory_products', 'old:new_products old:factory_products old:sale old:best_sellers' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>>
 					<h2><?php esc_html_e( 'Üldine', 'sawerna' ); ?></h2>
 					<p class="sawerna-home-options__field">
 						<label for="products_archive_url"><?php esc_html_e( 'Tootearhiivi URL', 'sawerna' ); ?></label>
@@ -1689,7 +1792,7 @@ function sawerna_homepage_render_admin_page() {
 					</p>
 				</section>
 
-				<section class="sawerna-home-options__card">
+				<section class="sawerna-home-options__card"<?php echo sawerna_home_design_admin_attrs( 'new:new_products new:picks+picks-empty', 'old:new_products' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>>
 					<h2><?php esc_html_e( 'Uued tooted Sawernas', 'sawerna' ); ?></h2>
 					<p class="sawerna-home-options__field">
 						<label class="sawerna-home-options__check" for="new_products_use_latest">
@@ -1704,7 +1807,7 @@ function sawerna_homepage_render_admin_page() {
 					</div>
 				</section>
 
-				<section class="sawerna-home-options__card">
+				<section class="sawerna-home-options__card"<?php echo sawerna_home_design_admin_attrs( '0', 'old:recommendations' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>>
 					<h2><?php esc_html_e( '„Sawerna soovitab“ sakid', 'sawerna' ); ?></h2>
 					<div class="sawerna-home-options__field">
 						<label for="recommendation_category_ids"><?php esc_html_e( 'Soovituste kategooriad', 'sawerna' ); ?></label>
@@ -1721,7 +1824,7 @@ function sawerna_homepage_render_admin_page() {
 					</div>
 				</section>
 
-				<section class="sawerna-home-options__card">
+				<section class="sawerna-home-options__card"<?php echo sawerna_home_design_admin_attrs( '0', 'old:about' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>>
 					<h2><?php esc_html_e( 'Sawernast', 'sawerna' ); ?></h2>
 					<p class="sawerna-home-options__field">
 						<label for="about_title"><?php esc_html_e( 'Pealkiri', 'sawerna' ); ?></label>
@@ -1745,7 +1848,7 @@ function sawerna_homepage_render_admin_page() {
 					</p>
 				</section>
 
-				<section class="sawerna-home-options__card">
+				<section class="sawerna-home-options__card"<?php echo sawerna_home_design_admin_attrs( 'new:factory_products', 'old:factory_products' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>>
 					<h2><?php esc_html_e( 'Sawerna oma tehase tooted', 'sawerna' ); ?></h2>
 					<div class="sawerna-home-options__field">
 						<label for="factory_products_ids"><?php esc_html_e( 'Tehase tooted', 'sawerna' ); ?></label>
@@ -1758,7 +1861,7 @@ function sawerna_homepage_render_admin_page() {
 					</p>
 				</section>
 
-				<section class="sawerna-home-options__card">
+				<section class="sawerna-home-options__card"<?php echo sawerna_home_design_admin_attrs( '0', 'old:testimonials' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>>
 					<h2><?php esc_html_e( 'Kliendiarvustused', 'sawerna' ); ?></h2>
 					<p class="sawerna-home-options__field">
 						<label for="testimonials_title"><?php esc_html_e( 'Sektsiooni pealkiri', 'sawerna' ); ?></label>
@@ -1767,7 +1870,7 @@ function sawerna_homepage_render_admin_page() {
 					<p class="sawerna-home-options__hint"><?php esc_html_e( 'Kliendiarvustusi saab lisada ja muuta WP halduse menüüs „Kliendiarvustused“.', 'sawerna' ); ?></p>
 				</section>
 
-				<section class="sawerna-home-options__card">
+				<section class="sawerna-home-options__card"<?php echo sawerna_home_design_admin_attrs( 'new:sale', 'old:sale' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>>
 					<h2><?php esc_html_e( 'Sooduskampaania', 'sawerna' ); ?></h2>
 					<p class="sawerna-home-options__field">
 						<label class="sawerna-home-options__check" for="sale_products_use_random">
@@ -1786,7 +1889,7 @@ function sawerna_homepage_render_admin_page() {
 					</p>
 				</section>
 
-				<section class="sawerna-home-options__card">
+				<section class="sawerna-home-options__card"<?php echo sawerna_home_design_admin_attrs( 'new:best_sellers', 'old:best_sellers' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>>
 					<h2><?php esc_html_e( 'Klientide poolt enim ostetud', 'sawerna' ); ?></h2>
 					<p class="sawerna-home-options__field">
 						<label class="sawerna-home-options__check" for="best_sellers_use_automatic">
@@ -1805,7 +1908,7 @@ function sawerna_homepage_render_admin_page() {
 					</p>
 				</section>
 
-				<section class="sawerna-home-options__card">
+				<section class="sawerna-home-options__card"<?php echo sawerna_home_design_admin_attrs( 'new:blog', 'old:blog' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>>
 					<h2><?php esc_html_e( 'Nõuanded ja blogi', 'sawerna' ); ?></h2>
 					<p class="sawerna-home-options__field">
 						<label for="blog_title"><?php esc_html_e( 'Sektsiooni pealkiri', 'sawerna' ); ?></label>
@@ -2062,8 +2165,11 @@ function sawerna_homepage_render_products_slider( array $products ) {
 	// one CSS grid so the card rows line up across all slides.
 	$card_b = function_exists( 'sawerna_card_design_applies' ) && sawerna_card_design_applies( 'home' );
 
-	/** Prime card images in one query (sawerna-core). */
-	do_action( 'sawerna_before_product_cards', $products, 'home' );
+	/**
+	 * Prime card images in one query (sawerna-core). Keyed by product ID: do_action() unwraps a one-item list whose
+	 * key is 0 into the bare object, which the typed listener rejected (fatal with a single product).
+	 */
+	do_action( 'sawerna_before_product_cards', array_combine( array_map( static fn( $p ) => 'p' . $p->get_id(), $products ), $products ), 'home' );
 	?>
 	<div class="sawerna-home-products__slider" data-home-products-slider="1">
 		<div class="sawerna-home-products__viewport">

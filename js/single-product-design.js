@@ -97,6 +97,8 @@
 		if ( zoom ) {
 			zoom.addEventListener( 'click', function ( event ) {
 				event.stopPropagation();
+				// Safari does not focus a clicked button: focus it so the lightbox returns focus here.
+				zoom.focus( { preventScroll: true } );
 				main.click();
 			} );
 		}
@@ -250,10 +252,72 @@
 		}
 	}
 
-	/* Colour photos in option tiles: the product photo of the matching variation, shown only when
-	   the options have at least two different photos (never the same photo on every tile). */
+	/* A swatch colour from the term ("#7a5c3e", also "7a5c3e"), or '' when the browser does not take it. */
+	function swatchColor( value ) {
+		var color = String( value || '' ).trim();
+		if ( /^([0-9a-f]{3}|[0-9a-f]{6})$/i.test( color ) ) {
+			color = '#' + color;
+		}
+		if ( ! color || /[;{}<>]/.test( color ) ) {
+			return '';
+		}
+		if ( window.CSS && typeof window.CSS.supports === 'function' && ! window.CSS.supports( 'color', color ) ) {
+			return '';
+		}
+		return color;
+	}
+
+	/* Fabric sample in a tile: the term's sample image or its hex colour, whatever the attribute's swatch
+	   type says (a "Pildinäidised" fabric with only a colour, or a "Värvinäidised" one with only an image,
+	   would otherwise get an empty box). The type only decides which comes first when a term has both.
+	   Server-rendered samples stay as they are. */
+	function ensureFabricSample( button ) {
+		var media = $( '.sawerna-single-product__selector-option-media', button );
+		if ( ! media ) {
+			return;
+		}
+		var existing = $$( 'img:not(.sawerna-pp-option-photo), .sawerna-single-product__selector-option-color', media );
+		if ( existing.length ) {
+			return;
+		}
+		var image = button.getAttribute( 'data-option-image' ) || '';
+		var color = swatchColor( button.getAttribute( 'data-option-color' ) );
+		var colorFirst = button.getAttribute( 'data-swatch-type' ) === 'color';
+		var sample = null;
+		if ( image && ! ( colorFirst && color ) ) {
+			sample = document.createElement( 'img' );
+			sample.className = 'sawerna-pp-option-sample';
+			sample.src = image;
+			sample.alt = '';
+			sample.loading = 'lazy';
+			sample.decoding = 'async';
+		} else if ( color ) {
+			sample = document.createElement( 'span' );
+			sample.className = 'sawerna-single-product__selector-option-color sawerna-pp-option-sample';
+			sample.style.backgroundColor = color;
+		}
+		if ( sample ) {
+			// The generic option icon was only the "no sample" fallback.
+			$$( '.sawerna-single-product__selector-option-icon', media ).forEach( function ( icon ) {
+				icon.remove();
+			} );
+			media.insertBefore( sample, media.firstChild );
+		}
+	}
+
+	/* Option tiles of colour/fabric attributes, per value: the variation's OWN photo (shown only when the
+	   options have at least two different photos, never the same photo on every tile), otherwise the
+	   fabric sample (image or colour), otherwise a neutral box of the same size with the name below. */
 	function initOptionPhotos() {
 		var form = getForm();
+		// Every image/colour swatch row and every colour attribute row gets its fabric samples.
+		$$( '[data-selector-row]:not([data-single-value]):not([data-thwepo-group])' ).forEach( function ( row ) {
+			var type = row.querySelector( '[data-selector-option][data-swatch-type]' );
+			type = type ? type.getAttribute( 'data-swatch-type' ) : '';
+			if ( type === 'image' || type === 'color' || photoAttributes.indexOf( row.getAttribute( 'data-attribute-key' ) ) !== -1 ) {
+				$$( '[data-selector-option]', row ).forEach( ensureFabricSample );
+			}
+		} );
 		if ( ! form || ! photoAttributes.length ) {
 			return;
 		}
@@ -278,12 +342,39 @@
 			return values;
 		}
 
-		function photoFor( name, value, values ) {
+		// Own variation photos used by more than one value of this attribute (or by an "any" variation)
+		// are model photos, not photos of one colour (Valikud.md: never repeat the same photo).
+		function sharedImages( name ) {
+			var owners = {};
+			variations.forEach( function ( variation ) {
+				var id = variation.sawerna_own_image;
+				if ( ! id ) {
+					return;
+				}
+				var value = ( variation.attributes || {} )[ name ] || '*';
+				owners[ id ] = owners[ id ] || {};
+				owners[ id ][ value ] = true;
+			} );
+			var shared = {};
+			Object.keys( owners ).forEach( function ( id ) {
+				var list = Object.keys( owners[ id ] );
+				if ( list.length > 1 || list[ 0 ] === '*' ) {
+					shared[ id ] = true;
+				}
+			} );
+			return shared;
+		}
+
+		function photoFor( name, value, values, shared ) {
 			var best = null;
 			var bestScore = -1;
 			variations.forEach( function ( variation ) {
 				var attrs = variation.attributes || {};
-				if ( attrs[ name ] !== '' && attrs[ name ] !== value ) {
+				if ( attrs[ name ] !== value ) {
+					return;
+				}
+				// No own photo = WooCommerce's parent-photo fallback: not a photo of this colour.
+				if ( ! variation.sawerna_own_image || shared[ variation.sawerna_own_image ] ) {
 					return;
 				}
 				if ( ! variation.image || ! ( variation.image.thumb_src || variation.image.src ) ) {
@@ -308,15 +399,12 @@
 			rows.forEach( function ( row ) {
 				var name = 'attribute_' + row.getAttribute( 'data-attribute-key' );
 				var buttons = $$( '[data-selector-option]', row );
+				var shared = sharedImages( name );
 				var photos = buttons.map( function ( button ) {
-					return photoFor( name, button.getAttribute( 'data-option-value' ), values );
+					return photoFor( name, button.getAttribute( 'data-option-value' ), values, shared );
 				} );
-				var distinct = photos.filter( Boolean ).map( function ( image ) {
-					return image.thumb_src || image.src;
-				} ).filter( function ( src, index, list ) {
-					return list.indexOf( src ) === index;
-				} );
-				var usePhotos = distinct.length >= 2;
+				// Values without an own photo keep their fabric sample, or a neutral box of the same size.
+				var usePhotos = photos.some( Boolean );
 				row.classList.toggle( 'has-option-photos', usePhotos );
 				buttons.forEach( function ( button, index ) {
 					var media = $( '.sawerna-single-product__selector-option-media', button );

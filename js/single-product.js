@@ -381,8 +381,9 @@
    *
    * Every attribute is a row: title, chosen value and an arrow. The row opens in place and the
    * option buttons drive WooCommerce's native <select>s (plus THWEPO radios), so WooCommerce still
-   * finds the variation, price, image and stock. Preselection happens server-side through the
-   * product's default attributes; nothing here clears it.
+   * finds the variation, price, image and stock. Only the first row is preselected (server-side
+   * through the product's default attributes); every other row, THWEPO rows included, starts empty
+   * and closed, and the customer chooses it before adding to cart.
    *
    * Contract for other scripts (sticky bar, contact panel):
    * - CustomEvent 'sawerna:selection-change' on the cart form, detail = getState().
@@ -407,7 +408,8 @@
     const statusEl = selectorsRoot.querySelector('[data-selector-status="1"]');
     // Fabric card rendered by PHP but not yet placed (no native fabric row): goes after the THWEPO "kangas" row.
     const pendingFabricCard = selectorsRoot.querySelector('[data-fabric-card-pending="1"]');
-    const thwepoTable = document.querySelector('.sawerna-single-product__purchase table.extra-options');
+    // THWEPO renders one table per section (e.g. a category-rule section next to a product-rule one).
+    const thwepoTables = Array.from(document.querySelectorAll('.sawerna-single-product__purchase table.extra-options'));
     let rowCounter = 0;
 
     // Build an empty row with the same markup as the PHP template (used for THWEPO fields).
@@ -468,14 +470,85 @@
       return { row, optionsDiv };
     };
 
+    // THWEPO fields that repeat the corner choice (e.g. "Vali nurga käelisus" next to the pa_nurgapoolsus
+    // attribute, client spec Valikud.md) are linked to the corner attribute: no row of their own, the THWEPO
+    // input stays in the form (hidden) and follows the attribute's left/right value. Field names come from
+    // Lehe valikud → Tooteleht (sawernaSingleProduct.thwepoCorner). Only explicitly listed fields are linked:
+    // other THWEPO fields (legs, firmness, side choices…) always keep their own row.
+    const cornerConfig = (window.sawernaSingleProduct && window.sawernaSingleProduct.thwepoCorner) || {};
+    const cornerFieldNames = (Array.isArray(cornerConfig.fields) ? cornerConfig.fields : [])
+      .map((name) => String(name).toLowerCase());
+    const cornerKeywords = Array.isArray(cornerConfig.keywords) ? cornerConfig.keywords : [];
+    const normalizeText = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+    const isCornerField = (name, label) => {
+      if (cornerFieldNames.includes(String(name || '').toLowerCase())) {
+        return true;
+      }
+      const haystack = normalizeText(`${name} ${label}`);
+      return cornerKeywords.some((keyword) => keyword && haystack.includes(keyword));
+    };
+    // "vasakpoolne", "Vasakpoolne nurk" -> left; "parempoolne" -> right; '' when unclear.
+    const cornerSide = (text) => {
+      const value = ` ${normalizeText(text)}`;
+      const left = / (vasak|left)/.test(value);
+      const right = / (parem|right)/.test(value);
+      if (left === right) {
+        return '';
+      }
+      return left ? 'left' : 'right';
+    };
+    const cornerLinks = [];
+    const thwepoItemSelector = '.thwepo-image-group-item, .thwepo-color-palette-item, .thwepo-label-swatch-item, label.thwepo-radio-input-field, .thwepof-option-item, .thwepo-option-wrap';
+
+    // Link a THWEPO corner field to a required-choice attribute row whose every option maps to one of its inputs.
+    const buildCornerLink = (tr, groupName) => {
+      const inputs = Array.from(tr.querySelectorAll(`input.thwepo-input-field[name="${CSS.escape(groupName)}"]`));
+      if (!form || !inputs.length || inputs.some((input) => input.type !== 'radio')) {
+        return null;
+      }
+
+      const inputSide = (input) => {
+        const item = input.closest(thwepoItemSelector) || input.parentElement;
+        return cornerSide(`${input.value} ${item ? item.textContent : ''}`);
+      };
+      const candidates = Array.from(featuresEl.querySelectorAll('[data-selector-row="1"][data-required-choice="1"]:not([data-thwepo-group])'));
+      for (const candidate of candidates) {
+        const select = form.querySelector(`select[name="${CSS.escape(candidate.getAttribute('data-attribute-name') || '')}"]`);
+        if (!select) {
+          continue;
+        }
+        let options = Array.from(candidate.querySelectorAll('[data-selector-option="1"]'))
+          .map((button) => ({ value: button.getAttribute('data-option-value') || '', label: button.getAttribute('data-option-label') || '' }));
+        if (!options.length) {
+          options = Array.from(select.options).filter((option) => option.value).map((option) => ({ value: option.value, label: option.textContent || '' }));
+        }
+        const map = new Map();
+        const complete = options.length > 0 && options.every((option) => {
+          const side = cornerSide(`${option.value} ${option.label}`);
+          const input = side ? inputs.find((item) => inputSide(item) === side) : null;
+          if (input) {
+            map.set(option.value, input);
+          }
+          return Boolean(input);
+        });
+        if (complete) {
+          return { select, inputs, map, key: `thwepo_${groupName}` };
+        }
+      }
+
+      return null;
+    };
+
     // ThemeHigh EPO: build option rows from the plugin's inline table.
-    if (thwepoTable && featuresEl) {
+    if (thwepoTables.length && featuresEl) {
       // Rows we successfully convert into swatch selectors; only these get hidden
       // from the original table. Everything else (select, text, multiselect, …)
       // stays visible and renders normally below the variation selectors.
       const convertedRows = [];
 
-      Array.from(thwepoTable.querySelectorAll('tr[data-type]')).forEach((tr) => {
+      thwepoTables.flatMap((table) => Array.from(table.querySelectorAll('tr[data-type]'))).forEach((tr) => {
         const firstInput = tr.querySelector('input.thwepo-input-field');
         if (!firstInput) return;
 
@@ -484,23 +557,42 @@
 
         const labelEl = tr.querySelector('.label-tag');
         const label = labelEl ? labelEl.textContent.replace(/\*/g, '').trim() : groupName;
+        const isCorner = isCornerField(groupName, label);
+        if (isCorner) {
+          const link = buildCornerLink(tr, groupName);
+          if (link) {
+            // Same choice as the corner attribute: hide the field, keep its input in the form.
+            cornerLinks.push(link);
+            tr.setAttribute('data-sawerna-linked-corner', link.select.getAttribute('name') || '');
+            convertedRows.push(tr);
+            return;
+          }
+        }
+
         const attributeKey = `thwepo_${groupName}`;
         const type = tr.getAttribute('data-type') || '';
         const swatchType = type === 'imagegroup' ? 'image' : 'label';
-        const required = tr.classList.contains('validate-required')
+        // Without a corner attribute the THWEPO corner field is the corner choice itself: always required.
+        const required = isCorner
+          || tr.classList.contains('validate-required')
           || Boolean(tr.querySelector('.validate-required, input[required], abbr.required, .required'));
         const plainLabel = label.replace(/:$/, '');
+        // "Vali nurga käelisus" -> button "Vali nurga käelisus", not "Vali vali …".
+        const choiceLabel = plainLabel.replace(/^\s*vali\s+/i, '') || plainLabel;
         const { row, optionsDiv } = createRowShell({
           key: attributeKey,
           title: `${plainLabel}:`,
-          label: plainLabel,
-          missingText: fillPlaceholders(t('missingButton', 'Vali %s'), [lowerFirst(plainLabel)]),
+          label: choiceLabel,
+          missingText: fillPlaceholders(t('missingButton', 'Vali %s'), [lowerFirst(choiceLabel)]),
           required,
           swatchType,
         });
         row.setAttribute('data-thwepo-group', groupName);
+        if (isCorner) {
+          row.setAttribute('data-thwepo-corner', '1');
+        }
 
-        Array.from(tr.querySelectorAll('.thwepo-image-group-item, .thwepo-color-palette-item, .thwepo-label-swatch-item, label.thwepo-radio-input-field, .thwepof-option-item, .thwepo-option-wrap')).forEach((item) => {
+        Array.from(tr.querySelectorAll(thwepoItemSelector)).forEach((item) => {
           const input = item.querySelector('input.thwepo-input-field');
           if (!input) return;
 
@@ -588,13 +680,15 @@
       });
 
       // Hide the THWEPO price table rendered as a sibling (visible once price_field is active).
-      const thwepoPriceTable = thwepoTable.parentElement
-        ? thwepoTable.parentElement.querySelector('.thwepo-price-table')
-        : null;
-      if (thwepoPriceTable) {
-        thwepoPriceTable.style.setProperty('display', 'none', 'important');
-        thwepoPriceTable.setAttribute('aria-hidden', 'true');
-      }
+      thwepoTables.forEach((table) => {
+        const thwepoPriceTable = table.parentElement
+          ? table.parentElement.querySelector('.thwepo-price-table')
+          : null;
+        if (thwepoPriceTable) {
+          thwepoPriceTable.style.setProperty('display', 'none', 'important');
+          thwepoPriceTable.setAttribute('aria-hidden', 'true');
+        }
+      });
 
       // Hide only the rows we converted into swatch selectors.
       convertedRows.forEach((tr) => {
@@ -604,13 +698,15 @@
 
       // If every row was converted, hide the now-empty table; otherwise keep it
       // visible so the remaining (non-swatch) fields render regularly.
-      const remainingRows = thwepoTable.querySelectorAll('tr[data-type]:not([aria-hidden="true"])');
-      if (remainingRows.length === 0) {
-        thwepoTable.style.setProperty('display', 'none', 'important');
-        thwepoTable.setAttribute('aria-hidden', 'true');
-      } else {
-        thwepoTable.classList.add('sawerna-single-product__thwepo-extra');
-      }
+      thwepoTables.forEach((table) => {
+        const remainingRows = table.querySelectorAll('tr[data-type]:not([aria-hidden="true"])');
+        if (remainingRows.length === 0) {
+          table.style.setProperty('display', 'none', 'important');
+          table.setAttribute('aria-hidden', 'true');
+        } else {
+          table.classList.add('sawerna-single-product__thwepo-extra');
+        }
+      });
     }
 
     // --- THWEPO live price update ---
@@ -708,8 +804,7 @@
     // native fields (select, multiselect, text, number, textarea, remaining
     // radios/checkboxes) hook into the same Map so the displayed price updates
     // exactly like the variation-tab options do.
-    const thwepoExtraTable = document.querySelector('.sawerna-single-product__purchase table.extra-options');
-    if (thwepoExtraTable) {
+    if (thwepoTables.length) {
       const readPrice = (el) => {
         const type = el.getAttribute('data-price-type') || '';
         if (!type || type === 'none') return 0;
@@ -754,7 +849,7 @@
         return extra;
       };
 
-      Array.from(thwepoExtraTable.querySelectorAll('tr[data-type]:not([aria-hidden="true"])')).forEach((row, index) => {
+      thwepoTables.flatMap((table) => Array.from(table.querySelectorAll('tr[data-type]:not([aria-hidden="true"])'))).forEach((row, index) => {
         const key = `thwepo_extra_${index}`;
         const sync = () => {
           thwepoExtraPrices.set(key, computeRowExtra(row));
@@ -765,6 +860,32 @@
         sync(); // initialise from any pre-selected defaults
       });
     }
+
+    // Linked corner fields follow the corner attribute; empty while the corner is unselected.
+    const syncCornerLinks = () => {
+      cornerLinks.forEach((link) => {
+        const target = link.select.value ? link.map.get(link.select.value) || null : null;
+        let changed = null;
+        link.inputs.forEach((input) => {
+          const checked = input === target;
+          if (input.checked !== checked) {
+            input.checked = checked;
+            changed = input;
+          }
+        });
+        if (changed) {
+          // jQuery trigger so THWEPO's own handlers (price, conditions) see the change.
+          const source = target || changed;
+          if (window.jQuery) {
+            window.jQuery(source).trigger('change');
+          } else {
+            source.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        }
+        const price = target ? parseFloat(target.getAttribute('data-price') || '0') : 0;
+        thwepoExtraPrices.set(link.key, isNaN(price) ? 0 : price);
+      });
+    };
 
     const rows = Array.from(selectorsRoot.querySelectorAll('[data-selector-row="1"]'));
     const interactiveRows = rows.filter((row) => row.querySelector('[data-selector-toggle="1"]'));
@@ -781,8 +902,8 @@
     const isThwepoRow = (row) => row.hasAttribute('data-thwepo-group');
     const getThwepoInputs = (row) => {
       const groupName = row.getAttribute('data-thwepo-group') || '';
-      return thwepoTable && groupName
-        ? Array.from(thwepoTable.querySelectorAll(`input.thwepo-input-field[name="${CSS.escape(groupName)}"]`))
+      return groupName
+        ? thwepoTables.flatMap((table) => Array.from(table.querySelectorAll(`input.thwepo-input-field[name="${CSS.escape(groupName)}"]`)))
         : [];
     };
 
@@ -818,14 +939,19 @@
 
       const type = button.getAttribute('data-swatch-type') || 'label';
       const image = escAttr(button.getAttribute('data-option-image') || '');
-      const color = escAttr(button.getAttribute('data-option-color') || '');
+      const rawColor = (button.getAttribute('data-option-color') || '').trim();
+      const color = escAttr(/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(rawColor) ? `#${rawColor}` : rawColor);
 
-      if (type === 'image' && image) {
+      // Image and colour swatches fall back to each other: a fabric with only a colour (or only a
+      // sample image) still gets its thumbnail on the closed row.
+      const swatch = type === 'image' || type === 'color';
+      const safeColor = color && !/[;{}]/.test(color) && (!window.CSS || !CSS.supports || CSS.supports('color', color)) ? color : '';
+      if (swatch && image && !(type === 'color' && safeColor)) {
         return `<img src="${image}" alt="">`;
       }
 
-      if (type === 'color' && color) {
-        return `<span class="sawerna-single-product__selector-preview-color" style="background-color:${color};"></span>`;
+      if (swatch && safeColor) {
+        return `<span class="sawerna-single-product__selector-preview-color" style="background-color:${safeColor};"></span>`;
       }
 
       // Size options (e.g. 140x200) carry a bed/sofa glyph drawn by swatches.js; reuse it.
@@ -838,14 +964,15 @@
       return icon ? icon.innerHTML : '';
     };
 
-    // Missing = required by WooCommerce (every variation attribute) or a required THWEPO field, in display order.
+    // Missing = required by WooCommerce (every variation attribute) or an empty THWEPO row, in display order.
+    // THWEPO rows start empty (except the first row), so the customer chooses each of them before adding.
     const isRowMissing = (row) => {
       if (getRowValue(row)) {
         return false;
       }
 
       if (isThwepoRow(row)) {
-        return row.getAttribute('data-required-choice') === '1';
+        return true;
       }
 
       return Boolean(getSelect(row.getAttribute('data-attribute-name') || ''));
@@ -1062,6 +1189,10 @@
       // Let WooCommerce and the price/badge handlers finish first.
       renderTimer = window.setTimeout(() => {
         renderTimer = null;
+        if (cornerLinks.length) {
+          syncCornerLinks();
+          updateThwepoDisplayPrice();
+        }
         rows.forEach(renderRow);
         emitSelection();
       }, 0);
@@ -1138,7 +1269,8 @@
           return;
         }
 
-        if (item.row.getAttribute('data-required-choice') === '1') {
+        // A row the customer has not chosen yet stays empty.
+        if (!before || item.row.getAttribute('data-required-choice') === '1') {
           return;
         }
 
@@ -1192,6 +1324,7 @@
         chooseThwepoValue(row, value);
       } else {
         chooseVariationValue(row, value);
+        syncCornerLinks();
       }
 
       rows.forEach(renderRow);
@@ -1226,6 +1359,7 @@
           return;
         }
 
+        syncCornerLinks(); // The hidden corner field must carry the chosen corner when the form submits.
         const state = getState();
         if (state.complete && !button.classList.contains('disabled')) {
           return;
@@ -1254,6 +1388,7 @@
       }, true);
 
       form.addEventListener('submit', (event) => {
+        syncCornerLinks();
         if (getState().complete) {
           return;
         }
@@ -1269,17 +1404,40 @@
       }
     }
 
-    if (thwepoTable) {
-      thwepoTable.addEventListener('change', renderAll);
-    }
+    thwepoTables.forEach((table) => table.addEventListener('change', renderAll));
 
-    // THWEPO swatch fields: keep the field's own default, otherwise preselect the first option.
+    // Only the first option row is preselected ("Eelvalik" off: none). A THWEPO swatch field that is the
+    // first row keeps its own default; optional fields without one get the first option, required fields
+    // without a default wait for the customer (Valikud.md), and a corner field that is the corner choice
+    // itself is never preselected, not even by its default. Every other THWEPO row starts empty.
+    const preselectSetting = window.sawernaSingleProduct ? window.sawernaSingleProduct.preselect : undefined;
+    const preselectEnabled = preselectSetting === undefined || (preselectSetting !== '' && preselectSetting !== false && preselectSetting !== '0');
+    const firstRow = interactiveRows[0] || null;
     rows.filter(isThwepoRow).forEach((row) => {
+      const rowKey = row.getAttribute('data-attribute-key') || '';
+      if (row.getAttribute('data-thwepo-corner') === '1' || !preselectEnabled || row !== firstRow) {
+        const checked = getThwepoInputs(row).filter((input) => input.checked);
+        checked.forEach((input) => { input.checked = false; });
+        if (checked.length) {
+          if (window.jQuery) {
+            window.jQuery(checked[0]).trigger('change');
+          } else {
+            checked[0].dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        }
+        thwepoExtraPrices.set(rowKey, 0);
+        return;
+      }
+
       if (getRowValue(row)) {
         const value = getRowValue(row);
         const button = getOptionButton(row, value);
         const rawPrice = button ? parseFloat(button.getAttribute('data-option-price') || '0') : 0;
-        thwepoExtraPrices.set(row.getAttribute('data-attribute-key') || '', isNaN(rawPrice) ? 0 : rawPrice);
+        thwepoExtraPrices.set(rowKey, isNaN(rawPrice) ? 0 : rawPrice);
+        return;
+      }
+
+      if (row.getAttribute('data-required-choice') === '1') {
         return;
       }
 
@@ -1288,16 +1446,16 @@
         chooseThwepoValue(row, first.getAttribute('data-option-value') || '');
       }
     });
+    syncCornerLinks();
     updateThwepoDisplayPrice();
 
     // swatches.js may draw the size glyphs after this script ran; refresh the previews then.
     document.addEventListener('sawerna:size-glyphs-ready', renderAll);
 
-    // Initial state: first missing row open, otherwise the first row.
+    // Initial state: the first row open, every other row closed.
     rows.forEach(renderRow);
-    const initialRow = getMissingRow() || interactiveRows[0] || null;
-    if (initialRow && interactiveRows.includes(initialRow)) {
-      setRowOpen(initialRow, true);
+    if (firstRow) {
+      setRowOpen(firstRow, true);
     }
     selectorsRoot.classList.add('is-enhanced');
     renderAll();
@@ -1337,7 +1495,6 @@
 
   const gallery = document.querySelector('[data-single-product-gallery="1"]');
   if (gallery) {
-    const mobileLightboxQuery = window.matchMedia('(max-width: 767px)');
     const main = gallery.querySelector('[data-gallery-main="1"]');
     const thumbsContainer = gallery.querySelector('[data-gallery-thumbs="1"]');
     const mainPrevButton = gallery.querySelector('[data-gallery-main-nav="prev"]');
@@ -1347,6 +1504,17 @@
     const galleryProgress = gallery.querySelector('[data-gallery-progress="1"]');
     let thumbs = Array.from(gallery.querySelectorAll('[data-gallery-thumb="1"]'));
     const lightbox = gallery.querySelector('[data-gallery-lightbox="1"]');
+    if (lightbox) {
+      // The gallery column is sticky (a stacking context): inside it the overlay can never cover the
+      // header or the option tiles next to it. A direct child of <body> stacks above the whole page.
+      document.body.appendChild(lightbox);
+      lightbox.setAttribute('role', 'dialog');
+      lightbox.setAttribute('aria-modal', 'true');
+      const productTitle = document.querySelector('.sawerna-single-product__title');
+      if (productTitle && productTitle.textContent.trim()) {
+        lightbox.setAttribute('aria-label', productTitle.textContent.trim());
+      }
+    }
     const lightboxImage = lightbox ? lightbox.querySelector('[data-gallery-lightbox-image]') : null;
     const lightboxThumbTrack = lightbox ? lightbox.querySelector('.sawerna-single-product__lightbox-thumbs') : null;
     let lightboxThumbs = lightbox ? Array.from(lightbox.querySelectorAll('[data-gallery-lightbox-thumb="1"]')) : [];
@@ -1639,13 +1807,30 @@
       syncThumbWindow(index);
     };
 
+    let lightboxTrigger = null;
+
+    const lightboxFocusables = () => (lightbox
+      ? Array.from(lightbox.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])'))
+        .filter((element) => !element.disabled && element.getClientRects().length > 0)
+      : []);
+
     const openLightbox = () => {
-      if (!lightbox || mobileLightboxQuery.matches) {
+      if (!lightbox || !lightbox.hidden) {
         return;
       }
 
+      // Focus goes back here on close (the zoom button, the main image or whatever opened it).
+      const active = document.activeElement;
+      lightboxTrigger = active && active !== document.body && !lightbox.contains(active) ? active : main;
+
+      // Lock the page behind the overlay; keep the scrollbar's width so the page does not jump.
+      const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+      document.documentElement.classList.add('sawerna-lightbox-open');
+      if (scrollbar > 0) {
+        document.body.style.paddingRight = `${scrollbar}px`;
+      }
+
       lightbox.hidden = false;
-      document.body.style.overflow = 'hidden';
       ensureTemporaryLightboxThumb();
 
       if (temporaryVariationImage && temporaryVariationImage.fullSrc) {
@@ -1653,15 +1838,28 @@
       } else {
         syncImage(activeIndex >= 0 ? activeIndex : 0);
       }
+
+      // One image: no arrows, no thumbnail strip.
+      lightbox.classList.toggle('is-single', getLightboxItems().length < 2);
+      if (closeButton) {
+        closeButton.focus({ preventScroll: true });
+      }
     };
 
     const closeLightbox = () => {
-      if (!lightbox) {
+      if (!lightbox || lightbox.hidden) {
         return;
       }
 
       lightbox.hidden = true;
-      document.body.style.overflow = '';
+      document.documentElement.classList.remove('sawerna-lightbox-open');
+      document.body.style.paddingRight = '';
+
+      const target = lightboxTrigger && lightboxTrigger.isConnected ? lightboxTrigger : main;
+      lightboxTrigger = null;
+      if (target && typeof target.focus === 'function') {
+        target.focus({ preventScroll: true });
+      }
     };
 
     const navigateGallery = (direction) => {
@@ -1817,25 +2015,38 @@
     }
 
     if (lightbox) {
+      // A click on the dark backdrop (anything but the image, the thumbnails and the buttons) closes.
       lightbox.addEventListener('click', (event) => {
-        if (event.target === lightbox) {
+        if (event.target === lightbox
+          || event.target.classList.contains('sawerna-single-product__lightbox-inner')
+          || event.target.classList.contains('sawerna-single-product__lightbox-image-wrap')) {
           closeLightbox();
         }
       });
-    }
 
-    if (typeof mobileLightboxQuery.addEventListener === 'function') {
-      mobileLightboxQuery.addEventListener('change', (event) => {
-        if (event.matches) {
-          closeLightbox();
+      // Swipe left/right on touch screens walks the images (the gallery may be a variation's own set).
+      const stage = lightbox.querySelector('.sawerna-single-product__lightbox-image-wrap') || lightbox;
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchTracking = false;
+      stage.addEventListener('touchstart', (event) => {
+        touchTracking = event.touches.length === 1;
+        if (touchTracking) {
+          touchStartX = event.touches[0].clientX;
+          touchStartY = event.touches[0].clientY;
         }
-      });
-    } else if (typeof mobileLightboxQuery.addListener === 'function') {
-      mobileLightboxQuery.addListener((event) => {
-        if (event.matches) {
-          closeLightbox();
+      }, { passive: true });
+      stage.addEventListener('touchend', (event) => {
+        if (!touchTracking || !event.changedTouches.length) {
+          return;
         }
-      });
+        touchTracking = false;
+        const dx = event.changedTouches[0].clientX - touchStartX;
+        const dy = event.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          navigateLightbox(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
     }
 
     document.addEventListener('keydown', (event) => {
@@ -1844,7 +2055,29 @@
       }
 
       if (event.key === 'Escape') {
+        event.preventDefault();
         closeLightbox();
+        return;
+      }
+
+      // Keep keyboard focus inside the open lightbox.
+      if (event.key === 'Tab') {
+        const focusables = lightboxFocusables();
+        if (!focusables.length) {
+          event.preventDefault();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const inside = lightbox.contains(document.activeElement);
+        if (event.shiftKey && (document.activeElement === first || !inside)) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !inside)) {
+          event.preventDefault();
+          first.focus();
+        }
+        return;
       }
 
       if (event.key === 'ArrowLeft') {

@@ -8,19 +8,31 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// New design ("Lehe valikud → Avaleht → Uus avalehe kujundus"). When it is off, the markup below renders as before.
+if ( function_exists( 'sawerna_homepage_new_design' ) && sawerna_homepage_new_design() ) {
+	get_header();
+	get_template_part( 'template-parts/home/design' );
+	get_footer();
+	return;
+}
+
 get_header();
 
-$category_terms        = sawerna_get_homepage_category_terms();
+// Section switches ("Lehe valikud → Avaleht → Sektsioonid", column "Senine"); all on by default.
+$sawerna_old_show      = static function ( $key ) {
+	return ! function_exists( 'sawerna_home_design_old_visible' ) || sawerna_home_design_old_visible( $key );
+};
+$category_terms        = $sawerna_old_show( 'categories' ) ? sawerna_get_homepage_category_terms() : array();
 $homepage_options      = sawerna_get_homepage_options();
 $wide_slides           = ! empty( $homepage_options['hero_wide_slides'] ) && is_array( $homepage_options['hero_wide_slides'] ) ? $homepage_options['hero_wide_slides'] : array();
 $narrow_slides         = ! empty( $homepage_options['hero_narrow_slides'] ) && is_array( $homepage_options['hero_narrow_slides'] ) ? $homepage_options['hero_narrow_slides'] : array();
-$new_products          = sawerna_get_homepage_new_products( $homepage_options );
-$recommendation_tabs   = sawerna_get_homepage_recommendation_tabs( $homepage_options );
-$factory_products      = sawerna_get_homepage_factory_products( $homepage_options );
-$sale_products         = sawerna_get_homepage_sale_products( $homepage_options );
-$best_sellers          = sawerna_get_homepage_best_sellers( $homepage_options );
-$blog_posts            = sawerna_get_homepage_blog_posts();
-$testimonials          = sawerna_get_homepage_testimonials();
+$new_products          = $sawerna_old_show( 'new_products' ) ? sawerna_get_homepage_new_products( $homepage_options ) : array();
+$recommendation_tabs   = $sawerna_old_show( 'recommendations' ) ? sawerna_get_homepage_recommendation_tabs( $homepage_options ) : array();
+$factory_products      = $sawerna_old_show( 'factory_products' ) ? sawerna_get_homepage_factory_products( $homepage_options ) : array();
+$sale_products         = $sawerna_old_show( 'sale' ) ? sawerna_get_homepage_sale_products( $homepage_options ) : array();
+$best_sellers          = $sawerna_old_show( 'best_sellers' ) ? sawerna_get_homepage_best_sellers( $homepage_options ) : array();
+$blog_posts            = $sawerna_old_show( 'blog' ) ? sawerna_get_homepage_blog_posts() : array();
+$testimonials          = $sawerna_old_show( 'testimonials' ) ? sawerna_get_homepage_testimonials() : array();
 $archive_url           = ! empty( $homepage_options['products_archive_url'] ) ? (string) $homepage_options['products_archive_url'] : ( function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' ) );
 $factory_archive_url   = ! empty( $homepage_options['factory_archive_url'] ) ? (string) $homepage_options['factory_archive_url'] : $archive_url;
 $sale_archive_url      = ! empty( $homepage_options['sale_archive_url'] ) ? (string) $homepage_options['sale_archive_url'] : $archive_url;
@@ -31,10 +43,10 @@ $category_more_label   = ! empty( $homepage_options['category_more_label'] ) ? (
 $category_less_label   = ! empty( $homepage_options['category_less_label'] ) ? (string) $homepage_options['category_less_label'] : __( 'Peida kategooriad', 'sawerna' );
 $visible_category_rows = 2;
 $visible_category_max  = 8;
-$about_title           = (string) $homepage_options['about_title'];
-$about_subtitle        = (string) $homepage_options['about_subtitle'];
-$about_text            = (string) $homepage_options['about_text'];
-$about_button_text     = (string) $homepage_options['about_button_text'];
+$about_title           = $sawerna_old_show( 'about' ) ? (string) $homepage_options['about_title'] : '';
+$about_subtitle        = $sawerna_old_show( 'about' ) ? (string) $homepage_options['about_subtitle'] : '';
+$about_text            = $sawerna_old_show( 'about' ) ? (string) $homepage_options['about_text'] : '';
+$about_button_text     = $sawerna_old_show( 'about' ) ? (string) $homepage_options['about_button_text'] : '';
 $about_button_url      = (string) $homepage_options['about_button_url'];
 $testimonials_title    = (string) $homepage_options['testimonials_title'];
 $home_blog_title       = (string) $homepage_options['blog_title'];

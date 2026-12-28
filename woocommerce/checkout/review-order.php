@@ -3,7 +3,7 @@
  * Checkout order review.
  *
  * @package WooCommerce\Templates
- * @version 11.2.2
+ * @version 11.4.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -70,6 +70,16 @@ $total_tax = (float) WC()->cart->get_total_tax();
 
 							<div class="sawerna-checkout-review__item-meta">
 								<?php echo wc_get_formatted_cart_item_data( $cart_item, false, $cart_item_name ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								<?php
+								/**
+								 * Fires after the cart item data is rendered in the checkout review order table.
+								 *
+								 * @since 11.4.0 (WooCommerce core template).
+								 * @param array  $cart_item     The cart item data.
+								 * @param string $cart_item_key The cart item key.
+								 */
+								do_action( 'woocommerce_checkout_after_cart_item_meta', $cart_item, $cart_item_key ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core hook.
+								?>
 							</div>
 						</div>
 					</div>

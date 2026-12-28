@@ -217,15 +217,128 @@ test.describe('shop page and big categories', () => {
 			// Every card has a name, a price row and the heart; an empty extra line is still in the DOM.
 			const broken = await cards.evaluateAll((list) => list.filter((c) => !c.querySelector('.sawerna-card__title a')?.textContent.trim() || !c.querySelector('.sawerna-card__extra') || !c.querySelector('.sawerna-wishlist-button')).length);
 			expect(broken).toBe(0);
-			// Colour rows follow the 1 / 2-3 / 4+ rule.
-			const rows = await page.locator('.sawerna-card__choices').evaluateAll((list) => list.map((r) => ({ buttons: r.querySelectorAll('button[data-card-choice], a.sawerna-card__choice--sample').length, more: r.querySelector('.sawerna-card__choice--more')?.textContent.trim() || '' })));
+			// Colour rows follow the 1 / 2-3 / 4+ rule: photo buttons only (no fabric-sample dots), "+N" only next to a photo.
+			const rows = await page.locator('.sawerna-card__choices').evaluateAll((list) => list.map((r) => ({ buttons: r.querySelectorAll('button[data-card-choice]').length, samples: r.querySelectorAll('.sawerna-card__choice--sample, a.sawerna-card__choice:not(.sawerna-card__choice--more)').length, more: r.querySelector('.sawerna-card__choice--more')?.textContent.trim() || '' })));
 			for (const row of rows) {
 				expect(row.buttons).toBeLessThanOrEqual(3);
-				if (row.more) expect(row.more).toMatch(/^\+\d+$/);
+				expect(row.samples, 'fabric-sample dots').toBe(0);
+				if (row.more) {
+					expect(row.more).toMatch(/^\+\d+$/);
+					expect(row.buttons, '"+N" without a photo dot').toBeGreaterThan(0);
+				}
 			}
 			await noHorizontalOverflow(page);
 			await page.waitForTimeout(300);
 			expect(errors, errors.join('\n')).toEqual([]);
 		});
 	}
+});
+
+// "Dekoratiivpadi Kera" bug: a variation without its own photo (or with the parent's main image) is not a colour photo.
+// Data from the fixture endpoint ?sawerna_test=kera_setup (removed again in afterAll): fabrics A, B with own photos,
+// C with a fabric sample only, D with nothing, E whose variation image is the parent's main image (178).
+test.describe('card colour photos (Kera)', () => {
+	let kera = null;
+	const PARENT_FILE = 'Aspen-OE-XL'; // Attachment 178, the parent's main image.
+
+	test.beforeAll(async ({ request }, testInfo) => {
+		if (testInfo.project.name !== 'desktop') return;
+		const response = await request.get('/?sawerna_test=kera_setup');
+		expect(response.ok()).toBeTruthy();
+		kera = await response.json();
+	});
+
+	test.afterAll(async ({ request }, testInfo) => {
+		if (testInfo.project.name !== 'desktop') return;
+		await request.get('/?sawerna_test=kera_cleanup');
+	});
+
+	test('archive card shows only the own colour photos', async ({ page }, testInfo) => {
+		test.skip(testInfo.project.name !== 'desktop', 'data set up once (desktop)');
+		const errors = watchErrors(page);
+		await page.goto(kera.category, { waitUntil: 'load' });
+		const card = page.locator(`[data-card-b][data-product-id="${kera.product}"]`);
+		await expect(card).toHaveCount(1);
+		const choices = card.locator('button[data-card-choice]');
+		await expect(choices).toHaveCount(2); // A and B; E (parent's main image) is not a colour photo.
+		const sources = await choices.locator('img').evaluateAll((imgs) => imgs.map((img) => img.getAttribute('src') || ''));
+		expect(sources.filter((src) => src.includes(PARENT_FILE))).toEqual([]);
+		await expect(card.locator('.sawerna-card__choice--more')).toHaveText('+3');
+		expect(errors).toEqual([]);
+	});
+});
+
+// Colour row = real variation photos only. Data from ?sawerna_test=cardphoto_setup (removed again in afterAll):
+// "photos" A, B, H, I own photos + C (fabric sample only) + D (nothing); "nophoto" C, D and F + G sharing one photo;
+// "single" C only. Attachment 178 is every parent's main image, 179 is C's fabric sample.
+test.describe('card colour row: real photos only', () => {
+	let data = null;
+	const PARENT_FILE = 'Aspen-OE-XL'; // 178.
+	const SAMPLE_FILE = 'Nurgadiivan-ASPEN-M-veeb'; // 179.
+	const card = (page, key) => page.locator(`[data-card-b][data-product-id="${data.products[key]}"]`);
+
+	test.beforeAll(async ({ request }, testInfo) => {
+		if (testInfo.project.name !== 'desktop') return;
+		const response = await request.get('/?sawerna_test=cardphoto_setup');
+		expect(response.ok()).toBeTruthy();
+		data = await response.json();
+	});
+
+	test.afterAll(async ({ request }, testInfo) => {
+		if (testInfo.project.name !== 'desktop') return;
+		await request.get('/?sawerna_test=cardphoto_cleanup');
+	});
+
+	test.beforeEach(async ({}, testInfo) => {
+		test.skip(testInfo.project.name !== 'desktop', 'data set up once (desktop)');
+	});
+
+	test('photos: three photo dots, no sample dot, "+3" counts the extra photo and the colours without a photo', async ({ page }) => {
+		const errors = watchErrors(page);
+		await page.goto(data.category, { waitUntil: 'load' });
+		const photos = card(page, 'photos');
+		await expect(photos).toHaveCount(1);
+		const choices = photos.locator('button[data-card-choice]');
+		await expect(choices).toHaveCount(3);
+		await expect(photos.locator('.sawerna-card__choice--sample')).toHaveCount(0);
+		await expect(photos.locator('a.sawerna-card__choice:not(.sawerna-card__choice--more)')).toHaveCount(0);
+		await expect(photos.locator('.sawerna-card__colors-link')).toHaveCount(0);
+		// 6 sellable colours - 3 shown = I (4th photo) + C + D.
+		await expect(photos.locator('.sawerna-card__choice--more')).toHaveText('+3');
+		await expect(photos.locator('.sawerna-card__choice--more')).toHaveAttribute('aria-label', /Vaata kõiki 6 valikut/);
+		const labels = await choices.evaluateAll((list) => list.map((b) => b.getAttribute('title')));
+		for (const label of labels) expect(['Test Foto A', 'Test Foto B', 'Test Foto H', 'Test Foto I']).toContain(label);
+		const sources = await choices.locator('img').evaluateAll((imgs) => imgs.map((img) => (img.getAttribute('src') || '') + ' ' + (img.getAttribute('srcset') || '')));
+		expect(sources.filter((src) => src.includes(PARENT_FILE) || src.includes(SAMPLE_FILE))).toEqual([]);
+
+		// The thumbnail swaps the card photo + link and never navigates.
+		await photos.scrollIntoViewIfNeeded();
+		const target = choices.nth(1);
+		const choice = JSON.parse(await target.getAttribute('data-card-choice'));
+		const url = page.url();
+		await target.click();
+		await expect(target).toHaveAttribute('aria-pressed', 'true');
+		await expect(photos.locator('img.sawerna-card__img')).toHaveAttribute('src', choice.src);
+		const slug = 'sawerna-test-cardphoto-' + (await target.getAttribute('title')).slice(-1).toLowerCase();
+		await expect(photos.locator('a.sawerna-card__link')).toHaveAttribute('href', new RegExp(`[?&]attribute_pa_kangas=${slug}`));
+		expect(page.url()).toBe(url);
+		expect(errors, errors.join('\n')).toEqual([]);
+	});
+
+	test('no real photo (sample only, nothing, shared photo): no dot row, only the "Vaata värve" link', async ({ page }) => {
+		const errors = watchErrors(page);
+		await page.goto(data.category, { waitUntil: 'load' });
+		const nophoto = card(page, 'nophoto');
+		await expect(nophoto).toHaveCount(1);
+		await expect(nophoto.locator('.sawerna-card__choice')).toHaveCount(0); // No photo, sample or "+N" dot.
+		await expect(nophoto.locator('.sawerna-card__choices img')).toHaveCount(0);
+		await expect(nophoto.locator('.sawerna-card__colors-link')).toHaveText('Vaata värve');
+		await expect(nophoto.locator('.sawerna-card__colors-link')).toHaveAttribute('aria-label', /Vaata kõiki 4 valikut/);
+
+		// One colour without a photo: no row and no link.
+		const single = card(page, 'single');
+		await expect(single).toHaveCount(1);
+		await expect(single.locator('.sawerna-card__choices')).toHaveCount(0);
+		expect(errors, errors.join('\n')).toEqual([]);
+	});
 });

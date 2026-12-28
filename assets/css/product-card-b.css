@@ -267,7 +267,7 @@
   white-space: nowrap;
 }
 
-/* Colour choices: product photo per fabric (button) or fabric sample (link), "+N" opens the product. */
+/* Colour choices: real product photo per fabric (button), "+N" opens the product. No fabric-sample dots. */
 .sawerna-card__choices {
   display: flex;
   align-items: center;
@@ -301,14 +301,6 @@
   width: 90%;
   height: 90%;
   object-fit: contain;
-}
-
-.sawerna-card__choice--sample .sawerna-card__choice-img {
-  inset: 7%;
-  width: 86%;
-  height: 86%;
-  border-radius: 50%;
-  object-fit: cover;
 }
 
 .sawerna-card__choice--more span {

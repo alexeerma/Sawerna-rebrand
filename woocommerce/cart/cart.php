@@ -6,7 +6,7 @@
  * custom Sawerna design while preserving standard cart actions and hooks.
  *
  * @package WooCommerce\Templates
- * @version 11.3.0
+ * @version 11.4.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -182,7 +182,7 @@ do_action( 'woocommerce_before_cart' );
 												echo apply_filters( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 													'woocommerce_cart_item_remove_link',
 													sprintf(
-														'<a role="button" href="%s" class="sawerna-cart__remove" aria-label="%s" data-product_id="%s" data-product_sku="%s">%s</a>',
+														'<a role="button" href="%s" class="sawerna-cart__remove" rel="nofollow" aria-label="%s" data-product_id="%s" data-product_sku="%s">%s</a>',
 														esc_url( wc_get_cart_remove_url( $cart_item_key ) ),
 														esc_attr( sprintf( /* translators: %s: product name. */ __( 'Eemalda toode "%s" ostukorvist', 'sawerna' ), wp_strip_all_tags( $product_name ) ) ),
 														esc_attr( (string) $product_id ),

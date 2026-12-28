@@ -3,7 +3,7 @@
  * Checkout payment section.
  *
  * @package WooCommerce\Templates
- * @version 10.9.0
+ * @version 11.4.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -18,7 +18,8 @@ if ( ! wp_doing_ajax() ) {
 		<h3 class="sawerna-checkout-payment__title"><?php esc_html_e( 'Makseviisid', 'sawerna' ); ?></h3>
 
 		<?php if ( WC()->cart && WC()->cart->needs_payment() ) : ?>
-			<ul class="wc_payment_methods payment_methods methods sawerna-checkout-payment__methods" aria-label="<?php esc_attr_e( 'Payment methods', 'woocommerce' ); ?>">
+			<?php // data-preselected (WC 11.4): tells checkout.js whether the server selected a method; a loader without $has_chosen_gateway gets "yes" (old behaviour). ?>
+			<ul class="wc_payment_methods payment_methods methods sawerna-checkout-payment__methods" aria-label="<?php esc_attr_e( 'Payment methods', 'woocommerce' ); ?>" data-preselected="<?php echo esc_attr( ( $has_chosen_gateway ?? true ) ? 'yes' : 'no' ); ?>">
 				<?php if ( ! empty( $available_gateways ) ) : ?>
 					<?php foreach ( $available_gateways as $gateway ) : ?>
 						<?php wc_get_template( 'checkout/payment-method.php', array( 'gateway' => $gateway ) ); ?>

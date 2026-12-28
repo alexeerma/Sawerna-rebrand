@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 if ( ! defined( '_S_VERSION' ) ) {
 	// Replace the version number of the theme on each release.
-	define( '_S_VERSION', '1.5.1' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- _s starter constant used across theme; renaming would break references.
+	define( '_S_VERSION', '1.6.1' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- _s starter constant used across theme; renaming would break references.
 }
 
 /**
@@ -557,7 +557,7 @@ function sawerna_preload_fonts() {
 
 	// Homepage hero: the first slide of each lane is a CSS background (inline style), which the
 	// preload scanner cannot discover. It is the LCP element, so fetch it early.
-	if ( is_front_page() && is_page_template( 'template-homepage.php' ) && function_exists( 'sawerna_get_homepage_options' ) ) {
+	if ( is_front_page() && is_page_template( 'template-homepage.php' ) && function_exists( 'sawerna_get_homepage_options' ) && ! ( function_exists( 'sawerna_homepage_new_design' ) && sawerna_homepage_new_design() ) ) { // New design: the hero is an <img fetchpriority="high">.
 		$options = sawerna_get_homepage_options();
 		foreach ( array( 'hero_narrow_slides', 'hero_wide_slides' ) as $lane ) {
 			$slides = ! empty( $options[ $lane ] ) && is_array( $options[ $lane ] ) ? array_values( $options[ $lane ] ) : array();
@@ -647,6 +647,25 @@ function sawerna_script_loader_tag( $tag, $handle ) {
 	return $tag;
 }
 add_filter( 'script_loader_tag', 'sawerna_script_loader_tag', 10, 2 );
+
+/**
+ * Pass the 'defer' flag on to core's loading strategy (WP 6.3+) before scripts print, so core itself adds
+ * `defer`, keeps dependency order and delays any inline "after" script. Same output as before; the
+ * script_loader_tag filter above stays as a fallback for scripts enqueued after this runs.
+ *
+ * @return void
+ */
+function sawerna_script_defer_strategy() {
+	$scripts = wp_scripts();
+	foreach ( $scripts->queue as $handle ) {
+		$wants_defer = $scripts->get_data( $handle, 'defer' ) || in_array( $handle, array( 'sawerna-wishlist', 'sawerna-mini-cart' ), true );
+		if ( $wants_defer && ! $scripts->get_data( $handle, 'strategy' ) ) {
+			$scripts->add_data( $handle, 'strategy', 'defer' );
+		}
+	}
+}
+add_action( 'wp_print_scripts', 'sawerna_script_defer_strategy', 1 );
+add_action( 'wp_print_footer_scripts', 'sawerna_script_defer_strategy', 1 );
 
 /**
  * Drop jQuery Migrate on the front end. It only shims jQuery APIs removed years ago; WooCommerce and

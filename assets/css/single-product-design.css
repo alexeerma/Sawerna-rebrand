@@ -1452,7 +1452,8 @@ button.sawerna-pp-service__row:hover .sawerna-pp-service__text {
 
 /* No quantity stepper unless enabled (the qty input stays in the form, value 1). */
 .sawerna-pp-no-qty .sawerna-single-product__purchase .quantity {
-  display: none;
+  /* !important: WooCommerce's variation script calls $qty.show(), which writes an inline display. */
+  display: none !important;
 }
 
 .sawerna-pp-design .sawerna-single-product__purchase button.single_add_to_cart_button {
@@ -1578,7 +1579,7 @@ button.sawerna-pp-service__row:hover .sawerna-pp-service__text {
   }
 }
 
-/* Zoom button (opens the existing lightbox; the lightbox is desktop only). */
+/* Zoom button (opens the gallery lightbox, also on phones where a tap on the photo opens it too). */
 .sawerna-pp-zoom {
   position: absolute;
   top: 12px;
@@ -1613,6 +1614,46 @@ button.sawerna-pp-service__row:hover .sawerna-pp-service__text {
 
 @media (max-width: 767px) {
   .sawerna-pp-zoom {
-    display: none;
+    top: 8px;
+    right: 8px;
   }
+}
+
+/* ---------- Colour / fabric tiles: one size for photo, fabric sample and the neutral box ----------
+   A row with any picture gives every tile the same media box: own variation photo (contain), else the
+   fabric sample (cover), else a neutral box (name and code stay under it), so the grid stays aligned. */
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-options:has(img, .sawerna-single-product__selector-option-color) .sawerna-single-product__selector-option[data-selector-option] .sawerna-single-product__selector-option-media {
+  display: flex;
+  flex: none;
+  width: 100%;
+  height: 41px;
+  background: #f4f2ee;
+  overflow: hidden;
+}
+
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-options:has(img, .sawerna-single-product__selector-option-color) .sawerna-single-product__selector-option-media .sawerna-single-product__selector-option-icon,
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-options:has(img, .sawerna-single-product__selector-option-color) .sawerna-single-product__selector-option-media .sawerna-single-product__size-glyph {
+  display: none;
+}
+
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-options:has(img, .sawerna-single-product__selector-option-color) .sawerna-single-product__selector-option-media img:not(.sawerna-pp-option-photo),
+.sawerna-pp-design .sawerna-single-product__selectors .sawerna-single-product__selector-options:has(img, .sawerna-single-product__selector-option-color) .sawerna-single-product__selector-option-media .sawerna-single-product__selector-option-color {
+  flex: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sawerna-pp-design .sawerna-single-product__selectors .has-option-photos .sawerna-single-product__selector-options .sawerna-single-product__selector-option[data-selector-option] .sawerna-single-product__selector-option-media.sawerna-single-product__selector-option-media {
+  height: clamp(64px, 7vw, 96px);
+}
+
+.sawerna-pp-design .sawerna-single-product__selectors .has-option-photos .sawerna-single-product__selector-options .sawerna-single-product__selector-option[data-selector-option].has-photo .sawerna-single-product__selector-option-media.sawerna-single-product__selector-option-media {
+  background: #fff;
+}
+
+.sawerna-pp-design .sawerna-single-product__selectors .has-option-photos .sawerna-single-product__selector-options .sawerna-single-product__selector-option[data-selector-option] .sawerna-single-product__selector-option-media img.sawerna-pp-option-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
